@@ -1,0 +1,12 @@
+{
+  "jira_base_url": "https://EMPRESA.atlassian.net",
+  "jira_project": "CLAVE",
+  "plane_project_url": "https://HOST/WORKSPACE/projects/UUID/",
+  "keep_numbering": true,
+  "epics_as_modules": true,
+  "status_map": {},
+  "type_labels": {},
+  "skip_labels": [],
+  "custom_fields": {},
+  "user_map": {}
+}

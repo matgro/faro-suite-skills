@@ -8,7 +8,7 @@
 
 Esta página describe instrucciones para el agente contenidas en Markdown y catálogos. No hay un daemon de sincronización ni un pipeline de despliegue implementado por estos diagramas. Las herramientas del runtime y las reglas del proyecto deben permitir ejecutar y verificar cada operación real.
 
-**Fuentes:** [router](../../faro/SKILL.md), [adaptador Jira](../../faro/faro-int-jira/SKILL.md), [adaptador Azure DevOps](../../faro/faro-int-azure-devops/SKILL.md), [entrega](../../faro/faro-entrega/SKILL.md).
+**Fuentes:** [router](../../faro/SKILL.md), [adaptador Jira](../../faro/faro-int-jira/SKILL.md), [adaptador Azure DevOps](../../faro/faro-int-azure-devops/SKILL.md), [adaptador Plane](../../faro/faro-int-plane/SKILL.md), [entrega](../../faro/faro-entrega/SKILL.md).
 
 ## 1. Conectar/configurar: decisión humana y perfil antes de operar
 
@@ -18,6 +18,7 @@ Esta página describe instrucciones para el agente contenidas en Markdown y cat�
 | Proyecto `available` sin integración o con cambio de política | Petición explícita de agregar/configurar y autorización humana | Registrar modo, proveedor, alcance permitido y fuente de autorización | Una URL recibida no autoriza por sí sola cambiar política |
 | Jira `REQUIRED` | URL base y clave del proyecto confirmadas | Acceso, credenciales, tipos, workflows y relaciones reales para RM/BUG/TEC/INC/TASK | URL/clave obligatorias antes de crear/importar solicitudes; no asumir un workflow global |
 | Azure DevOps `REQUIRED` | URL de organización, proyecto, área, equipo y configuración aplicable | Lectura autenticada de tipos, workflows por tipo, relaciones, campos, áreas e iteraciones reales | Valores globales son propuestas hasta confirmación y verificación |
+| Plane `REQUIRED` | URL del proyecto; autorización para instalar el MCP oficial si falta | Acceso con la key global, workspace, identificador, versión de API, tipos, estados y relaciones reales | La URL define instancia, workspace y UUID; la API key no se pide en el chat ni se guarda en el perfil |
 | `OFF` | Perfil y alcance del pedido | Consulta, arquitectura y documentación sin unidad gobernada | No crear RM/BUG/TEC Markdown como gestor local ni convertir `OFF` en `REQUIRED` por inferencia |
 
 `*.visualstudio.com` y `dev.azure.com` se tratan como el mismo proveedor `AZURE_DEVOPS`; se conserva la URL confirmada, no se transforma automáticamente. La URL de proyecto puede descomponerse como propuesta en organización/proyecto, pero esos valores se confirman. No trasladar los valores ilustrativos o predeterminados del repositorio a otro proyecto como hechos.
@@ -29,7 +30,7 @@ flowchart TD
     K1 -->|"No"| K3{"Petición explícita de configurar en available"}
     K3 -->|"No"| K4["No cambiar política ni integración"]
     K3 -->|"Sí"| K5["Confirmar metadatos y cambios autorizados"]
-    K2 --> K6["Adaptador JIRA o AZURE_DEVOPS"]
+    K2 --> K6["Adaptador JIRA, AZURE_DEVOPS o PLANE"]
     K5 --> K6
     K6 --> K7{"Credenciales y capability disponibles para lectura autenticada"}
     K7 -->|"No"| K8["Registrar bloqueo sin llamadas remotas"]
@@ -45,6 +46,7 @@ Los adaptadores permiten usar el entorno ya inyectado o un `.env` **global de un
 
 - **Jira:** para el readback de cierre, `JIRA_BASE_URL`, `JIRA_EMAIL` y `JIRA_API_TOKEN` permanecen fuera del workspace. La raíz global debe coincidir exactamente con `jira.base_url` y la URL catalogada antes de enviar el token. Si falta alguna, bloquear; una URL, exportación o texto manual no sustituye la fuente remota bajo política `REQUIRED`.
 - **Azure DevOps:** `AZDO_PAT` permanece fuera del workspace. La capability requiere `AZDO_ORGANIZATION_URL` y `AZDO_PAT`; contempla valores opcionales de proyecto, área, equipo, iteración, asignado y timeout. Los metadatos globales sólo se aceptan si coinciden con el perfil ya confirmado; si se proponen durante inicialización, exigen confirmación y lectura remota antes de persistirlos. Sin PAT, no consultar ni modificar el servicio.
+- **Plane:** `PLANE_API_KEY` permanece en la configuración global del agente. Sin `PLANE_BASE_URL` sólo se autoriza `https://api.plane.so`; una instancia propia la exige y debe coincidir con `plane.project_url`. El workspace cambia por proyecto, por lo que el del MCP se contrasta con esa URL antes de escribir.
 
 **Fuentes:** [fuentes de credenciales Jira](../../faro/faro-int-jira/SKILL.md), [fuentes globales Azure DevOps](../../faro/faro-int-azure-devops/SKILL.md), [variables y seguridad de la capability](../../faro/azure-devops-rest-v7/SKILL.md).
 
@@ -54,17 +56,18 @@ Los adaptadores permiten usar el entorno ya inyectado o un `.env` **global de un
 | --- | --- | --- | --- |
 | `faro-int-jira` → `jira-rest-v3` | Perfil, URL/clave, acceso, mapeo RM/BUG/TEC/INC/TASK, workflow de cada tipo y relaciones padre/hijo y origen/derivado | Items propios, SRC, referencia remota en catálogo/expediente y comentarios, vínculos o transiciones permitidos | Jira no aprueba definición, QA, validación, entrega ni cierre |
 | `faro-int-azure-devops` → `azure-devops-rest-v7` | Organización/proyecto, mapeos y estados por tipo, relaciones, campos, áreas, iteraciones y valores configurados | Items propios, SRC, referencia remota en catálogo/expediente y comentarios, vínculos o transiciones permitidos | Azure DevOps no aprueba funcionalidad, implementación, entrega ni cierre |
+| `faro-int-plane` → `plane-mcp-server` | Perfil, URL, workspace, acceso, mapeo RM/BUG/TEC/INC/TASK, estados y relaciones; `WORK_ITEM` si el proyecto no tiene tipos | Items propios, SRC, referencia remota en catálogo/expediente y comentarios, vínculos o transiciones permitidos | Plane no aprueba definición, QA, validación, entrega ni cierre |
 | Capability `azure-devops-rest-v7` | Conectividad/identidad, tipos, estados por tipo, relaciones e item actual antes de modificarlo; identidades accesibles si hace falta validar asignado | Llamadas reales autenticadas con `curl`, JSON/JSON Patch según operación y readback del recurso afectado | No clasifica trabajo ni modifica el contrato FARO; no es ruta de ciclo de vida |
 
-`azure-devops-rest-v7` está distribuida en el árbol y declarada en el manifest; eso no prueba descubrimiento, credenciales o permisos del runtime de destino. `jira-rest-v3` es una capability **externa**: no se distribuye aquí su implementación ni se puede afirmar su instalación o detallar una API no contenida en estas fuentes. Una capability ausente no se sustituye por una sincronización simulada.
+`azure-devops-rest-v7` está distribuida en el árbol y declarada en el manifest; eso no prueba descubrimiento, credenciales o permisos del runtime de destino. `jira-rest-v3` es una capability **externa**: no se distribuye aquí su implementación ni se puede afirmar su instalación o detallar una API no contenida en estas fuentes. `plane-mcp-server` también es externa: se propone desde su [origen oficial](../../faro/faro-int-plane/references/capability-plane.md) y se instala sólo con autorización. Una capability ausente no se sustituye por una sincronización simulada.
 
 El perfil registra un mapeo por clase local —RM, BUG, TEC, INC y TASK—, nunca un tipo o workflow global supuesto. Cada clase apunta a un tipo remoto confirmado y a sus equivalencias de estado; distintos tipos del mismo proyecto pueden usar workflows diferentes. También se verifican por separado las relaciones padre/hijo para TASK y origen/derivado para INC y su corrección.
 
 La capability Azure DevOps prescribe descubrir conexión, tipos, campos del tipo, relaciones, áreas, iteraciones de proyecto/equipo y estados de cada tipo mapeado antes de registrar valores definitivos o crear items. Antes de responder por estado o decidir una transición se releen item, tipo, estado y relaciones pertinentes. Después de crear, actualizar, comentar, transicionar o vincular, se relee exactamente el recurso afectado; una respuesta HTTP exitosa ni comprobar solamente que el item existe acreditan el efecto solicitado.
 
-Jira o Azure DevOps conserva la autoridad de estado operativo, prioridad, asignación, área/iteración y cola. Catálogo, expediente y workflow sólo guardan proveedor, key/ID, URL, tipo observado, fecha y relaciones necesarias para localizar el trabajo. Un último readback puede quedar como evidencia fechada no canónica, nunca como segundo estado local.
+Jira, Azure DevOps o Plane conserva la autoridad de estado operativo, prioridad, asignación, área/iteración y cola. Catálogo, expediente y workflow sólo guardan proveedor, key/ID, URL, tipo observado, fecha y relaciones necesarias para localizar el trabajo. Un último readback puede quedar como evidencia fechada no canónica, nunca como segundo estado local.
 
-**Fuentes:** [adaptador Jira](../../faro/faro-int-jira/SKILL.md), [adaptador Azure DevOps](../../faro/faro-int-azure-devops/SKILL.md), [capability técnica y operaciones](../../faro/azure-devops-rest-v7/SKILL.md), [inventario distribuido](../../manifest.json), [verificación de escrituras de INC](../../faro/faro-incidentes/SKILL.md).
+**Fuentes:** [adaptador Jira](../../faro/faro-int-jira/SKILL.md), [adaptador Azure DevOps](../../faro/faro-int-azure-devops/SKILL.md), [adaptador Plane](../../faro/faro-int-plane/SKILL.md), [capability técnica y operaciones](../../faro/azure-devops-rest-v7/SKILL.md), [inventario distribuido](../../manifest.json), [verificación de escrituras de INC](../../faro/faro-incidentes/SKILL.md).
 
 ### Estados operacionales, estimación y permisos
 
@@ -83,9 +86,13 @@ Jira o Azure DevOps conserva la autoridad de estado operativo, prioridad, asigna
 
 **Fuentes:** [estados y límites Jira](../../faro/faro-int-jira/SKILL.md), [estimación y límites Azure DevOps](../../faro/faro-int-azure-devops/SKILL.md), [validación de valores y mutaciones](../../faro/azure-devops-rest-v7/SKILL.md), [defaults del perfil](../../faro/templates/project-profile.md).
 
+### Cambiar de gestor
+
+El usuario lo pide con «/faro cambiar gestor a Plane», o al gestor que corresponda. `faro-cambio-seguimiento` solicita los datos del destino, pregunta si migrar los items y reenlaza los expedientes; `faro-migracion-jira-plane` hace la copia de Jira a Plane. No editar `provider` a mano. El árbol, los datos que se piden y los límites están en [06. Cambiar de gestor](06-cambio-de-gestor.md).
+
 ## 3. Recepción, trazabilidad, comentarios y fallo de sincronización
 
-Una issue recibida genera fuente `SRC-JIRA-<KEY>`; un work item, `SRC-AZDO-<ID>`. Se entregan a la ruta que corresponda por evidencia —no por el nombre del tipo remoto—; un síntoma o causa desconocida requiere `faro-incidentes`. Para solicitudes externas sin item recibido, el alta acompaña la creación del expediente. Conservar trazabilidad bidireccional y las referencias disponibles a repositorio, plan, rama, PR, QA o entrega; catálogo y expediente guardan proveedor, key/ID, URL, tipo observado y fecha de lectura, nunca una copia canónica de estado, prioridad, asignado, área, iteración o sprint.
+Una issue recibida genera fuente `SRC-JIRA-<KEY>`; un work item de Azure DevOps, `SRC-AZDO-<ID>`; uno de Plane, `SRC-PLANE-<PROJECT-N>`. Se entregan a la ruta que corresponda por evidencia —no por el nombre del tipo remoto—; un síntoma o causa desconocida requiere `faro-incidentes`. Para solicitudes externas sin item recibido, el alta acompaña la creación del expediente. Conservar trazabilidad bidireccional y las referencias disponibles a repositorio, plan, rama, PR, QA o entrega; catálogo y expediente guardan proveedor, key/ID, URL, tipo observado y fecha de lectura, nunca una copia canónica de estado, prioridad, asignado, área, iteración o sprint.
 
 La migración de un workspace no crea items remotos. Si un expediente migrado conserva vacíos proveedor, ID y URL, el adaptador crea o importa y relee el mismo item; después `work_item_contract.py link-external` completa ese triple de forma atómica. El comando no sobreescribe referencias parciales o distintas. Hasta reconciliarla, la unidad permanece diagnosticable pero no avanza ni se congela; crear un segundo item para eludir el conflicto está prohibido.
 
@@ -288,6 +295,7 @@ El catálogo Laravel usa `branch: main` y fuentes mutables; **no** ofrece el pin
 ## Límites visibles en las fuentes
 
 - `jira-rest-v3` se referencia pero no se distribuye; no hay implementación local que permita documentar o demostrar sus llamadas efectivas.
+- `plane-mcp-server` tampoco se distribuye ni fue auditado aquí; el cierre y la migración usan la API REST de Plane directamente.
 - La capability Azure DevOps documenta llamadas REST y construcción de autenticación, pero leer la guía no demuestra conectividad, credenciales, permisos ni que un ejemplo haya sido ejecutado contra el proyecto configurado.
 - Defaults y payloads ilustrativos Azure DevOps no anulan el requisito expreso de autorización independiente de campos. Se conserva esa puerta, no se presenta el ejemplo como permiso.
 - El router fija algunos callers Laravel, pero para Nightwatch/starter kit/Cloud remite a la fase aplicable: no hay una ruta nueva con permisos propios. El catálogo Laravel mutable y el de incidentes pinned tienen deliberadamente garantías distintas.

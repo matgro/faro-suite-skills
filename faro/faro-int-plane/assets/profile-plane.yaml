@@ -1,0 +1,16 @@
+  plane:
+    project_url: null
+    project_identifier: null
+    api_version: null
+    type_mapping:
+      RM: null
+      BUG: null
+      TEC: null
+      INC: null
+      TASK: null
+    workflow_mapping_by_kind:
+      RM: {PENDING: null, DOING: null, DONE: null, CANCELLED: null}
+      BUG: {PENDING: null, DOING: null, DONE: null, CANCELLED: null}
+      TEC: {PENDING: null, DOING: null, DONE: null, CANCELLED: null}
+      INC: {PENDING: null, DOING: null, DONE: null, CANCELLED: null}
+      TASK: {PENDING: null, DOING: null, DONE: null, CANCELLED: null}

@@ -2,6 +2,16 @@
 
 Este historial registra cambios de la suite distribuida, no aprobaciones de proyectos. La versión del paquete es independiente de la versión del contrato de workspace.
 
+## 2.1.0 — pendiente de publicación
+
+- Incorpora Plane como proveedor de seguimiento mediante `faro-int-plane`: propone con autorización el servidor MCP oficial, guarda en el perfil la URL e identificador del proyecto y mantiene la API key en la configuración global del agente.
+- El cierre relee el work item con un GET autenticado a la API v1 o v2 de Plane, ligado al workspace y proyecto configurados; admite Plane Cloud, instancias propias, incluida Community Edition, y proyectos sin tipos de work item.
+- Incorpora `faro-cambio-seguimiento` para pasar un proyecto entre Jira, Azure DevOps y Plane: pide los datos del destino, pregunta siempre si migrar y usa `switch-provider` para reenlazar expedientes abiertos, conservar verificables los congelados y registrar las referencias anteriores.
+- Incorpora `faro-migracion-jira-plane`: exporta, simula, copia de forma reanudable y verifica contra Jira, con numeración, comentarios, jerarquía y épicas como módulos. No copia archivos adjuntos ni modifica Jira.
+- Conserva el contrato de workspace 2.0.0 y no exige migración. Un workspace que adopte PLANE requiere FARO 2.1.0 o posterior en todos sus agentes.
+- Documenta el flujo completo en `docs/flujo-faro/06-cambio-de-gestor.md` y lo enlaza desde el mapa central.
+- La API key no se pide en el chat ni se acepta como argumento: la persona la guarda en su agente como `PLANE_API_KEY`. Plane propio exige también `PLANE_BASE_URL` global.
+
 ## 2.0.0 — pendiente de publicación
 
 - Evoluciona el contrato de workspace a `2.0.0`: DF duraderos bajo `context/requirements/functional/DF-ID/` y expedientes RM, BUG y TEC bajo `context/requirements/work-items/ID/`, con rutas que no cambian al completar el trabajo.

@@ -1,13 +1,13 @@
 ---
 name: faro-qa-ejecucion
 description: Use when FARO runs QA cases with evidence.
-version: 2.0.0
+version: 2.1.0
 author: Hermes Agent
 license: MIT
 metadata:
   hermes:
     tags: [faro, qa, testing, evidence, bugs]
-    related_skills: [faro, faro-req-desarrollo, faro-req-validacion, faro-req-ingenieria, faro-cierre, faro-int-jira, faro-int-azure-devops]
+    related_skills: [faro, faro-req-desarrollo, faro-req-validacion, faro-req-ingenieria, faro-cierre, faro-int-jira, faro-int-azure-devops, faro-int-plane]
 ---
 
 # FARO — Ejecución de QA

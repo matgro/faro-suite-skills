@@ -1,6 +1,6 @@
 # FARO: cerebro de decisión y mapa completo de flujos
 
-Guía de **FARO Suite 2.0.0**, contrato de workspace **2.0.0**. Separa conocimiento duradero de expedientes RM/BUG/TEC, declara al gestor remoto como autoridad operativa e incorpora migración versionada y cierre con congelamiento.
+Guía de **FARO Suite 2.1.0**, contrato de workspace **2.0.0**. Separa conocimiento duradero de expedientes RM/BUG/TEC, declara al gestor remoto como autoridad operativa e incorpora migración versionada y cierre con congelamiento. Admite Jira, Azure DevOps y Plane, con un flujo para cambiar entre ellos y una migración verificada de Jira a Plane.
 
 Las versiones del paquete, contrato, skills, artefactos funcionales y aplicaciones son independientes. Publicar o instalar la suite no modifica aplicaciones ni autoriza despliegues en proyectos existentes.
 
@@ -8,10 +8,10 @@ Las versiones del paquete, contrato, skills, artefactos funcionales y aplicacion
 
 | Dato | Ejemplo | Para qué sirve | No significa |
 | --- | --- | --- | --- |
-| Suite FARO | `2.0.0` | Identifica el paquete distribuido e instalado. | Que todos los proyectos ya usan ese contrato. |
-| Skill principal / otras skills | `faro 2.0.0`, otra skill `1.2.0` | Identifica la revisión de una instrucción concreta. | Compatibilidad del workspace. |
+| Suite FARO | `2.1.0` | Identifica el paquete distribuido e instalado. | Que todos los proyectos ya usan ese contrato. |
+| Skill principal / otras skills | `faro 2.1.0`, otra skill `1.2.0` | Identifica la revisión de una instrucción concreta. | Compatibilidad del workspace. |
 | Contrato del workspace | `2.0.0` | Determina el layout que doctor puede leer o escribir. | La versión de la aplicación ni la de un RM. |
-| `stats.faro.version` | `2.0.0` | Conserva qué paquete materializó o actualizó ese workspace. | Un error si difiere del paquete instalado hoy. |
+| `stats.faro.version` | `2.1.0` | Conserva qué paquete materializó o actualizó ese workspace. | Un error si difiere del paquete instalado hoy. |
 | Workflow | `schemaVersion: 2` | Valida la forma del checkpoint temporal. | Una release ni el estado remoto del item. |
 | DF/RM/plan/QA/validación | `document_version: 1.3` | Identifica la baseline o evidencia de un expediente. | Permiso para cambiar el contrato o desplegar. |
 
@@ -29,7 +29,8 @@ Esta documentación explica lo que existe; no agrega reglas, estados ni permisos
 | ¿Cuándo crea código inicial? ¿Cómo elige arquitectura? ¿Cuándo usa ADR o RFC? | [02. Scaffold, arquitectura y decisiones](02-arquitectura-y-decisiones.md) |
 | ¿Qué hace con un cambio, BUG, TEC o consulta? ¿Cómo llega a desarrollo, QA y validación? | [03. Solicitudes y desarrollo](03-solicitudes-y-desarrollo.md) |
 | ¿Cómo investiga un incidente y decide si hay una corrección o cierre sin BUG? | [04. Incidentes](04-incidentes.md) |
-| ¿Cómo se relaciona con Jira/Azure DevOps y skills externas? ¿Cómo entrega commit, push, tag o deploy? | [05. Integraciones y entrega](05-integraciones-y-entrega.md) |
+| ¿Cómo se relaciona con Jira/Azure DevOps/Plane y skills externas? ¿Cómo entrega commit, push, tag o deploy? | [05. Integraciones y entrega](05-integraciones-y-entrega.md) |
+| ¿Cómo paso un proyecto de Jira a Plane o a otro gestor? ¿Qué se migra? | [06. Cambiar de gestor](06-cambio-de-gestor.md) |
 
 Los diagramas usan Mermaid para verse en GitHub o en un visor compatible. Las tablas y árboles de texto conservan la información para lectores que no rendericen gráficos.
 
@@ -99,7 +100,9 @@ flowchart TD
     df_q -->|"No"| tracking_q{"¿Seguimiento REQUIRED y verificado?"}
     df -->|"Hay cambio que formalizar"| tracking_q
     tracking_q -->|"Sí"| engineering["Skill: faro-req-ingenieria"]
-    tracking_q -->|"No"| integration["Skill: faro-int-jira\no faro-int-azure-devops"]
+    tracking_q -->|"No"| integration["Skill: faro-int-jira,\nfaro-int-azure-devops o faro-int-plane"]
+    goal -->|"Cambiar de gestor"| switch["Skill: faro-cambio-seguimiento\npregunta si migrar"]
+    switch -->|"Jira a Plane"| migration["Skill: faro-migracion-jira-plane"]
     goal -->|"BUG confirmado o TEC autorizado"| analysis["Skill: faro-req-analisis-tecnico"]
     engineering -->|"Alcance y versión aprobados"| analysis
     goal -->|"Decisión técnica"| decision_q{"¿Falta acuerdo externo?"}
@@ -115,7 +118,7 @@ flowchart TD
     classDef skill fill:#dbeafe,stroke:#2563eb,color:#172554
     classDef decision fill:#fef3c7,stroke:#d97706,color:#78350f
     classDef result fill:#f3f4f6,stroke:#6b7280,color:#111827
-    class incident,df,engineering,integration,analysis,rfc,adr,ux,development,qa,validation,close,delivery skill
+    class incident,df,engineering,integration,switch,migration,analysis,rfc,adr,ux,development,qa,validation,close,delivery skill
     class goal,df_q,tracking_q,decision_q decision
     class available,query result
 ```
@@ -131,6 +134,7 @@ Prioridades y desvíos que cambian la ruta:
 - **RFC abierto:** bloquea sólo implementación/QA/validación que dependan de esa decisión, no toda actividad del proyecto.
 - **Seguimiento REQUIRED:** atraviesa las fases como política. No es otra fase que otorgue aprobación funcional; si una sincronización obligatoria falla, se registra el bloqueo y no se avanza de fase.
 - **Seguimiento OFF:** permite consulta, arquitectura y documentación sin unidad; no habilita RM/BUG/TEC Markdown como gestor local implícito.
+- **Cambio de gestor:** no es una edición del perfil ni una migración implícita. Pide los datos del destino, pregunta si migrar y conserva verificables los expedientes ya congelados.
 - **Entrega:** requiere la acción de salida expresamente pedida; ni QA correcto ni validación conforme autorizan commit, push o deploy por inferencia. Una operación externa completada tampoco cierra el item.
 - **Cierre:** sólo después del veredicto global `VERIFIED` consolida o justifica conocimiento duradero, verifica la transición remota a `DONE` y congela el expediente estable.
 
@@ -162,6 +166,11 @@ Incidente
         ├─ negocio correcto → cierre sin BUG, o RM si se pide cambiar la regla
         ├─ proveedor/configuración/datos/operación → seguimiento o acción autorizada
         └─ no concluyente → evidencia pendiente; archivo sólo con sus condiciones
+
+Cambio de gestor
+    datos del destino → verificación sin activar → pregunta de migración
+        → [Jira a Plane: exportar → simular → copiar → verificar]
+        → simulación del cambio → autorización → aplicar → enlazar pendientes
 
 Consulta
     leer fuentes → responder; sin crear documentos o workflow por obligación artificial
@@ -220,6 +229,9 @@ Esta tabla cubre todo el inventario de [manifest.json](../../manifest.json). El 
 | `faro-incidentes` | Investigar sin asumir defecto y separar conclusión/corrección/impacto | [Incidentes](04-incidentes.md) |
 | `faro-int-jira` | Gobernanza de seguimiento Jira; utiliza `jira-rest-v3` externa | [Integraciones](05-integraciones-y-entrega.md) |
 | `faro-int-azure-devops` | Gobernanza de seguimiento Azure DevOps/Visual Studio | [Integraciones](05-integraciones-y-entrega.md) |
+| `faro-int-plane` | Gobernanza de seguimiento Plane; utiliza el MCP oficial externo `plane-mcp-server` | [Integraciones](05-integraciones-y-entrega.md) |
+| `faro-cambio-seguimiento` | Cambiar el gestor del proyecto, preguntar si migrar y reenlazar expedientes | [Cambio de gestor](06-cambio-de-gestor.md) |
+| `faro-migracion-jira-plane` | Copiar Jira a Plane y verificar; no cambia el gestor de FARO | [Cambio de gestor](06-cambio-de-gestor.md) |
 | `azure-devops-rest-v7` | Capacidad REST del adaptador Azure DevOps; no ruta de ciclo de vida | [Integraciones](05-integraciones-y-entrega.md) |
 | `faro-entrega` | Commit/PR/release/deploy/rollback y decisión de versión/tag | [Entrega](05-integraciones-y-entrega.md) |
 
@@ -239,7 +251,8 @@ Instalación de la suite: [`faro-bootstrap`](../../bootstrap/SKILL.md) → [árb
 | `context/requirements/functional/DF-ID/` | DF duradero y su investigación interna; comportamiento funcional baselineado |
 | `context/requirements/work-items/ID/` | Expediente estable RM/BUG/TEC: definición, plan, tareas, QA, validación, entrega y cierre |
 | `context/requirements/requirements-catalog.md` | Reservas y localización de expedientes/relaciones/referencia remota; sin estado operativo |
-| Jira o Azure DevOps | Estado operativo, prioridad, asignación, iteración y cola global de RM/BUG/TEC/INC/TASK |
+| Jira, Azure DevOps o Plane | Estado operativo, prioridad, asignación, iteración y cola global de RM/BUG/TEC/INC/TASK |
+| `context/tracking-changes/`, condicional | Un registro por cambio de gestor: referencias anteriores, nuevas y pendientes |
 | `context/incidents/` | Investigación INC e índice, sólo al necesitarlos |
 | `context/decisions/adr/` y `context/decisions/rfc/` | Decisiones técnicas bajo demanda |
 | `context/workflow.json` | Sólo puntero/checkpoint de una unidad activa: ID/ruta, fase, autorización, espera y siguiente ruta; sin backlog ni terminadas |

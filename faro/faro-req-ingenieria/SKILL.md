@@ -1,13 +1,13 @@
 ---
 name: faro-req-ingenieria
 description: Use when FARO formalizes a functional software request.
-version: 2.0.0
+version: 2.1.0
 author: Hermes Agent
 license: MIT
 metadata:
   hermes:
     tags: [faro, requirements, rm, traceability, analysis]
-    related_skills: [faro, faro-req-analisis-tecnico, faro-req-desarrollo, faro-qa-ejecucion, faro-req-validacion, faro-ux, faro-cierre, faro-int-jira, faro-int-azure-devops]
+    related_skills: [faro, faro-req-analisis-tecnico, faro-req-desarrollo, faro-qa-ejecucion, faro-req-validacion, faro-ux, faro-cierre, faro-int-jira, faro-int-azure-devops, faro-int-plane]
 ---
 
 # FARO — Ingeniería de requerimientos
@@ -43,7 +43,7 @@ Un pedido de investigar un síntoma o causa desconocida se deriva primero a `far
 
 1. Leer `context/requirements/project-profile.md`, `references/process-contract.md`, `context/requirements/requirements-catalog.md` y fuentes pertinentes. Exigir `work_tracking.mode: REQUIRED`, proveedor configurado y credenciales/capacidad verificadas antes de reservar o materializar RM/BUG/TEC. Para un ID existente, resolverlo con el CLI central y detenerse si no coincide catálogo, directorio, primario o hashes de cierre. **Completo:** autoridad remota, configuración, ruta canónica y condición mutable/congelada son conocidas.
 2. Preservar la solicitud y clasificar: consulta, RM, BUG, TEC o mixto. **Completo:** ninguna parte funcional se oculta como mantenimiento.
-3. Para un RM nuevo, reservar de forma serializada con `python -B <skills-root>/faro/scripts/work_item_contract.py reserve --root <root> --kind RM --source <evidencia> --apply --json`. Con ese ID, usar el adaptador configurado `faro-int-jira` o `faro-int-azure-devops` para importar o crear el item remoto y releer proveedor, ID y URL; no inventar una API propia. Si falla, conservar la reserva y registrar `waitingOn`, sin materializar un expediente sin autoridad externa. **Completo:** reserva e identidad remota son únicas y reconciliables.
+3. Para un RM nuevo, reservar de forma serializada con `python -B <skills-root>/faro/scripts/work_item_contract.py reserve --root <root> --kind RM --source <evidencia> --apply --json`. Con ese ID, usar el adaptador configurado `faro-int-jira`, `faro-int-azure-devops` o `faro-int-plane` para importar o crear el item remoto y releer proveedor, ID y URL; no inventar una API propia. Si falla, conservar la reserva y registrar `waitingOn`, sin materializar un expediente sin autoridad externa. **Completo:** reserva e identidad remota son únicas y reconciliables.
 4. Crear `context/requirements/work-items/<RM-ID>/<RM-ID>.md` desde el asset elegido y previsualizar `register` sin `--apply`. Publicar con `python -B <skills-root>/faro/scripts/work_item_contract.py register --root <root> --id <RM-ID> --primary context/requirements/work-items/<RM-ID>/<RM-ID>.md --reservation-source <misma-evidencia> --external-provider <proveedor> --external-id <id-remoto> --external-url <url-remota> --apply --json`; agregar `--related` cuando corresponda. `--primary` recibe la ruta completa relativa al root; el catálogo guarda sólo `<RM-ID>.md`. El helper consume la reserva sólo si carpeta, primario y front matter concuerdan. Si el remoto ya fue creado y la publicación falla, reconciliar ese mismo item; nunca crear otro. Para un expediente existente, usar exclusivamente `resolve` y sus campos `primaryDocument`/`primaryPath`, aunque el primario conserve un slug migrado. **Completo:** ID, directorio, primario, catálogo y remoto son únicos y estables.
 5. Registrar SOL, SRC, RF, RN, RNF, RES, ACT, DAT, INT, VAL, CA y PD sólo cuando tengan evidencia o derivación necesaria. Para flujos, estados, decisiones o integraciones que ganarían claridad, incorporar un bloque Markdown/Mermaid en el mismo RM: debe ser legible sin renderizado, enlazar RF/RN/CA/PD existentes y no inventar comportamiento. Registrar además la matriz de impacto sobre conocimiento durable: DF/producto, arquitectura/ADR, operaciones y referencia. **Completo:** propuestas, bloqueos y promociones previstas quedan separados y trazables.
 6. Ejecutar `references/quality-checklist.md`, asignar `spec_maturity: DRAFT`, `PENDING_DEFINITION` o `READY_FOR_REVIEW` y actualizar el catálogo sólo mediante el helper si cambió una referencia soportada. **Completo:** READY_FOR_REVIEW no contiene PD bloqueantes y no se confunde con estado operativo.

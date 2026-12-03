@@ -8,7 +8,7 @@ Un reporte no confirma un defecto. `faro` decide la ruta y `faro-incidentes` gob
 
 El registro INC, la conclusión causal, la recuperación del impacto y una eventual corrección son objetos distintos. `fix` describe una implementación o un commit; no introduce un tercer artefacto obligatorio entre INC y BUG.
 
-En el contrato v2, el INC permanece en `context/incidents/` y cualquier RM/BUG/TEC derivado conserva un expediente estable propio en `context/requirements/work-items/<ID>/`; ninguno se mueve por estado ni comparte cierre por inferencia. Con seguimiento `REQUIRED`, Jira o Azure DevOps es la autoridad del estado operativo. El registro, el índice, el catálogo y `workflow.json` sólo conservan definición, evidencia, relaciones y continuidad; no mantienen un estado local paralelo.
+En el contrato v2, el INC permanece en `context/incidents/` y cualquier RM/BUG/TEC derivado conserva un expediente estable propio en `context/requirements/work-items/<ID>/`; ninguno se mueve por estado ni comparte cierre por inferencia. Con seguimiento `REQUIRED`, Jira, Azure DevOps o Plane es la autoridad del estado operativo. El registro, el índice, el catálogo y `workflow.json` sólo conservan definición, evidencia, relaciones y continuidad; no mantienen un estado local paralelo.
 
 **Fuentes:** [router y prioridades](../../faro/SKILL.md), [skill de incidentes](../../faro/faro-incidentes/SKILL.md), [ciclo de expedientes v2](../../faro/references/work-item-lifecycle.md).
 
@@ -161,7 +161,9 @@ La aprobación de investigación no aprueba la implementación. Crear/vincular B
 
 `DONE` del item INC sólo se solicita mediante la operación explícita de cierre del incidente, después de releer su estado y comprobar conclusión, impacto y acciones pendientes. La transición también se relee antes de afirmar cierre remoto. `DONE` no representa el fin de todas las correcciones: publicar una entrega o cerrar el BUG/RM/TEC derivado no cierra el INC. Una conclusión sin defecto tampoco es una cancelación; `CANCELLED` requiere cancelación humana explícita.
 
-**Fuentes:** [seguimiento del INC](../../faro/faro-incidentes/SKILL.md), [adaptador Jira](../../faro/faro-int-jira/SKILL.md), [adaptador Azure DevOps](../../faro/faro-int-azure-devops/SKILL.md), [formato de comentarios](../../faro/references/comment-format.md).
+**Fuentes:** [seguimiento del INC](../../faro/faro-incidentes/SKILL.md), [adaptador Jira](../../faro/faro-int-jira/SKILL.md), [adaptador Azure DevOps](../../faro/faro-int-azure-devops/SKILL.md), [adaptador Plane](../../faro/faro-int-plane/SKILL.md), [formato de comentarios](../../faro/references/comment-format.md).
+
+Si el proyecto [cambia de gestor](06-cambio-de-gestor.md), el INC conserva su referencia anterior como evidencia; uno abierto agrega el item nuevo, sin reclasificarse ni cerrarse por el cambio.
 
 ## 6. Cierre, impacto y reapertura
 

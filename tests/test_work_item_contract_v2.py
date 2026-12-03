@@ -867,6 +867,95 @@ class WorkItemContractV2Tests(unittest.TestCase):
                     CONTRACT.perform_provider_readback(self.root, entry)
         http.assert_not_called()
 
+    def prepare_switch(self) -> tuple[Path, Path, Path]:
+        frozen = self.reserve_and_register("RM-0001")
+        self.write_valid_validation(frozen)
+        with mock.patch.object(CONTRACT, "perform_provider_readback", side_effect=self.fake_readback):
+            with mock.patch.object(CONTRACT, "utc_now", return_value="2026-11-17T15:01:00Z"):
+                CONTRACT.freeze_work_item(self.root, "RM-0001", apply=True)
+        for identifier in ("RM-0002", "RM-0003"):
+            self.reserve_and_register(identifier)
+        profile = self.root / "context/requirements/project-profile.md"
+        block = (ROOT / "faro/faro-int-plane/assets/profile-plane.yaml").read_text(encoding="utf-8")
+        block = block.replace(
+            "project_url: null",
+            "project_url: https://plane.example.com/acme/projects/4af68566-94a4-4eb3-94aa-50dc9427067b/",
+        ).replace("project_identifier: null", "project_identifier: RM").replace("api_version: null", "api_version: v1")
+        text = profile.read_text(encoding="utf-8")
+        profile.write_text(text.replace("functional_documentation:", block + "functional_documentation:", 1), encoding="utf-8")
+        mapping = self.root.parent / f"{self.root.name}-mapping.json"
+        self.addCleanup(mapping.unlink, missing_ok=True)
+        mapping.write_text(json.dumps({
+            "sourceProvider": "JIRA", "targetProvider": "PLANE",
+            "items": {
+                key: {"id": key, "url": f"https://plane.example.com/acme/browse/{key}/"}
+                for key in ("RM-0001", "RM-2")
+            },
+        }), encoding="utf-8")
+        return profile, self.root / "context/requirements/requirements-catalog.md", mapping
+
+    def test_switch_provider_relinks_open_work_and_keeps_frozen_dossiers_valid(self) -> None:
+        profile, catalog, mapping = self.prepare_switch()
+        data = json.loads(mapping.read_text(encoding="utf-8"))
+        data["items"]["RM-0002"] = data["items"].pop("RM-2")
+        mapping.write_text(json.dumps(data), encoding="utf-8")
+        before = (profile.read_bytes(), catalog.read_bytes())
+        result, mode = CONTRACT.switch_provider(self.root, "PLANE", mapping_path=mapping)
+        self.assertEqual(mode, "dry-run")
+        self.assertEqual((profile.read_bytes(), catalog.read_bytes()), before)
+
+        result, mode = CONTRACT.switch_provider(self.root, "PLANE", mapping_path=mapping, apply=True)
+        self.assertEqual(mode, "applied")
+        self.assertEqual([item["id"] for item in result["relinked"]], ["RM-0002"])
+        self.assertEqual([item["id"] for item in result["pendingLink"]], ["RM-0003"])
+        self.assertEqual(result["unchanged"], ["RM-0001"])
+        report = CONTRACT.validate_layout(self.root)
+        self.assertEqual(report.errors, [])
+        self.assertEqual(report.work_items["RM-0001"].provider, "JIRA")
+        self.assertEqual(report.work_items["RM-0002"].provider, "PLANE")
+        self.assertIsNone(report.work_items["RM-0003"].provider)
+        text = profile.read_text(encoding="utf-8")
+        self.assertIn("  provider: PLANE\n  previous_providers: [JIRA]\n", text)
+        self.assertIn("  credential_status: NO_VERIFICADO\n", text)
+        record = json.loads((self.root / result["record"]).read_text(encoding="utf-8"))
+        self.assertEqual(record["pendingLink"][0]["before"]["provider"], "JIRA")
+        CONTRACT.link_external(
+            self.root, "RM-0003", "PLANE", "RM-3", "https://plane.example.com/acme/browse/RM-3/", apply=True,
+        )
+        profile.write_text(text.replace("  previous_providers: [JIRA]\n", ""), encoding="utf-8")
+        self.assertIn("closure-readback", {issue.code for issue in CONTRACT.validate_layout(self.root).errors})
+        profile.write_text(text, encoding="utf-8")
+        CONTRACT.switch_provider(self.root, "JIRA", apply=True)
+        self.assertIn("  provider: JIRA\n  previous_providers: [PLANE]\n", profile.read_text(encoding="utf-8"))
+        self.assertEqual(CONTRACT.validate_layout(self.root).errors, [])
+
+    def test_switch_provider_rejects_bad_targets_and_restores_on_failure(self) -> None:
+        profile, catalog, mapping = self.prepare_switch()
+        before = (profile.read_bytes(), catalog.read_bytes())
+        with self.assertRaisesRegex(CONTRACT.ContractError, "ya usa"):
+            CONTRACT.switch_provider(self.root, "JIRA", apply=True)
+        with self.assertRaisesRegex(CONTRACT.ContractError, "azure_devops.organization_url"):
+            CONTRACT.switch_provider(self.root, "AZURE_DEVOPS", apply=True)
+        data = json.loads(mapping.read_text(encoding="utf-8"))
+        data["items"]["RM-0002"] = {"id": "RM-2", "url": "https://evil.invalid/acme/browse/RM-2/"}
+        mapping.write_text(json.dumps(data), encoding="utf-8")
+        with self.assertRaises(CONTRACT.ContractError):
+            CONTRACT.switch_provider(self.root, "PLANE", mapping_path=mapping, apply=True)
+        real = CONTRACT.safe_atomic_write
+        calls = []
+
+        def broken(root: Path, path: Path, content: bytes) -> None:
+            calls.append(path)
+            if len(calls) == 3:
+                raise OSError("disk full")
+            real(root, path, content)
+
+        with mock.patch.object(CONTRACT, "safe_atomic_write", side_effect=broken):
+            with self.assertRaises(OSError):
+                CONTRACT.switch_provider(self.root, "PLANE", apply=True)
+        self.assertEqual((profile.read_bytes(), catalog.read_bytes()), before)
+        self.assertEqual(list((self.root / "context/tracking-changes").iterdir()), [])
+
 
 if __name__ == "__main__":
     unittest.main()

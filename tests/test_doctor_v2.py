@@ -101,6 +101,19 @@ class DoctorV2Tests(unittest.TestCase):
             json.dumps(stats, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
         )
 
+    def test_plane_profile_is_valid_and_routes_to_its_adapter(self) -> None:
+        self.materialize_current()
+        profile = self.root / "context/requirements/project-profile.md"
+        text = profile.read_text(encoding="utf-8")
+        block = (FARO / "faro-int-plane/assets/profile-plane.yaml").read_text(encoding="utf-8")
+        text = text.replace("  mode: PENDIENTE", "  mode: REQUIRED", 1)
+        text = text.replace("  provider: null", "  provider: PLANE", 1)
+        text = text.replace("functional_documentation:", block + "functional_documentation:", 1)
+        profile.write_text(text, encoding="utf-8")
+        result = self.run_doctor()
+        self.assertIn("Clasificación del workspace: current", result.stdout)
+        self.assertIn("Siguiente ruta recomendada: faro-int-plane", result.stdout)
+
     def materialize_legacy(self) -> None:
         (self.root / "context/requirements").mkdir(parents=True)
         (self.root / "AGENTS.md").write_text(
@@ -306,10 +319,10 @@ updated_at: 2025-01-01T00:00:00Z
         self.assertIn("Clasificación del workspace: current", result.stdout)
         self.assertIn("Matriz de versiones", result.stdout)
         self.assertIn("Suite FARO (paquete distribuido): 9.8.7", result.stdout)
-        self.assertIn("Skill principal faro (router): 2.0.0", result.stdout)
+        self.assertIn("Skill principal faro (router): 2.1.0", result.stdout)
         self.assertIn("Contrato instalado en workspace: 2.0.0", result.stdout)
         self.assertIn("Workflow: sin workflow activo", result.stdout)
-        self.assertIn("faro.version registrada 2.0.0; paquete actual 9.8.7", result.stdout)
+        self.assertIn("faro.version registrada 2.1.0; paquete actual 9.8.7", result.stdout)
         self.assertIn("Versión canónica esperada: 2.0.0", result.stdout)
 
     def test_initialization_contract_declares_empty_v2_materialization(self) -> None:

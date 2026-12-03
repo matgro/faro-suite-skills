@@ -1,13 +1,13 @@
 ---
 name: faro-int-azure-devops
 description: Use when FARO configures Azure DevOps work tracking.
-version: 2.0.0
+version: 2.1.0
 author: Hermes Agent
 license: MIT
 metadata:
   hermes:
     tags: [faro, azure-devops, visualstudio, integration, synchronization]
-    related_skills: [faro, faro-inicializacion, faro-doctor, faro-req-ingenieria, faro-incidentes, faro-entrega, faro-cierre, azure-devops-rest-v7]
+    related_skills: [faro, faro-cambio-seguimiento, faro-inicializacion, faro-doctor, faro-req-ingenieria, faro-incidentes, faro-entrega, faro-cierre, azure-devops-rest-v7]
 ---
 
 # FARO — Integración Azure DevOps / Visual Studio
@@ -51,6 +51,7 @@ Un expediente migrado puede estar catalogado con proveedor, ID y URL vacíos por
 
 ## Límites permanentes
 
+- Si el proyecto ya usa otro proveedor, el cambio pertenece a `faro-cambio-seguimiento`, que pregunta si migrar y carga este adaptador para configurar el destino sin activarlo.
 - `REQUIRED` autoriza crear o vincular únicamente el item RM/BUG/TEC/INC solicitado y las TASK materialmente definidas, con tipos y relaciones confirmados; actualizar vínculos configurados; añadir hitos relevantes; y aplicar transiciones permitidas por esta regla. No crear un BUG derivado, TASK ni relación sin su autorización.
 - Asignar o cambiar el asignado, área, iteración, actividad, estimación, prioridad, adjuntos, borrado, tiempo o sprints requiere autorización explícita independiente, incluso si existen valores por defecto configurados.
 - Azure DevOps no equivale a aprobación funcional, QA, validación, entrega ni cierre FARO.

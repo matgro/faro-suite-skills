@@ -1,13 +1,13 @@
 ---
 name: faro
-description: Use when user invokes FARO project routing. [FARO v2.0.0]
-version: 2.0.0
+description: Use when user invokes FARO project routing. [FARO v2.1.0]
+version: 2.1.0
 author: Hermes Agent
 license: MIT
 metadata:
   hermes:
     tags: [faro, project, routing, governance, requirements]
-    related_skills: [faro-inicializacion, faro-doctor, faro-bootstrap-laravel, faro-bootstrap-dotnet, faro-arq-laravel, faro-arq-dotnet, faro-arq-mobile, faro-arq-generica, faro-arq-adr, faro-arq-rfc, faro-documentacion-funcional, faro-req-ingenieria, faro-req-analisis-tecnico, faro-req-desarrollo, faro-qa-ejecucion, faro-req-validacion, faro-cierre, faro-ux, faro-entrega, faro-incidentes, faro-int-jira, faro-int-azure-devops, azure-devops-rest-v7]
+    related_skills: [faro-inicializacion, faro-doctor, faro-bootstrap-laravel, faro-bootstrap-dotnet, faro-arq-laravel, faro-arq-dotnet, faro-arq-mobile, faro-arq-generica, faro-arq-adr, faro-arq-rfc, faro-documentacion-funcional, faro-req-ingenieria, faro-req-analisis-tecnico, faro-req-desarrollo, faro-qa-ejecucion, faro-req-validacion, faro-cierre, faro-ux, faro-entrega, faro-incidentes, faro-int-jira, faro-int-azure-devops, faro-int-plane, faro-cambio-seguimiento, faro-migracion-jira-plane, azure-devops-rest-v7]
 ---
 
 # FARO — Orquestador de proyecto
@@ -64,7 +64,7 @@ El root coordinador es siempre el directorio de trabajo actual de la sesión. Se
 | `context/workflow.json` | Sólo puntero/checkpoint de continuidad de una unidad activa; no duplica backlog, estado remoto, RM, planes ni tareas. |
 | `context/glossary.md` | Condicional: vocabulario del sistema con ámbito, evidencia e historial; se crea sólo con conocimiento sustentado, no durante toda inicialización. |
 
-Durante inicialización se formula una sola consulta agrupada para identidad/tipo/fuentes que no puedan observarse, seguimiento de trabajo (`OFF`/`REQUIRED`), proveedor (`JIRA`/`AZURE_DEVOPS`) y documentación funcional (`HABILITADA`/`DESHABILITADA`). `OFF` permite consultas, arquitectura y documentación sin unidad; crear RM/BUG/TEC exige `REQUIRED` y un proveedor verificado, porque Markdown no sustituye al gestor de trabajo. Con Jira `REQUIRED`, se proponen `https://matgro.atlassian.net` y `LPK`. Con Azure DevOps `REQUIRED`, se pide URL de organización, proyecto, área y equipo; una URL de proyecto aportada puede descomponerse como propuesta, pero cada valor se confirma. Un proyecto queda `initializing` hasta que una skill de arquitectura registre evidencia y habilite `available`.
+Durante inicialización se formula una sola consulta agrupada para identidad/tipo/fuentes que no puedan observarse, seguimiento de trabajo (`OFF`/`REQUIRED`), proveedor (`JIRA`/`AZURE_DEVOPS`/`PLANE`) y documentación funcional (`HABILITADA`/`DESHABILITADA`). `OFF` permite consultas, arquitectura y documentación sin unidad; crear RM/BUG/TEC exige `REQUIRED` y un proveedor verificado, porque Markdown no sustituye al gestor de trabajo. Con Jira `REQUIRED`, se proponen `https://matgro.atlassian.net` y `LPK`. Con Azure DevOps `REQUIRED`, se pide URL de organización, proyecto, área y equipo; una URL de proyecto aportada puede descomponerse como propuesta, pero cada valor se confirma. Con Plane `REQUIRED`, se pide sólo la URL del proyecto; la API key se guarda en la configuración global del agente y nunca se pide en el chat. Un proyecto queda `initializing` hasta que una skill de arquitectura registre evidencia y habilite `available`.
 
 ## Tabla de ruteo
 
@@ -78,16 +78,20 @@ Durante inicialización se formula una sola consulta agrupada para identidad/tip
 | Contrato existente incompleto, inválido o versiones incompatibles | `faro-doctor` | Bloqueo y propuesta de reparación con autorización explícita. |
 | Estado `new`/`initializing`, seguimiento `REQUIRED`, proveedor `JIRA` | `faro-int-jira` | Proyecto/workflow Jira verificados sin secretos; volver a arquitectura. |
 | Estado `new`/`initializing`, seguimiento `REQUIRED`, proveedor `AZURE_DEVOPS` | `faro-int-azure-devops` | Organización, proyecto, configuraciones remotas y workflow Azure DevOps verificados sin secretos; volver a arquitectura. |
+| Estado `new`/`initializing`, seguimiento `REQUIRED`, proveedor `PLANE` | `faro-int-plane` | Capability oficial, proyecto y workflow Plane verificados sin secretos; volver a arquitectura. |
 | Estado `new`/`initializing`, Laravel/API confirmado | `faro-arq-laravel` | Arquitectura evidenciada; completar disponibilidad. |
 | Estado `new`/`initializing`, .NET/C# confirmado por `.sln`/`.csproj`/`global.json` | `faro-arq-dotnet` | Arquitectura del scaffold o código existente evidenciada; completar disponibilidad. |
 | Estado `new`/`initializing`, proyecto móvil confirmado | `faro-arq-mobile` | Arquitectura evidenciada; completar disponibilidad. |
 | Estado `new`/`initializing`, stack confirmado distinto | `faro-arq-generica` | Arquitectura mínima basada en evidencia; completar disponibilidad. |
 | `available`; agregar/configurar Jira explícitamente | `faro-int-jira` | Integración autorizada o issue enlazada como `SRC`. |
 | `available`; agregar/configurar Azure DevOps / Visual Studio explícitamente | `faro-int-azure-devops` | Integración autorizada o work item enlazado como `SRC`. |
+| `available`; agregar/configurar Plane explícitamente | `faro-int-plane` | Integración autorizada o work item enlazado como `SRC`. |
+| `available`; cambiar el gestor entre Jira, Azure DevOps y Plane, aunque ya esté configurado el actual | `faro-cambio-seguimiento` | Datos del destino verificados, pregunta de migración respondida y expedientes reenlazados. Tiene prioridad sobre las filas de agregar/configurar cuando ya hay otro proveedor. |
+| Copiar o verificar items de Jira en Plane sin cambiar el gestor de FARO | `faro-migracion-jira-plane` | Copia verificada contra Jira; el perfil FARO no cambia. |
 | `available`; registrar/investigar error reportado, causa desconocida, problema de proveedor, reanudar o cerrar INC | `faro-incidentes` | INC con evidencia, conclusión y cierre justificado o derivación autorizada; sin fix implícito. Tiene prioridad sobre las filas de BUG sin esperado cuando el pedido es investigar un síntoma. |
 | `available`; perfil DF `HABILITADA`; solicitud funcional/cambio/BUG sin esperado o DF | `faro-documentacion-funcional` | DF identificado/creado; procesos, estados o integraciones ambiguas se aclaran en Markdown/Mermaid trazable; si hay cambio, siguiente ruta `faro-req-ingenieria`. |
 | `available`; solicitud funcional/cambio/BUG sin esperado; DF no habilitada; seguimiento remoto `REQUIRED` verificado | `faro-req-ingenieria` | Expediente RM/BUG/TEC trazable y item remoto enlazado; definición local sin duplicar estado operativo. |
-| Solicitud que requiere RM/BUG/TEC con seguimiento `OFF` o proveedor no verificado | `faro-int-jira` o `faro-int-azure-devops` tras decisión humana | Habilitar/verificar seguimiento; no crear un expediente Markdown como gestor local implícito. |
+| Solicitud que requiere RM/BUG/TEC con seguimiento `OFF` o proveedor no verificado | `faro-int-jira`, `faro-int-azure-devops` o `faro-int-plane` tras decisión humana | Habilitar/verificar seguimiento; no crear un expediente Markdown como gestor local implícito. |
 | RM/BUG/TEC requiere aclarar, cambiar alcance o resolver PD | `faro-req-ingenieria` | Artefacto funcional actualizado. |
 | RM/BUG/TEC autorizado; impacto, plan o tareas | `faro-req-analisis-tecnico` | Plan/tareas contra código, estado técnico. |
 | `available`; BUG confirmado con esperado documentado y corrección autorizada, sin plan | `faro-req-analisis-tecnico` | Registro BUG y plan trazable; referenciar INC si existe, sin exigir uno artificial. |

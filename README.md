@@ -9,7 +9,7 @@
 </p>
 
 <p align="center">
-  <strong>24 skills</strong> · Complete lifecycle · Integrity checked · Agent-portable
+  <strong>27 skills</strong> · Complete lifecycle · Integrity checked · Agent-portable
 </p>
 
 ---
@@ -38,7 +38,7 @@ FARO does not collapse those stages into paperwork. Each specialist skill exists
 
 ### Durable knowledge and stable work-item dossiers
 
-Workspace contract `2.0.0` separates the current, durable description of the product from the evidence of a particular change. Functional baselines live under `context/requirements/functional/DF-ID/`; RM, BUG and TEC dossiers live under `context/requirements/work-items/ID/` and keep that path after completion. Jira or Azure DevOps owns operational status, priority and assignment. Local catalogs locate/reserve artifacts, while `context/workflow.json` is only a temporary resume pointer.
+Workspace contract `2.0.0` separates the current, durable description of the product from the evidence of a particular change. Functional baselines live under `context/requirements/functional/DF-ID/`; RM, BUG and TEC dossiers live under `context/requirements/work-items/ID/` and keep that path after completion. Jira, Azure DevOps or Plane owns operational status, priority and assignment. Local catalogs locate/reserve artifacts, while `context/workflow.json` is only a temporary resume pointer.
 
 A conforming validation does not silently close work. `faro-cierre` first reconciles durable product, architecture, operations and reference knowledge, verifies any required external delivery, transitions and rereads the remote item, then freezes the dossier with a checksum manifest. Later changes create a linked successor instead of reopening history. See [the work-item lifecycle contract](faro/references/work-item-lifecycle.md).
 
@@ -126,6 +126,9 @@ faro/                         Runtime suite
 ├── faro-entrega/             Explicit commit, PR, release, and deployment handoff
 ├── faro-int-jira/            Optional governed Jira integration
 ├── faro-int-azure-devops/    Optional governed Azure DevOps integration
+├── faro-int-plane/           Optional governed Plane integration (official MCP server, external)
+├── faro-cambio-seguimiento/  Switch a project between Jira, Azure DevOps and Plane
+├── faro-migracion-jira-plane/ Verified Jira Cloud to Plane copy
 └── azure-devops-rest-v7/     Azure DevOps REST v7.1 capability
 
 bootstrap/SKILL.md            Agent-guided installation and safe update
@@ -152,6 +155,10 @@ python3 tests/validate_package.py --installed-at /path/to/your-agent/skills/faro
 ```
 
 The validator checks the runtime skills, package manifest, bootstrap contract, file inventory, SHA-256 checksums, common secret patterns, name/folder consistency, internal references, and the distributed changelog. Shared read-only checks live in `faro/scripts/suite_validation.py` and are also used by doctor and the initialization preflight.
+
+### Switching the work tracker
+
+Ask the agent for `/faro cambiar gestor a Plane` (or Jira, or Azure DevOps). FARO requests the new project's details, always asks whether to migrate, and relinks open dossiers while keeping closed ones verifiable. A bulk copy is available from Jira Cloud to Plane; it never modifies Jira and compares the result afterwards. Attachments stay in Jira. See [the complete flow](docs/flujo-faro/06-cambio-de-gestor.md).
 
 ### Update compatibility and changelog
 
