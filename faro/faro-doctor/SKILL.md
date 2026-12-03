@@ -1,7 +1,7 @@
 ---
 name: faro-doctor
 description: Use when diagnosing an existing FARO workspace.
-version: 2.0.0
+version: 2.1.0
 author: Hermes Agent
 license: MIT
 metadata:

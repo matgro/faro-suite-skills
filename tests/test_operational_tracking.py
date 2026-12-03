@@ -21,6 +21,7 @@ class WorkTrackingAuthorityTests(unittest.TestCase):
         cls.adapters = {
             "jira": runtime_text("faro-int-jira/SKILL.md"),
             "azure": runtime_text("faro-int-azure-devops/SKILL.md"),
+            "plane": runtime_text("faro-int-plane/SKILL.md"),
         }
 
     def test_every_work_class_has_a_type_workflow_and_relationship_contract(self):
@@ -61,7 +62,7 @@ class WorkTrackingAuthorityTests(unittest.TestCase):
                 self.assertIn("operación explícita de cierre", adapter)
 
     def test_migrated_entries_link_one_read_back_item_without_overwrite(self):
-        expected_provider = {"jira": "JIRA", "azure": "AZURE_DEVOPS"}
+        expected_provider = {"jira": "JIRA", "azure": "AZURE_DEVOPS", "plane": "PLANE"}
         for name, adapter in self.adapters.items():
             with self.subTest(adapter=name):
                 self.assertIn("work_item_contract.py link-external", adapter)

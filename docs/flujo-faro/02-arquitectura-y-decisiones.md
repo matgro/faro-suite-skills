@@ -52,7 +52,7 @@ flowchart TD
     S8 -->|No| SF['Reportar fallo real; no fabricar estructura ni forzar configuración']
     S8 -->|Sí| S9['faro-inicializacion: registrar contrato y decisiones existentes']
     S9 --> S10{'Seguimiento REQUIRED confirmado'}
-    S10 -->|Sí| S11['Adaptador Jira o Azure DevOps; verificar integración']
+    S10 -->|Sí| S11['Adaptador Jira, Azure DevOps o Plane; verificar integración']
     S11 --> S12['Arquitectura específica del stack real']
     S10 -->|No| S12
 ```

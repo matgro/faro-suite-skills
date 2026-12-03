@@ -53,6 +53,7 @@ class DocumentaryLifecycleTests(unittest.TestCase):
         self.assertLess(remote_done, freeze_apply)
         self.assertIn("faro-int-jira", closure)
         self.assertIn("faro-int-azure-devops", closure)
+        self.assertIn("faro-int-plane", closure)
         self.assertIn("no construir una API paralela", closure)
 
     def test_new_units_are_canonical_but_migrated_primaries_are_resolved(self):

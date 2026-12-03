@@ -92,7 +92,7 @@
     "requiresWorkTrackingMode": true,
     "requiresFunctionalDocumentationMode": true,
     "workTrackingModes": ["OFF", "REQUIRED"],
-    "workTrackingProviders": ["JIRA", "AZURE_DEVOPS"],
+    "workTrackingProviders": ["JIRA", "AZURE_DEVOPS", "PLANE"],
     "functionalDocumentationModes": ["HABILITADA", "DESHABILITADA"]
   }
 }

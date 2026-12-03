@@ -118,7 +118,7 @@ class IncidentContractTests(unittest.TestCase):
         self.assertIn("takes precedence over the mutable update procedure", bootstrap)
 
     def test_tracking_is_neutral_and_separate_from_correction(self):
-        for adapter in ("faro-int-jira/SKILL.md", "faro-int-azure-devops/SKILL.md"):
+        for adapter in ("faro-int-jira/SKILL.md", "faro-int-azure-devops/SKILL.md", "faro-int-plane/SKILL.md"):
             content = text(adapter)
             with self.subTest(adapter=adapter):
                 for guard in (
@@ -136,7 +136,7 @@ class IncidentContractTests(unittest.TestCase):
         self.assertIn("Exigir tipo neutral sólo para items nuevos", self.skill)
         self.assertIn("Vincular el item recibido aunque sea de tipo Bug", self.skill)
         self.assertIn("no exigir otro item neutral ni bloquear sólo por su tipo", self.skill)
-        for adapter in ("faro-int-jira/SKILL.md", "faro-int-azure-devops/SKILL.md"):
+        for adapter in ("faro-int-jira/SKILL.md", "faro-int-azure-devops/SKILL.md", "faro-int-plane/SKILL.md"):
             content = text(adapter)
             with self.subTest(adapter=adapter):
                 self.assertIn("un tipo remoto Bug no confirma un defecto", content)

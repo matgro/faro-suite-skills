@@ -1,13 +1,13 @@
 ---
 name: faro-int-jira
 description: Use when FARO configures and syncs required Jira work.
-version: 2.0.0
+version: 2.1.0
 author: Hermes Agent
 license: MIT
 metadata:
   hermes:
     tags: [faro, jira, integration, intake, synchronization]
-    related_skills: [faro, faro-inicializacion, faro-doctor, faro-req-ingenieria, faro-incidentes, faro-entrega, faro-cierre, jira-rest-v3]
+    related_skills: [faro, faro-cambio-seguimiento, faro-inicializacion, faro-doctor, faro-req-ingenieria, faro-incidentes, faro-entrega, faro-cierre, jira-rest-v3]
 ---
 
 # FARO — Integración Jira
@@ -51,6 +51,7 @@ Un expediente migrado puede estar catalogado con proveedor, ID y URL vacíos por
 
 ## Límites permanentes
 
+- Si el proyecto ya usa otro proveedor, el cambio pertenece a `faro-cambio-seguimiento`, que pregunta si migrar y carga este adaptador para configurar el destino sin activarlo.
 - `REQUIRED` autoriza crear o vincular únicamente la issue RM/BUG/TEC/INC solicitada y las TASK materialmente definidas, con tipos y relaciones confirmados; actualizar vínculos configurados; añadir hitos relevantes; y aplicar transiciones permitidas por esta regla. No crear un BUG derivado, una TASK ni una relación sin la autorización correspondiente.
 - Asignar, editar prioridad/campos no configurados, adjuntar, borrar, registrar tiempos y gestionar sprints requieren autorización explícita independiente.
 - Jira no equivale a aprobación funcional, QA, validación, entrega ni cierre FARO; cada expediente conserva esas fuentes de verdad.

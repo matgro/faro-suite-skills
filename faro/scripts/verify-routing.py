@@ -15,7 +15,8 @@ REQUIRED = {
     "faro", "faro-inicializacion", "faro-doctor", "faro-bootstrap-laravel", "faro-bootstrap-dotnet", "faro-arq-laravel", "faro-arq-dotnet", "faro-arq-mobile",
     "faro-arq-generica", "faro-arq-adr", "faro-arq-rfc", "faro-documentacion-funcional", "faro-req-ingenieria",
     "faro-req-analisis-tecnico", "faro-req-desarrollo", "faro-qa-ejecucion",
-    "faro-req-validacion", "faro-ux", "faro-entrega", "faro-incidentes", "faro-int-jira", "faro-int-azure-devops",
+    "faro-req-validacion", "faro-ux", "faro-entrega", "faro-incidentes", "faro-int-jira", "faro-int-azure-devops", "faro-int-plane",
+    "faro-cambio-seguimiento", "faro-migracion-jira-plane",
     "faro-cierre", "azure-devops-rest-v7",
 }
 CONFIG_PATH = ROOT / "templates" / "faro-workspace-config.json"
@@ -188,7 +189,7 @@ def main() -> int:
             failures.append(f"{name}: falta política transversal de glosario")
     if initialization.get("workTrackingModes") != ["OFF", "REQUIRED"]:
         failures.append("configuración FARO no declara modos de seguimiento válidos")
-    if initialization.get("workTrackingProviders") != ["JIRA", "AZURE_DEVOPS"]:
+    if initialization.get("workTrackingProviders") != ["JIRA", "AZURE_DEVOPS", "PLANE"]:
         failures.append("configuración FARO no declara proveedores de seguimiento válidos")
     compatibility = config.get("compatibility", {})
     if not isinstance(compatibility, dict):

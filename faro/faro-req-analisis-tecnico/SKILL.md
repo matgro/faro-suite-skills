@@ -1,13 +1,13 @@
 ---
 name: faro-req-analisis-tecnico
 description: Use when FARO plans an approved RM against real code.
-version: 2.0.0
+version: 2.1.0
 author: Hermes Agent
 license: MIT
 metadata:
   hermes:
     tags: [faro, requirements, technical-analysis, planning, tasks]
-    related_skills: [faro, faro-arq-adr, faro-arq-rfc, faro-req-ingenieria, faro-req-desarrollo, faro-req-validacion, faro-cierre, faro-int-jira, faro-int-azure-devops]
+    related_skills: [faro, faro-arq-adr, faro-arq-rfc, faro-req-ingenieria, faro-req-desarrollo, faro-req-validacion, faro-cierre, faro-int-jira, faro-int-azure-devops, faro-int-plane]
 ---
 
 # FARO — Análisis técnico de requerimientos
@@ -36,7 +36,7 @@ El perfil debe declarar seguimiento `REQUIRED` verificado y el catálogo debe co
 
 Para refactorizaciones, leer [Cierre verificable de refactorizaciones](../references/refactoring-completion.md) y completar en el plan consumidores antes/después, retiro o delegación, compatibilidad, pruebas desde entradas reales y revisión independiente. No planificar una extracción como mera creación de una clase o método; la tarea incluye conectar y retirar dentro del alcance autorizado.
 
-1. Leer perfil, contrato, catálogo, entrada y autorización. Para un ID ya publicado, ejecutar `resolve`. Para un BUG/TEC nuevo ya clasificado y autorizado, sustituir `<TIPO>` por `BUG` o `TEC` y reservar con `python -B <skills-root>/faro/scripts/work_item_contract.py reserve --root <root> --kind <TIPO> --source <evidencia> --apply --json`; usar el adaptador Jira/Azure configurado para crear/importar y releer el item remoto; crear `<ID>/<ID>.md` desde `assets/maintenance-record.md`; previsualizar `register` y publicar con `python -B <skills-root>/faro/scripts/work_item_contract.py register --root <root> --id <ID> --primary context/requirements/work-items/<ID>/<ID>.md --reservation-source <misma-evidencia> --external-provider <proveedor> --external-id <id-remoto> --external-url <url-remota> --related <origen> --apply --json`. `--primary` recibe la ruta completa para validarla y el catálogo guarda sólo el basename `Documento principal`; `resolve --json` devuelve ambos como `primaryDocument` y `primaryPath`. Luego ejecutar `validate --strict` y `resolve`. Si la creación remota tuvo éxito pero `register` falló, conservar ID/evidencia y reconciliar ese mismo item, sin repetir la creación. **Completo:** ruta, referencia remota y mutabilidad están identificadas antes de planificar.
+1. Leer perfil, contrato, catálogo, entrada y autorización. Para un ID ya publicado, ejecutar `resolve`. Para un BUG/TEC nuevo ya clasificado y autorizado, sustituir `<TIPO>` por `BUG` o `TEC` y reservar con `python -B <skills-root>/faro/scripts/work_item_contract.py reserve --root <root> --kind <TIPO> --source <evidencia> --apply --json`; usar el adaptador Jira/Azure/Plane configurado para crear/importar y releer el item remoto; crear `<ID>/<ID>.md` desde `assets/maintenance-record.md`; previsualizar `register` y publicar con `python -B <skills-root>/faro/scripts/work_item_contract.py register --root <root> --id <ID> --primary context/requirements/work-items/<ID>/<ID>.md --reservation-source <misma-evidencia> --external-provider <proveedor> --external-id <id-remoto> --external-url <url-remota> --related <origen> --apply --json`. `--primary` recibe la ruta completa para validarla y el catálogo guarda sólo el basename `Documento principal`; `resolve --json` devuelve ambos como `primaryDocument` y `primaryPath`. Luego ejecutar `validate --strict` y `resolve`. Si la creación remota tuvo éxito pero `register` falló, conservar ID/evidencia y reconciliar ese mismo item, sin repetir la creación. **Completo:** ruta, referencia remota y mutabilidad están identificadas antes de planificar.
 2. Leer instrucciones del repositorio, documento/version de entrada y estado Git sin pisar trabajo ajeno. Inspeccionar arquitectura, entradas, modelos, contratos, dependencias y pruebas relevantes. **Completo:** hechos observados se distinguen de rutas propuestas.
 3. Mapear RF/RN/RNF/RES a componentes reales y detectar contradicciones/duplicación. **Completo:** ninguna regla se cambia para acomodar el código.
 4. Si una decisión técnica es costosa de revertir, restringe opciones futuras o fue controvertida, registrar una decisión humana ya tomada con `faro-arq-adr`. Si además necesita acuerdo de personas fuera de la conversación y hay alternativas reales, abrir `faro-arq-rfc` antes; ningún trabajo dependiente queda listo para desarrollo mientras el RFC esté `open`. Las decisiones funcionales faltantes regresan a `faro-req-ingenieria`. **Completo:** decisión, aprobación y bloqueo se distinguen.

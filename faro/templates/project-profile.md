@@ -102,10 +102,12 @@ El agente consulta la política central `faro/references/application-versioning.
 ## Regla de uso
 
 - Con seguimiento `REQUIRED`, toda solicitud se vincula a un item remoto y la configuración del proveedor debe incluir sus metadatos confirmados, sin secretos.
-- Los expedientes y catálogos no son una segunda fuente de estado operativo: conservan identidad, autorización, definición y evidencia; Jira/Azure DevOps conserva estado, prioridad y asignación.
+- Los expedientes y catálogos no son una segunda fuente de estado operativo: conservan identidad, autorización, definición y evidencia; Jira/Azure DevOps/Plane conserva estado, prioridad y asignación.
 - Para Jira: URL y clave de proyecto. Para Azure DevOps / Visual Studio: URL de organización, proyecto, área, equipo y mapeo de estados; actividad, iteración, estimación y asignado se validan contra el servicio remoto.
 - Las credenciales y la raíz autorizada de Jira se conservan fuera del workspace como `JIRA_BASE_URL`, `JIRA_EMAIL` y `JIRA_API_TOKEN`. `freeze --apply` exige que `JIRA_BASE_URL` coincida exactamente con `jira.base_url` antes de enviar el token; no confía sólo en una URL declarada por el repositorio.
 - El PAT y la raíz autorizada de Azure DevOps se conservan fuera del perfil como `AZDO_PAT` y `AZDO_ORGANIZATION_URL`. En la configuración global de un agente también pueden declararse `AZDO_DEFAULT_PROJECT`, `AZDO_DEFAULT_AREA_PATH` y `AZDO_DEFAULT_TEAM`; los valores sólo se registran aquí tras confirmación humana y verificación remota, y después deben coincidir con este archivo. `freeze --apply` compara la raíz global, el perfil y la URL catalogada antes de enviar el PAT.
+- Para cambiar de gestor, pedir «/faro cambiar gestor a Jira, Azure DevOps o Plane»: FARO solicita los datos del destino y pregunta si migrar. No editar `provider` a mano; `previous_providers` mantiene verificables los expedientes ya cerrados.
+- Para Plane: URL, identificador y versión de API del proyecto, en el bloque `plane` que `faro-int-plane` agrega sólo si se elige ese proveedor. La API key se conserva fuera del workspace como `PLANE_API_KEY`; Plane propio exige además `PLANE_BASE_URL` global. `freeze --apply` comprueba que ese servicio coincida con `plane.project_url` antes de enviar la key.
 - Con documentación funcional `HABILITADA`, las solicitudes funcionales pasan primero por `faro-documentacion-funcional`.
 - Con documentación funcional `DESHABILITADA`, las solicitudes funcionales siguen la ruta estándar de FARO.
 - Este archivo no contiene tokens, contraseñas, cookies ni contenido de archivos `.env`.

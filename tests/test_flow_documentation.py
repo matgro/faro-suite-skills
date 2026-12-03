@@ -18,6 +18,7 @@ PAGES = (
     "03-solicitudes-y-desarrollo.md",
     "04-incidentes.md",
     "05-integraciones-y-entrega.md",
+    "06-cambio-de-gestor.md",
 )
 
 

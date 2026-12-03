@@ -1,13 +1,13 @@
 ---
 name: faro-incidentes
 description: Use when FARO records or investigates an incident.
-version: 2.0.0
+version: 2.1.0
 author: Hermes Agent
 license: MIT
 metadata:
   hermes:
     tags: [faro, incidents, evidence, investigation, triage]
-    related_skills: [faro, faro-req-ingenieria, faro-req-analisis-tecnico, faro-int-jira, faro-int-azure-devops, systematic-debugging, incident-postmortem]
+    related_skills: [faro, faro-req-ingenieria, faro-req-analisis-tecnico, faro-int-jira, faro-int-azure-devops, faro-int-plane, systematic-debugging, incident-postmortem]
 ---
 
 # FARO — Incidentes

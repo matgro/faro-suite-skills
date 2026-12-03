@@ -4,7 +4,7 @@
 
 ## Qué representa este flujo
 
-Son instrucciones que interpreta y ejecuta un agente, no un motor que dispare todas las ramas automáticamente. El router `faro` identifica el contexto y entrega una única ruta especialista; los handoffs siguientes son decisiones guiadas, no una cadena de scripts implícita. Esta página describe las fuentes del repositorio: paquete `2.0.0`, contrato canónico `2.0.0`. Son versiones independientes; tampoco se confunden con el `version` de cada skill.
+Son instrucciones que interpreta y ejecuta un agente, no un motor que dispare todas las ramas automáticamente. El router `faro` identifica el contexto y entrega una única ruta especialista; los handoffs siguientes son decisiones guiadas, no una cadena de scripts implícita. Esta página describe las fuentes del repositorio: paquete `2.1.0`, contrato canónico `2.0.0`. Son versiones independientes; tampoco se confunden con el `version` de cada skill.
 
 Hay tres operaciones distintas:
 
@@ -133,10 +133,10 @@ Primero validar la suite local con `suite_validation.py` y exigir código 0; des
 | Identidad, tipo existente/nuevo/otro y stack | Instrucciones, manifests y código accesible | Preguntar lo no verificable; no imponer stack. |
 | Repositorios y fuentes | Root y rutas aportadas/indexables | Confirmar inventario y propósito; dejar pendientes explícitos. |
 | Seguimiento | Perfil si existe durante reparación autorizada | Confirmar `OFF` o `REQUIRED`; nunca activarlo por existir una credencial. |
-| Proveedor | Decisión humana | `JIRA` o `AZURE_DEVOPS` con `REQUIRED`; no asumirlo por una URL sin confirmar. |
+| Proveedor | Decisión humana | `JIRA`, `AZURE_DEVOPS` o `PLANE` con `REQUIRED`; no asumirlo por una URL sin confirmar. |
 | Documentación funcional | Decisión humana | `HABILITADA` o `DESHABILITADA`. |
 
-La skill de inicialización prescribe proponer para Jira `https://matgro.atlassian.net` y la clave `LPK`: son propuestas codificadas, no valores universales ni confirmación de que ese proyecto sea el del usuario. Deben confirmarse antes de usarse. Para Azure DevOps pedir organización, proyecto, área y equipo; una URL de proyecto puede descomponerse sólo como propuesta. Valores globales no sensibles del agente pueden proponerse, pero requieren confirmación y verificación remota antes de convertirse en configuración del proyecto. Toda decisión faltante queda `PENDIENTE`, nunca inventada.
+La skill de inicialización prescribe proponer para Jira `https://matgro.atlassian.net` y la clave `LPK`: son propuestas codificadas, no valores universales ni confirmación de que ese proyecto sea el del usuario. Deben confirmarse antes de usarse. Para Azure DevOps pedir organización, proyecto, área y equipo; una URL de proyecto puede descomponerse sólo como propuesta. Para Plane pedir la URL del proyecto; la API key se guarda en el agente, no en el chat ni en el perfil. Valores globales no sensibles del agente pueden proponerse, pero requieren confirmación y verificación remota antes de convertirse en configuración del proyecto. Toda decisión faltante queda `PENDIENTE`, nunca inventada.
 
 Si se declara Laravel nuevo sin `composer.json`, o .NET nuevo sin `.sln`/`.csproj`, no escribir aún el contrato: entregar al bootstrap técnico con root vacío y autorización. Para .NET confirmar plantilla exacta; si el scaffold existe, no repetirlo. [Detalle y bloqueos](02-arquitectura-y-decisiones.md#1-scaffold-técnico-antes-del-contrato).
 
@@ -163,7 +163,7 @@ flowchart TD
     I1 --> I2{'Seguimiento REQUIRED'}
     I2 -->|Sí| I3{'Proveedor confirmado'}
     I3 -->|No| IX['Bloqueo: pedir decisión faltante']
-    I3 -->|Sí| I4['faro-int-jira o faro-int-azure-devops']
+    I3 -->|Sí| I4['faro-int-jira, faro-int-azure-devops o faro-int-plane']
     I4 --> I5{'Credenciales globales, acceso y workflow reales verificados'}
     I5 -->|No| I6['Registrar bloqueo; no simular integración']
     I5 -->|Sí| I7['Volver a arquitectura evidenciada']
@@ -177,7 +177,7 @@ flowchart TD
     I11 -->|Sí| I13['Reportar creados, preservados, pendientes y único handoff']
 ```
 
-La rama no `REQUIRED` incluye `OFF` o seguimiento pendiente: puede seleccionar arquitectura y documentación sin unidad, pero no crear RM/BUG/TEC ni simular un gestor Markdown. Las integraciones no repiten la consulta agrupada: verifican credenciales globales del agente, acceso y mapeos por clase/tipo. Sin credenciales no consultan ni modifican el servicio; con `REQUIRED` no simulan seguimiento manual. Esos chequeos remotos son del adaptador, no de doctor salvo una lectura opt-in explícita.
+La rama no `REQUIRED` incluye `OFF` o seguimiento pendiente: puede seleccionar arquitectura y documentación sin unidad, pero no crear RM/BUG/TEC ni simular un gestor Markdown. Las integraciones no repiten la consulta agrupada: verifican credenciales globales del agente, acceso y mapeos por clase/tipo. Sin credenciales no consultan ni modifican el servicio; con `REQUIRED` no simulan seguimiento manual. Cambiar de gestor más adelante no exige reinicializar: sigue [su propio flujo](06-cambio-de-gestor.md). Esos chequeos remotos son del adaptador, no de doctor salvo una lectura opt-in explícita.
 
 Antes de cerrar la inicialización ejecutar doctor con `--root <root> --strict` y exigir 0. Es un control local, no acredita origen remoto. La transición a `available` corresponde a arquitectura, con índice/proyecto/repositorios/arquitectura verificables. El workflow conserva sólo ID/ruta activa, fase/checkpoint, autorización exacta, `waitingOn` y `nextRoute`; no conserva backlog, terminadas ni estado operativo.
 
@@ -236,7 +236,7 @@ El informe muestra una **matriz de versiones** antes de la recomendación: paque
 
 El doctor valida el contrato y la coherencia observable, pero conserva estos límites deliberados:
 
-1. **No verifica Jira/Azure DevOps:** no prueba credenciales, tipos, estados ni permisos del proveedor. Esa verificación pertenece al adaptador configurado y sus lecturas remotas; doctor sólo valida que el perfil tenga la estructura local exigida.
+1. **No verifica Jira/Azure DevOps/Plane:** no prueba credenciales, tipos, estados ni permisos del proveedor. Esa verificación pertenece al adaptador configurado y sus lecturas remotas; doctor sólo valida que el perfil tenga la estructura local exigida.
 2. **`current` no significa `available`:** un contrato íntegro no certifica arquitectura, reglas de negocio, QA, aceptación productiva ni capacidad de entrega. La transición de estado sigue perteneciendo al flujo que reúne esa evidencia.
 3. **Paquete y contrato evolucionan por separado:** `stats.faro.version` debe ser semver y registra qué paquete materializó o actualizó explícitamente el workspace. Si difiere del paquete instalado, doctor lo informa como advertencia histórica; no corrompe el contrato ni dispara una migración automática.
 4. **La procedencia no busca actualizaciones:** `--verify-suite-origin` coteja el tag declarado y sus bytes, pero no descubre si existe una release posterior. Esa comparación corresponde al bootstrap.
@@ -258,7 +258,7 @@ Doctor nunca repara, migra, cambia estado ni ejecuta su siguiente ruta. No borra
 | Layout, catálogos, reservas y congelado | [Helper central](../../faro/scripts/work_item_contract.py), [ciclo documental](../../faro/references/work-item-lifecycle.md) |
 | Migración explícita 1.13 → 2.0 | [Catálogo de migraciones](../../faro/references/contract-migrations.json), [migrador](../../faro/scripts/migrate_workspace_v2.py) |
 | Plantillas de contrato | [AGENTS](../../faro/templates/AGENTS.md), [manifiesto](../../faro/templates/faro-workspace-manifest.json), [stats](../../faro/templates/stats.json), [índice](../../faro/templates/context-README.md), [perfil](../../faro/templates/project-profile.md), [catálogo de expedientes](../../faro/templates/requirements-catalog.md), [catálogo funcional](../../faro/templates/functional-documents-catalog.md), [workflow](../../faro/templates/workflow.json) |
-| Seguimiento inicial | [Jira](../../faro/faro-int-jira/SKILL.md), [Azure DevOps](../../faro/faro-int-azure-devops/SKILL.md) |
+| Seguimiento inicial | [Jira](../../faro/faro-int-jira/SKILL.md), [Azure DevOps](../../faro/faro-int-azure-devops/SKILL.md), [Plane](../../faro/faro-int-plane/SKILL.md) |
 | Versiones y procedencia | [Provenance](../../faro/references/suite-provenance.json), [changelog](../../faro/references/suite-changelog.json) |
 | Capabilities auxiliares | [Catálogo Laravel](../../faro/references/laravel-external-skills.json), [catálogo incidentes](../../faro/references/incident-external-skills.json), [restricciones y disponibilidad](../../faro/faro-incidentes/references/capacidades-externas.md) |
 

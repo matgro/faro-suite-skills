@@ -75,6 +75,12 @@ PLACEHOLDER_VALUES = {
     "TBD", "TODO", "NULL", "NONE",
 }
 
+PROVIDER_PROFILE_BLOCKS = {"JIRA": "jira", "AZURE_DEVOPS": "azure_devops", "PLANE": "plane"}
+PLANE_CLOUD_API = "https://api.plane.so"
+# Canonical type for projects whose plan or settings do not expose work item types.
+PLANE_UNTYPED = "WORK_ITEM"
+PLANE_PROJECT_ID = re.compile(r"[0-9A-Fa-f]{8}(?:-[0-9A-Fa-f]{4}){3}-[0-9A-Fa-f]{12}")
+
 
 @dataclass(frozen=True)
 class Issue:
@@ -395,6 +401,19 @@ def _validate_provider_item_url(provider: str, value: str, identifier: str) -> N
                             and segments[index + 1].casefold() == expected
                             and index + 2 == len(segments)
                         )
+    elif provider == "PLANE":
+        lowered = [item.casefold() for item in segments]
+        if lowered and lowered[-1] == expected:
+            valid = (len(segments) >= 3 and lowered[-2] == "browse") or (
+                len(segments) >= 8
+                and lowered[-8:-5] == ["api", "v2", "workspaces"]
+                and lowered[-4] == "projects"
+                and lowered[-2] == "work-items"
+            ) or (
+                len(segments) >= 6
+                and lowered[-6:-3] == ["api", "v1", "workspaces"]
+                and lowered[-2] == "work-items"
+            )
     else:
         raise ContractError(f"proveedor sin formato URL soportado: {provider}")
     if not valid:
@@ -436,6 +455,60 @@ def _azure_project_from_item_url(value: str) -> str:
     return project
 
 
+def _plane_project_location(project_url: str) -> dict[str, str]:
+    """Derive service roots, workspace and project from one confirmed project URL."""
+    _service_root(project_url, "plane.project_url")
+    parsed = urlparse(project_url)
+    segments = [part for part in parsed.path.split("/") if part]
+    indexes = [
+        index for index in range(1, len(segments) - 1)
+        if segments[index] == "projects" and PLANE_PROJECT_ID.fullmatch(segments[index + 1])
+    ]
+    if len(indexes) != 1:
+        raise ContractError(
+            "plane.project_url debe tener la forma https://<host>/<workspace>/projects/<uuid>/"
+        )
+    index = indexes[0]
+    slug = segments[index - 1]
+    if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_-]*", slug):
+        raise ContractError("plane.project_url no contiene un workspace válido")
+    web_root = "/".join([f"https://{parsed.netloc}", *segments[:index - 1]])
+    api_root = web_root
+    if (parsed.hostname or "").casefold() == "app.plane.so":
+        if parsed.port not in (None, 443) or index != 1:
+            raise ContractError("plane.project_url de Plane Cloud no es canónica")
+        api_root = PLANE_CLOUD_API
+    return {
+        "webRoot": web_root, "apiRoot": api_root,
+        "workspace": slug, "project": segments[index + 1].lower(),
+    }
+
+
+def _plane_item_endpoint(tracking: dict[str, str], external_url: str, external_id: str) -> str:
+    """Bind the catalogued item to the configured project and return its only valid GET."""
+    _url_belongs_to_service(external_url, tracking["webRoot"], "servicio Plane configurado")
+    prefix = [part for part in urlparse(tracking["webRoot"]).path.split("/") if part]
+    expected = [*prefix, tracking["workspace"], "browse", external_id]
+    if _path_segments(external_url) != expected or urlparse(external_url).query:
+        raise ContractError("URL remota Plane no pertenece al workspace configurado")
+    if external_id.rsplit("-", 1)[0] != tracking["projectIdentifier"]:
+        raise ContractError("ID remoto Plane no pertenece al project_identifier configurado")
+    if tracking["apiVersion"] == "v1":
+        # Community Edition exposes v1 only and resolves PROJECT-N at workspace level.
+        return (
+            f"{tracking['apiRoot']}/api/v1/workspaces/{quote(tracking['workspace'], safe='')}"
+            f"/work-items/{quote(external_id, safe='')}/?"
+            + urlencode({"fields": "id,sequence_id,project,type_id,type,state", "expand": "state,type"})
+        )
+    if tracking["apiVersion"] != "v2":
+        raise ContractError("plane.api_version debe ser v1 o v2")
+    return (
+        f"{tracking['apiRoot']}/api/v2/workspaces/{quote(tracking['workspace'], safe='')}"
+        f"/projects/{tracking['project']}/work-items/{quote(external_id, safe='')}/?"
+        + urlencode({"fields": "id,identifier,project_id,type_id", "expand": "state,type"})
+    )
+
+
 def substantive(value: str | None) -> bool:
     if not isinstance(value, str):
         return False
@@ -463,6 +536,11 @@ def canonical_remote_id(provider: str, external_id: str) -> str:
         if not re.fullmatch(r"[A-Z][A-Z0-9_]*-[0-9]+", external_id):
             raise ContractError(
                 "ID remoto Jira debe ser una clave canónica PROJECT-N en mayúsculas"
+            )
+    elif provider == "PLANE":
+        if not re.fullmatch(r"[A-Z][A-Z0-9]*-[1-9][0-9]*", external_id):
+            raise ContractError(
+                "ID remoto Plane debe ser un identificador canónico PROJECT-N en mayúsculas"
             )
     else:
         raise ContractError(f"proveedor externo no permitido: {provider}")
@@ -1776,7 +1854,17 @@ def _yaml_scalar(value: str) -> str | None:
     return value
 
 
-def _profile_tracking(root: Path, entry: WorkItemEntry) -> dict[str, str]:
+def _previous_providers(metadata: str) -> list[str]:
+    matches = re.findall(r"^  previous_providers:\s*(.*?)\s*$", metadata, flags=re.MULTILINE)
+    if not matches:
+        return []
+    value = re.fullmatch(r"\[([A-Z_]+(?:, *[A-Z_]+)*)?\]", matches[0])
+    if len(matches) != 1 or not value:
+        raise ContractError("work_tracking.previous_providers debe ser una lista en una línea")
+    return [item.strip() for item in (value.group(1) or "").split(",") if item.strip()]
+
+
+def _profile_tracking(root: Path, entry: WorkItemEntry, *, frozen: bool = False) -> dict[str, str]:
     config = load_contract_config()
     profile = relative_target(root, config["workspace"]["profilePath"], label="perfil")
     if not profile.is_file() or profile.is_symlink():
@@ -1796,18 +1884,27 @@ def _profile_tracking(root: Path, entry: WorkItemEntry) -> dict[str, str]:
             raise ContractError(f"perfil no configuró {label}")
         return value
 
-    mode = scalar(r"^\s{2}mode:\s*([^#\n]+?)\s*$", "work_tracking.mode")
-    credential = scalar(
-        r"^\s{2}credential_status:\s*([^#\n]+?)\s*$", "work_tracking.credential_status",
-    )
-    if mode != "REQUIRED" or credential != "VERIFICADO":
-        raise ContractError("freeze exige seguimiento REQUIRED y credenciales VERIFICADO")
-    provider = scalar(r"^\s{2}provider:\s*([^#\n]+?)\s*$", "work_tracking.provider")
-    if provider != entry.provider:
-        raise ContractError(
-            f"proveedor del perfil {provider!r} no coincide con catálogo {entry.provider!r}"
+    if frozen:
+        # A switch keeps dossiers closed under the former tracker verifiable offline.
+        provider = entry.provider or ""
+        current = re.findall(r"^  provider:\s*([^#\n]+?)\s*$", metadata, flags=re.MULTILINE)
+        if current != [provider] and provider not in _previous_providers(metadata):
+            raise ContractError(
+                f"proveedor del cierre {provider!r} no es el actual ni consta en previous_providers"
+            )
+    else:
+        mode = scalar(r"^\s{2}mode:\s*([^#\n]+?)\s*$", "work_tracking.mode")
+        credential = scalar(
+            r"^\s{2}credential_status:\s*([^#\n]+?)\s*$", "work_tracking.credential_status",
         )
-    block_name = "jira" if provider == "JIRA" else "azure_devops" if provider == "AZURE_DEVOPS" else ""
+        if mode != "REQUIRED" or credential != "VERIFICADO":
+            raise ContractError("freeze exige seguimiento REQUIRED y credenciales VERIFICADO")
+        provider = scalar(r"^\s{2}provider:\s*([^#\n]+?)\s*$", "work_tracking.provider")
+        if provider != entry.provider:
+            raise ContractError(
+                f"proveedor del perfil {provider!r} no coincide con catálogo {entry.provider!r}"
+            )
+    block_name = PROVIDER_PROFILE_BLOCKS.get(provider, "")
     if not block_name:
         raise ContractError(f"proveedor sin readback soportado: {provider}")
     lines = metadata.splitlines()
@@ -1874,6 +1971,10 @@ def _profile_tracking(root: Path, entry: WorkItemEntry) -> dict[str, str]:
     if provider == "JIRA":
         result["baseUrl"] = provider_scalar("base_url")
         result["project"] = provider_scalar("project_key")
+    elif provider == "PLANE":
+        result.update(_plane_project_location(provider_scalar("project_url")))
+        result["projectIdentifier"] = provider_scalar("project_identifier")
+        result["apiVersion"] = provider_scalar("api_version")
     else:
         result["organizationUrl"] = provider_scalar("organization_url")
         result["project"] = provider_scalar("project")
@@ -1885,7 +1986,9 @@ class _NoRedirect(HTTPRedirectHandler):
         return None
 
 
-def _http_get_json(url: str, authorization: str, *, timeout: float = 15.0) -> tuple[bytes, dict]:
+def _http_get_json(
+    url: str, authorization: str, *, header: str = "Authorization", timeout: float = 15.0,
+) -> tuple[bytes, dict]:
     parsed = urlparse(url)
     if parsed.scheme != "https" or not parsed.netloc or parsed.username or parsed.password:
         raise ContractError("readback remoto sólo permite endpoint HTTPS sin credenciales en URL")
@@ -1893,7 +1996,7 @@ def _http_get_json(url: str, authorization: str, *, timeout: float = 15.0) -> tu
         url,
         headers={
             "Accept": "application/json",
-            "Authorization": authorization,
+            header: authorization,
             "User-Agent": "FARO/2.0 provider-readback",
         },
         method="GET",
@@ -1947,6 +2050,29 @@ def _derive_remote_observation(
         remote_type = fields.get("System.WorkItemType")
         observed_state = fields.get("System.State")
         remote_project = fields.get("System.TeamProject")
+    elif provider == "PLANE":
+        # v2 returns the full identifier; v1 returns only the number inside the project.
+        matches = (
+            payload["identifier"] == external_id if "identifier" in payload
+            else type(payload.get("sequence_id")) is int
+            and str(payload["sequence_id"]) == external_id.rsplit("-", 1)[-1]
+        )
+        if not matches:
+            raise ContractError("readback Plane no corresponde al work item catalogado")
+        state = payload.get("state")
+        if not isinstance(state, dict) or "type_id" not in payload:
+            raise ContractError("readback Plane no contiene state/type_id")
+        if state.get("group") != "completed":
+            raise ContractError(f"readback Plane no confirmó grupo completed: {state.get('group')!r}")
+        item_type = payload.get("type")
+        if payload["type_id"] is None and item_type is None:
+            remote_type = PLANE_UNTYPED
+        elif isinstance(item_type, dict) and item_type.get("id") == payload["type_id"]:
+            remote_type = item_type.get("name")
+        else:
+            raise ContractError("readback Plane no contiene un tipo coherente con type_id")
+        observed_state = state.get("name")
+        remote_project = payload.get("project_id", payload.get("project"))
     else:
         raise ContractError(f"proveedor sin readback soportado: {provider}")
     if not all(isinstance(value, str) and value for value in (
@@ -1957,7 +2083,7 @@ def _derive_remote_observation(
 
 
 def _validate_remote_readback_snapshot(
-    root: Path, entry: WorkItemEntry, readback: object,
+    root: Path, entry: WorkItemEntry, readback: object, *, frozen: bool = False,
 ) -> datetime:
     expected_fields = {
         "provider", "externalId", "externalUrl", "remoteType", "observedState", "remoteProject",
@@ -1995,7 +2121,7 @@ def _validate_remote_readback_snapshot(
     remote_type, observed_state, remote_project = _derive_remote_observation(
         provider, payload, external_id,
     )
-    tracking = _profile_tracking(root, entry)
+    tracking = _profile_tracking(root, entry, frozen=frozen)
     if (
         readback.get("remoteType") != remote_type
         or readback.get("observedState") != observed_state
@@ -2026,6 +2152,10 @@ def _validate_remote_readback_snapshot(
             external_url, "URL externa Azure DevOps",
         ):
             raise ContractError("requestUrl no pertenece a la organización Azure catalogada")
+    elif provider == "PLANE":
+        # Plane Cloud serves the web app and the API from different hosts.
+        if request_url != _plane_item_endpoint(tracking, external_url, external_id):
+            raise ContractError("requestUrl del readback no pertenece al proyecto Plane configurado")
     elif request_origin != external_origin:
         raise ContractError("requestUrl del readback no pertenece al servicio catalogado")
     _validate_provider_item_url(provider, request_url, external_id)
@@ -2064,6 +2194,20 @@ def perform_provider_readback(root: Path, entry: WorkItemEntry) -> dict:
         )
         encoded = base64.b64encode(f"{email}:{token}".encode("utf-8")).decode("ascii")
         raw, payload = _http_get_json(endpoint, f"Basic {encoded}")
+    elif provider == "PLANE":
+        api_key = os.environ.get("PLANE_API_KEY", "").strip()
+        if not api_key:
+            raise ContractError("readback Plane exige PLANE_API_KEY fuera del workspace")
+        # Without an explicit root only the official cloud may receive the key.
+        authorized_base = os.environ.get("PLANE_BASE_URL", "").strip() or PLANE_CLOUD_API
+        if _service_root(authorized_base, "PLANE_BASE_URL") != _service_root(
+            tracking["apiRoot"], "API derivada de plane.project_url",
+        ):
+            raise ContractError(
+                "PLANE_BASE_URL autorizado no coincide con el servicio de plane.project_url"
+            )
+        endpoint = _plane_item_endpoint(tracking, external_url, external_id)
+        raw, payload = _http_get_json(endpoint, api_key, header="X-Api-Key")
     else:
         pat = os.environ.get("AZDO_PAT", "").strip()
         authorized_organization = os.environ.get("AZDO_ORGANIZATION_URL", "").strip()
@@ -2189,7 +2333,7 @@ def validate_closure(root: Path, entry: WorkItemEntry, dossier: Path, issues: li
         issues.append(Issue("error", "closure-external-reference", f"referencia externa de cierre no coincide con catálogo: {closure}"))
     readback = payload.get("remoteReadback")
     try:
-        readback_at = _validate_remote_readback_snapshot(root, entry, readback)
+        readback_at = _validate_remote_readback_snapshot(root, entry, readback, frozen=True)
         if frozen_at is not None and frozen_at < readback_at:
             issues.append(Issue("error", "closure-order", "frozenAt no puede preceder al readback remoto"))
     except ContractError as error:
@@ -2258,6 +2402,16 @@ def validate_profile(root: Path, config: dict, issues: list[Issue]) -> None:
         issues.append(Issue("error", "profile-v2-missing", f"perfil sin front matter delimitado: {profile}"))
         return
     metadata = header.group(1)
+    # The plane block is added only when that provider is chosen; older v2 profiles lack it.
+    provider_blocks = ["jira", "azure_devops"]
+    plane_blocks = len(re.findall(r"^\s{2}plane:\s*$", metadata, flags=re.MULTILINE))
+    if plane_blocks or re.search(r"^\s{2}provider:\s*PLANE\s*$", metadata, flags=re.MULTILINE):
+        provider_blocks.append("plane")
+        if plane_blocks != 1:
+            issues.append(Issue(
+                "error", "profile-v2-missing",
+                f"perfil requiere bloque Plane exactamente 1 vez; encontradas {plane_blocks}",
+            ))
     expected_counts = {
         r"^work_tracking:\s*$": (1, "bloque work_tracking"),
         r"^\s{2}mode:\s*[^\s#]+\s*$": (1, "work_tracking.mode"),
@@ -2267,8 +2421,8 @@ def validate_profile(root: Path, config: dict, issues: list[Issue]) -> None:
         r"^\s{2}work_items_require_external_reference:\s*true\s*$": (1, "referencia externa obligatoria"),
         r"^\s{2}jira:\s*$": (1, "bloque Jira"),
         r"^\s{2}azure_devops:\s*$": (1, "bloque Azure DevOps"),
-        r"^\s{4}type_mapping:\s*$": (2, "mapeos de tipo Jira/Azure"),
-        r"^\s{4}workflow_mapping_by_kind:\s*$": (2, "mapeos de workflow Jira/Azure"),
+        r"^\s{4}type_mapping:\s*$": (len(provider_blocks), "mapeos de tipo por proveedor"),
+        r"^\s{4}workflow_mapping_by_kind:\s*$": (len(provider_blocks), "mapeos de workflow por proveedor"),
         r"^durable_documentation:\s*$": (1, "autoridades documentales duraderas"),
     }
     for pattern, (expected, label) in expected_counts.items():
@@ -2285,11 +2439,17 @@ def validate_profile(root: Path, config: dict, issues: list[Issue]) -> None:
     null_values = {"null", "~", "NULL", "None"}
     if mode == "REQUIRED" and provider not in allowed_providers(config):
         issues.append(Issue("error", "profile-work-tracking", f"REQUIRED exige proveedor permitido: {provider!r}"))
+    try:
+        previous = _previous_providers(metadata)
+        if len(previous) != len(set(previous)) or provider in previous or not set(previous) <= allowed_providers(config):
+            raise ContractError("previous_providers contiene proveedores repetidos, no permitidos o el actual")
+    except ContractError as error:
+        issues.append(Issue("error", "profile-previous-providers", str(error)))
     if mode == "OFF" and provider not in null_values:
         issues.append(Issue("error", "profile-work-tracking", "OFF exige provider: null"))
     lines = metadata.splitlines()
     expected_kinds = {"RM", "BUG", "TEC", "INC", "TASK"}
-    for provider_name in ("jira", "azure_devops"):
+    for provider_name in provider_blocks:
         provider_indexes = [
             index for index, line in enumerate(lines)
             if re.fullmatch(rf"  {provider_name}:\s*", line)
@@ -3307,6 +3467,158 @@ def link_external(
     return _link_external_locked(root, config, identifier, provider, external_id, external_url, False)
 
 
+def _switch_target(metadata: str, provider: str) -> dict[str, str]:
+    """Read the non-secret location already configured for the destination."""
+    block = PROVIDER_PROFILE_BLOCKS[provider]
+    match = re.search(rf"^  {block}:[ \t]*\n((?:    .*(?:\n|\Z))+)", metadata, flags=re.MULTILINE)
+    if not match:
+        raise ContractError(f"configurar primero el bloque {block} en el perfil")
+
+    def value(name: str) -> str:
+        found = re.findall(rf"^    {name}:\s*([^#\n]+?)\s*$", match.group(1), flags=re.MULTILINE)
+        result = _yaml_scalar(found[0]) if len(found) == 1 else None
+        if result is None:
+            raise ContractError(f"configurar primero {block}.{name} en el perfil")
+        return result
+
+    if provider == "PLANE":
+        return _plane_project_location(value("project_url")) | {
+            "projectIdentifier": value("project_identifier"), "apiVersion": value("api_version"),
+        }
+    if provider == "JIRA":
+        return {"baseUrl": value("base_url"), "project": value("project_key")}
+    return {"organizationUrl": value("organization_url"), "project": value("project")}
+
+
+def _assert_item_in_target(provider: str, target: dict[str, str], external_id: str, url: str) -> None:
+    canonical_remote_id(provider, external_id)
+    _validate_provider_item_url(provider, url, external_id)
+    if provider == "PLANE":
+        _plane_item_endpoint(target, url, external_id)
+        return
+    if provider == "JIRA":
+        _url_belongs_to_service(url, target["baseUrl"], "servicio Jira de destino")
+        valid = external_id.rsplit("-", 1)[0] == target["project"]
+    else:
+        valid = _azure_org_identity(url, "URL de destino") == _azure_org_identity(
+            target["organizationUrl"], "organización de destino",
+        ) and _azure_project_from_item_url(url).casefold() == target["project"].casefold()
+    if not valid:
+        raise ContractError(f"{external_id} no pertenece al proyecto de destino")
+
+
+def switch_provider(
+    root: Path, provider: str, *, mapping_path: Path | None = None, apply: bool = False,
+) -> tuple[dict, str]:
+    """Change the tracker while preserving frozen dossiers and the former references."""
+    root = workspace_root(root)
+    config = load_contract_config()
+    if provider not in allowed_providers(config):
+        raise ContractError(f"proveedor externo no permitido: {provider}")
+    catalog = relative_target(root, config["workspace"]["requirementsCatalogPath"], label="catálogo")
+    if not apply:
+        return _switch_provider_locked(root, config, provider, mapping_path, False)
+    with catalog_lock(root, catalog):
+        return _switch_provider_locked(root, config, provider, mapping_path, True)
+
+
+def _switch_provider_locked(
+    root: Path, config: dict, provider: str, mapping_path: Path | None, apply: bool,
+) -> tuple[dict, str]:
+    report = require_valid_layout(root, config, "switch-provider")
+    catalog = relative_target(root, config["workspace"]["requirementsCatalogPath"], label="catálogo")
+    profile = relative_target(root, config["workspace"]["profilePath"], label="perfil")
+    catalog_text, profile_text = catalog.read_text(encoding="utf-8"), profile.read_text(encoding="utf-8")
+    header = re.match(r"\A---\n(.*?)\n---(?:\n|\Z)", profile_text, flags=re.DOTALL)
+    assert header is not None  # require_valid_layout already checked it.
+    metadata = header.group(1)
+    source = re.findall(r"^  provider:\s*(\S+)\s*$", metadata, flags=re.MULTILINE)[0]
+    if not re.search(r"^  mode:\s*REQUIRED\s*$", metadata, flags=re.MULTILINE):
+        raise ContractError("switch-provider exige seguimiento REQUIRED; con OFF, configurar el adaptador")
+    if source == provider:
+        raise ContractError(f"el proyecto ya usa {provider}")
+    target = _switch_target(metadata, provider)
+
+    items: dict = {}
+    if mapping_path is not None:
+        mapping = load_json(mapping_path)
+        items = mapping.get("items")
+        if mapping.get("sourceProvider") != source or mapping.get("targetProvider") != provider or not isinstance(items, dict):
+            raise ContractError(f"el mapa no corresponde a {source} → {provider}")
+
+    _headers, rows = _table(catalog, "Expedientes")
+    _reservation_headers, reservations = _table(catalog, "Reservas")
+    matrix, relinked, pending, kept = [], [], [], []
+    for row in rows:
+        values = [cell(row, name) for name in WORK_ENTRY_HEADERS]
+        identifier = values[0]
+        old = tuple(present(value) for value in values[5:8])
+        entry = report.work_items[identifier]
+        frozen = (relative_target(root, entry.path, label="expediente") / f"{identifier}-cierre.json").exists()
+        if frozen or old[0] is None or old[0] == provider:
+            kept.append(identifier)
+        else:
+            found = items.get(old[1]) if old[0] == source else None
+            before = {"provider": old[0], "id": old[1], "url": old[2]}
+            if found is None:
+                values[5:8] = ["—", "—", "—"]
+                pending.append({"id": identifier, "before": before})
+            else:
+                if not isinstance(found, dict) or not all(isinstance(found.get(key), str) for key in ("id", "url")):
+                    raise ContractError(f"mapa inválido para {old[1]}")
+                _assert_item_in_target(provider, target, found["id"], found["url"])
+                values[5:8] = [provider, found["id"], found["url"]]
+                relinked.append({
+                    "id": identifier, "before": before,
+                    "after": {"provider": provider, "id": found["id"], "url": found["url"]},
+                })
+        matrix.append(values)
+    projected = [
+        {normalize_header(name): value for name, value in zip(WORK_ENTRY_HEADERS, values)} for values in matrix
+    ]
+    _assert_catalog_integrity(config, projected, reservations, functional=False)
+
+    previous = [item for item in _previous_providers(metadata) if item != provider]
+    previous += [source] if source not in previous else []
+    updated = re.sub(r"^  previous_providers:.*\n", "", metadata + "\n", flags=re.MULTILINE)
+    updated = re.sub(
+        r"^  provider:.*$", f"  provider: {provider}\n  previous_providers: [{', '.join(previous)}]",
+        updated, count=1, flags=re.MULTILINE,
+    )
+    # The adapter marks it verified only after an authenticated read of the new service.
+    updated, changed = re.subn(
+        r"^  credential_status:.*$", "  credential_status: NO_VERIFICADO", updated, count=1, flags=re.MULTILINE,
+    )
+    if changed != 1:
+        raise ContractError("perfil debe declarar work_tracking.credential_status")
+    new_profile = "---\n" + updated + profile_text[header.end(1) + 1:]
+    changed_at = utc_now()
+    result = {
+        "schemaVersion": 1, "changedAt": changed_at, "from": source, "to": provider,
+        "relinked": relinked, "pendingLink": pending, "unchanged": kept,
+    }
+    if not apply:
+        return result, "dry-run"
+    stamp = re.sub(r"[^0-9A-Za-z]", "", changed_at)
+    record = relative_target(
+        root, f"context/tracking-changes/{stamp}-{source}-{provider}.json", label="registro de cambio",
+    )
+    if record.exists():
+        raise ContractError(f"registro de cambio ya existe: {record}")
+    new_catalog = _replace_table(catalog_text, "Expedientes", WORK_ENTRY_HEADERS, matrix) if matrix else catalog_text
+    try:
+        safe_atomic_write(root, record, (json.dumps(result, ensure_ascii=False, indent=2) + "\n").encode())
+        safe_atomic_write(root, catalog, new_catalog.encode("utf-8"))
+        safe_atomic_write(root, profile, new_profile.encode("utf-8"))
+        require_valid_layout(root, config, "switch-provider")
+    except BaseException:
+        safe_atomic_write(root, catalog, catalog_text.encode("utf-8"))
+        safe_atomic_write(root, profile, profile_text.encode("utf-8"))
+        record.unlink(missing_ok=True)
+        raise
+    return result | {"record": record.relative_to(root).as_posix()}, "applied"
+
+
 def _freeze_work_item_unlocked(
     root: Path,
     identifier: str,
@@ -3458,6 +3770,14 @@ def main() -> int:
     freeze.add_argument("--id", required=True)
     freeze.add_argument("--apply", action="store_true")
     freeze.add_argument("--json", action="store_true")
+    switch = commands.add_parser(
+        "switch-provider", help="Cambia el gestor del proyecto y reenlaza los expedientes abiertos.",
+    )
+    switch.add_argument("--root", type=Path, default=Path.cwd())
+    switch.add_argument("--to", required=True)
+    switch.add_argument("--mapping", type=Path, help="Mapa de items generado por una migración verificada.")
+    switch.add_argument("--apply", action="store_true")
+    switch.add_argument("--json", action="store_true")
     args = parser.parse_args()
     try:
         if args.command == "validate":
@@ -3497,6 +3817,9 @@ def main() -> int:
                 args.external_url, apply=args.apply,
             )
             output = {"mode": mode, "entry": result}
+        elif args.command == "switch-provider":
+            result, mode = switch_provider(args.root, args.to, mapping_path=args.mapping, apply=args.apply)
+            output = {"mode": mode, "change": result}
         else:
             result, mode = freeze_work_item(args.root, args.id, apply=args.apply)
             output = {"mode": mode, "closure": result}
