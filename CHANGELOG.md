@@ -2,7 +2,7 @@
 
 Este historial registra cambios de la suite distribuida, no aprobaciones de proyectos. La versión del paquete es independiente de la versión del contrato de workspace.
 
-## 2.1.0 — pendiente de publicación
+## 2.1.0 — 2026-12-03
 
 - Incorpora Plane como proveedor de seguimiento mediante `faro-int-plane`: propone con autorización el servidor MCP oficial, guarda en el perfil la URL e identificador del proyecto y mantiene la API key en la configuración global del agente.
 - El cierre relee el work item con un GET autenticado a la API v1 o v2 de Plane, ligado al workspace y proyecto configurados; admite Plane Cloud, instancias propias, incluida Community Edition, y proyectos sin tipos de work item.
