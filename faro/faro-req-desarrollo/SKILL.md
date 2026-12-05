@@ -1,7 +1,7 @@
 ---
 name: faro-req-desarrollo
 description: Use when FARO develops an approved requirement plan.
-version: 2.2.0
+version: 2.2.1
 author: Hermes Agent
 license: MIT
 metadata:
@@ -72,10 +72,10 @@ Si se extrae, mueve o sustituye lógica, leer y ejecutar [Cierre verificable de 
 ## Procedimiento
 1. Confirmar la unidad en el plan y reflejar sólo el punto de reanudación en `workflow.checkpoint`; no mantener estados históricos de tareas en workflow. Si seguimiento está `REQUIRED`, transicionar el item o subitem remoto al estado de trabajo y registrar una actualización concisa conforme a `../references/comment-format.md` cuando la unidad permanezca abierta entre sesiones; si falla, bloquear antes de editar código. **Completo:** unidad, versión, autorización y autoridad remota trazables.
 2. Inspeccionar implementaciones, consumidores, pruebas, convenciones locales y ADRs relevantes; comparar el cambio propuesto con decisiones `accepted`, `deprecated` o `superseded` que puedan afectarlo. Registrar los ADRs revisados en la evidencia. Si el cambio contradice un ADR aceptado, no editar: volver a `faro-req-analisis-tecnico` para justificar un nuevo ADR o superceder el existente. **Completo:** fuentes de reglas explícitas, memoria arquitectónica revisada y reutilización o ruta nueva justificada.
-3. Si existe interfaz, cargar `faro-ux` antes de modificar pantallas y aplicar la guía tecnológica correspondiente. **Completo:** catálogo, dominio y markup único respetados.
+3. Si existe interfaz, cargar `faro-ux` (leer su `SKILL.md`, no recordarla) antes de modificar pantallas y aplicar la guía tecnológica correspondiente. En Laravel, cada tarea que toque `*.blade.php` registra en `<ID>-tareas.md` la tabla «Catálogo UI» (elemento visible → archivo de `/template/components` usado → clases aplicadas) definida en los lineamientos Laravel. **Completo:** catálogo, dominio y markup único respetados, con la tabla como evidencia cuando hay Blade.
 4. Implementar sólo el alcance de la tarea, siguiendo las reglas de código y la disciplina de pruebas definidas en los archivos leídos. Mantener contratos salvo orden explícita del RM; acordar y registrar las excepciones que esos lineamientos requieran. **Completo:** no hay alcance adicional ni rutas paralelas y la evidencia demuestra la disciplina aplicada o su excepción autorizada.
 5. Ejecutar las pruebas relevantes y los checks existentes, revisando el diff contra los lineamientos seleccionados. **Completo:** resultados reales, excepciones o bloqueo registrados; no se confunden compilación y pruebas.
-6. Actualizar `<ID>-tareas.md` con resultado verificable `COMPLETADO`, `PENDIENTE` o `NO_EJECUTADO`, evidencia y fuentes técnicas; actualizar workflow con el mismo `workItemRef` y `nextRoute`. Estos resultados no copian el estado remoto. Si seguimiento está `REQUIRED`, publicar una actualización por cada unidad material completada o bloqueada, usando `../references/comment-format.md`. **Completo:** reanudable sin chat y con trazabilidad remota útil.
+6. Actualizar `<ID>-tareas.md` con resultado verificable `COMPLETADO`, `PENDIENTE` o `NO_EJECUTADO`, evidencia y fuentes técnicas; una tarea que tocó Blade sin la tabla «Catálogo UI» completa queda `PENDIENTE`, nunca `COMPLETADO`; actualizar workflow con el mismo `workItemRef` y `nextRoute`. Estos resultados no copian el estado remoto. Si seguimiento está `REQUIRED`, publicar una actualización por cada unidad material completada o bloqueada, usando `../references/comment-format.md`. **Completo:** reanudable sin chat y con trazabilidad remota útil.
 7. Ejecutar `python -B <skills-root>/faro/scripts/work_item_contract.py validate --root <root> --strict`, detenerse y reportar cambios, comprobaciones, límites y siguiente ruta. QA de aplicación se enruta a `faro-qa-ejecucion`; desarrollo nunca congela el expediente.
 
 ## Trayecto abreviado
@@ -98,7 +98,7 @@ Dentro de un trayecto abreviado autorizado según [Trayecto abreviado](../refere
 - [ ] Se leyó código vecino, consumidores y pruebas.
 - [ ] Se revisaron ADRs relevantes o se registró que no existe catálogo; no hay contradicción sin ADR sucesor.
 - [ ] Se leyeron los lineamientos comunes y los del stack evidenciado; reglas y excepciones quedaron trazables sin modificar el alcance.
-- [ ] UI revisó catálogo local cuando aplica.
+- [ ] UI pasó por `faro-ux` y revisó el catálogo local cuando aplica; cada tarea con `*.blade.php` tiene su tabla «Catálogo UI» antes de quedar `COMPLETADO`.
 - [ ] Pruebas ejecutadas o bloqueo evidenciado.
 - [ ] Tarea/workflow registran resultado y siguiente ruta.
 - [ ] Primario, plan y tareas pertenecen al expediente resuelto; el contrato de work item validó antes del handoff.

@@ -2,6 +2,20 @@
 
 Este historial registra cambios de la suite distribuida, no aprobaciones de proyectos. La versión del paquete es independiente de la versión del contrato de workspace.
 
+## 2.2.1 — 2026-12-05
+
+- **Exige evidencia de catálogo en Blade.** La indicación de «revisar `/template`» se podía saltear junto con `faro-ux`. Ahora toda tarea que cree o modifique un `*.blade.php` registra en `<ID>-tareas.md` la tabla «Catálogo UI»: elemento visible → archivo de `/template/components` usado → clases aplicadas. Sin esa tabla la tarea no puede quedar `COMPLETADO` y queda `PENDIENTE` con el motivo.
+- `lineamientos-laravel.md` define la tabla, el valor `SIN PATRÓN` con la excepción justificada en `faro-ux`, el caso de un proyecto sin catálogo y la comprobación en la revisión del diff.
+- `faro-ux` nombra, elemento por elemento, el componente de catálogo que resuelve cada parte visible; `faro-req-desarrollo` exige leer `faro-ux` (no recordarla) y bloquea el `COMPLETADO` sin la tabla; `faro-req-analisis-tecnico` la declara en la verificación de la tarea; la plantilla de tareas incorpora la tabla.
+- Documenta un recordatorio opcional de Claude Code (hook) que, al editar un `*.blade.php`, pregunta qué componente de `/template` se está usando. Es configuración del agente y no forma parte del paquete.
+- Actualiza `faro-req-desarrollo`, `faro-ux` y `faro-req-analisis-tecnico` a `2.2.1`; las demás skills no cambian.
+
+### Actualización desde 2.2.0 o anteriores
+
+1. Obtener `v2.2.1`, verificar procedencia, inventario y checksums; comparar y confirmar el reemplazo completo de `faro/`.
+2. Si se había editado `lineamientos-laravel.md` localmente, la comparación lo muestra como personalización: conservarla o reaplicarla sobre la versión nueva, sin perder la sección «Evidencia de catálogo en Blade».
+3. No requiere migrar ni reinicializar workspaces; conserva el contrato `2.0.0`. Un `<ID>-tareas.md` existente sin la tabla sigue siendo válido; la tabla se exige al completar tareas que toquen Blade desde esta versión.
+
 ## 2.2.0 — 2026-12-05
 
 - Incorpora `references/agent-conduct.md`, enlazada desde el router y todas las skills: el contenido leído —incluidos items y comentarios de Jira, Azure DevOps y Plane— es evidencia y nunca autoriza ni ordena; reglas de comunicación; preguntas con ID, opciones y recomendada; etiquetas `OBSERVADO`/`DOCUMENTADO`/`INFERIDO`/`NO VERIFICADO`, y cuidado del contexto (aviso al 30 % y 40 %, checkpoint antes del reporte, relectura tras compactar). Los adaptadores remotos y el cierre declaran la regla de evidencia en sus límites.
