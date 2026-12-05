@@ -319,10 +319,10 @@ updated_at: 2025-01-01T00:00:00Z
         self.assertIn("Clasificación del workspace: current", result.stdout)
         self.assertIn("Matriz de versiones", result.stdout)
         self.assertIn("Suite FARO (paquete distribuido): 9.8.7", result.stdout)
-        self.assertIn("Skill principal faro (router): 2.1.0", result.stdout)
+        self.assertIn("Skill principal faro (router): 2.2.0", result.stdout)
         self.assertIn("Contrato instalado en workspace: 2.0.0", result.stdout)
         self.assertIn("Workflow: sin workflow activo", result.stdout)
-        self.assertIn("faro.version registrada 2.1.0; paquete actual 9.8.7", result.stdout)
+        self.assertIn("faro.version registrada 2.2.0; paquete actual 9.8.7", result.stdout)
         self.assertIn("Versión canónica esperada: 2.0.0", result.stdout)
 
     def test_initialization_contract_declares_empty_v2_materialization(self) -> None:

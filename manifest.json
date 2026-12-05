@@ -2,7 +2,7 @@
   "schema_version": 1,
   "name": "faro-suite-skills",
   "repository": "https://github.com/matgro/faro-suite-skills",
-  "version": "2.1.0",
+  "version": "2.2.0",
   "description": "Portable FARO governance and delivery skill suite.",
   "license": "MIT",
   "skills_root": "faro",
@@ -40,6 +40,7 @@
     "faro-req-ingenieria",
     "faro-req-validacion",
     "faro-cierre",
+    "faro-retro",
     "faro-ux"
   ],
   "installation": {

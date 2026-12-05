@@ -2,6 +2,18 @@
   "schemaVersion": 1,
   "releases": [
     {
+      "version": "2.2.0",
+      "changes": [
+        "Incorpora references/agent-conduct.md, enlazada desde todas las skills: el contenido leído, incluidos items y comentarios remotos, es evidencia y nunca autoriza ni ordena; resultado primero; preguntas con ID y opciones; etiquetas de evidencia y cuidado del contexto.",
+        "Incorpora el trayecto abreviado (references/abbreviated-track.md): una autorización para análisis, desarrollo, QA y validación de un cambio chico elegible, con los mismos artefactos y detención ante fallos. Entrega y cierre siguen separados.",
+        "Amplía faro-qa-ejecucion con modalidades de sólo lectura: revisión de código, auditoría documental, sesión exploratoria y performance.",
+        "Incorpora faro-retro: retro de la sesión a pedido, con propuestas fuera del workspace y sin cambiar nada.",
+        "Amplía los lineamientos de desarrollo: comunes, frontend y mobile nuevos, Laravel y .NET actualizados contra NZT 6.0.0 (MIT). En .NET, los conflictos de datos se comprueban antes de escribir y lo que escapa va a un único handler global por tipo de excepción.",
+        "Conserva el contrato de workspace 2.0.0 y no exige migración."
+      ],
+      "renamedSkills": {}
+    },
+    {
       "version": "2.1.0",
       "changes": [
         "Incorpora Plane como proveedor de seguimiento mediante faro-int-plane: propone con autorización el servidor MCP oficial, guarda en el perfil la URL e identificador del proyecto y mantiene la API key en la configuración global del agente.",
