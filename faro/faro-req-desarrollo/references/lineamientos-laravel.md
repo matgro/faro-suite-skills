@@ -67,8 +67,21 @@ Varias APIs mencionadas dependen de la versión de PHP, Laravel o Livewire: comp
 ## Blade, Livewire y frontend
 
 - Aplicar los [lineamientos de frontend](lineamientos-frontend.md) a vistas Blade y componentes Livewire; esta sección sólo agrega lo propio de Laravel.
-- Antes de escribir markup, revisar `/template`, `resources/views/template/components` y las pantallas del mismo dominio cuando existan.
-- Reutilizar componentes y convenciones visuales, pasando por `faro-ux`. No duplicar markup ni crear una nueva biblioteca de componentes para la tarea.
+- Antes de escribir markup, cargar `faro-ux` y revisar `/template`, `/template/components`, `resources/views/template/components` y las pantallas del mismo dominio cuando existan. Haberlos leído no alcanza: la revisión se demuestra con la tabla siguiente.
+- Reutilizar componentes y convenciones visuales. No duplicar markup ni crear una nueva biblioteca de componentes para la tarea.
+
+### Evidencia de catálogo en Blade
+
+Toda tarea que cree o modifique un archivo `*.blade.php` registra en `<ID>-tareas.md`, dentro de esa tarea, la tabla «Catálogo UI», con una fila por cada elemento visible creado o modificado:
+
+| Elemento visible | Archivo de `/template/components` usado | Clases aplicadas |
+|---|---|---|
+| Botón «Guardar» del formulario | `/template/components/buttons.html` | `btn btn-primary` |
+
+- **Sin esa tabla, la tarea no puede quedar `COMPLETADO`:** queda `PENDIENTE` con el motivo. Tampoco alcanza una tabla con filas vacías, genéricas («según template») o sin las clases realmente aplicadas.
+- El archivo es la ruta real del componente del catálogo (`/template/components` o `resources/views/template/components`) o del componente Blade de dominio reutilizado. Si ningún componente sirve, la fila dice `SIN PATRÓN`, nombra la pantalla análoga tomada como referencia y la excepción justificada en `faro-ux`.
+- Si el proyecto no tiene catálogo, registrarlo una vez en la tarea con las rutas buscadas; las filas usan como origen las pantallas análogas del dominio.
+- La revisión del diff comprueba que cada elemento visible del cambio tiene su fila y que las clases coinciden con el markup entregado.
 - No asumir que Livewire está instalado; usarlo sólo si forma parte del componente y respetar la versión verificada.
 - Mantener las reglas de negocio en el backend. Las validaciones de experiencia de usuario no sustituyen validación ni autorización del servidor.
 - Respetar el mecanismo de escape de las plantillas y revisar cualquier salida de contenido sin escapar. `{!! !!}` sólo con contenido confiable o sanitizado, con el motivo visible en la revisión.
@@ -86,4 +99,4 @@ Varias APIs mencionadas dependen de la versión de PHP, Laravel o Livewire: comp
 
 ## Procedencia
 
-Base adaptada a las reglas de arquitectura y frontend de `faro-arq-laravel` y a los lineamientos comunes y de frontend de esta skill. No deriva de NZT ni presupone una versión de Laravel; las APIs nombradas se verifican en la documentación oficial de la versión del proyecto.
+Base adaptada a las reglas de arquitectura y frontend de `faro-arq-laravel` y a los lineamientos comunes y de frontend de esta skill. La evidencia de catálogo en Blade se incorporó en 2.2.1 porque la sola indicación de revisar `/template` se podía saltear. No deriva de NZT ni presupone una versión de Laravel; las APIs nombradas se verifican en la documentación oficial de la versión del proyecto.

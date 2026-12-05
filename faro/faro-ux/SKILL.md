@@ -1,7 +1,7 @@
 ---
 name: faro-ux
 description: Use when FARO defines screens and frontend catalogue fit.
-version: 2.2.0
+version: 2.2.1
 author: Hermes Agent
 license: MIT
 metadata:
@@ -29,7 +29,7 @@ Define la solución visible de un RM, BUG o TEC: pantallas, navegación, conteni
 
 ## Procedimiento
 1. Mapear cada elemento visible a RF/CA. Lo no definido se registra como PD y vuelve a `faro-req-ingenieria`. **Completo:** nada visible inventa comportamiento.
-2. Inventariar patrones del catálogo, componentes de dominio, pantallas análogas y restricciones responsive/accesibles. **Completo:** se reutiliza patrón o se justifica excepción.
+2. Inventariar patrones del catálogo, componentes de dominio, pantallas análogas y restricciones responsive/accesibles. En Laravel/Blade, nombrar para cada elemento visible el archivo de `/template/components` (o `resources/views/template/components`) que lo resuelve, o `SIN PATRÓN` con la excepción justificada; desarrollo lo traslada a la tabla «Catálogo UI» de `<ID>-tareas.md` con las clases aplicadas. **Completo:** se reutiliza patrón o se justifica excepción, elemento por elemento.
 3. Definir tarea principal, navegación, jerarquía, datos y estados de carga, vacío, error, permiso, éxito y extremos relevantes. Para navegación, decisiones visibles o estados que no se comprendan en tabla, usar un bloque Markdown/Mermaid (`flowchart` o `stateDiagram-v2`) dentro del DF o RM existente; debe ser legible sin renderizado y trazar RF/CA/PD ya definidos. **Completo:** cada estado aplica o se descarta con motivo y ningún visual inventa comportamiento.
 4. Registrar diseño proporcional en el artefacto FARO existente dentro de la ruta devuelta por el resolver; el Mermaid está permitido como visual editable y legible en README. Mockup sólo si el usuario lo pidió. **Completo:** no se crean documentos visuales planos o paralelos sin valor de revisión.
 5. Si seguimiento está `REQUIRED`, publicar el cierre o bloqueo de UX conforme a `../references/comment-format.md`, con enlace al artefacto cuando exista, manteniendo el estado remoto de trabajo; si la sincronización falla, bloquear el flujo.
@@ -43,7 +43,7 @@ Define la solución visible de un RM, BUG o TEC: pantallas, navegación, conteni
 
 ## Verificación
 - [ ] Cada vista y estado tiene RF/CA o PD de origen.
-- [ ] Se inspeccionaron catálogo y pantallas del dominio cuando aplican.
+- [ ] Se inspeccionaron catálogo y pantallas del dominio cuando aplican; en Blade, cada elemento visible tiene su componente de catálogo o `SIN PATRÓN` justificado.
 - [ ] Hay una acción primaria por tarea visible.
 - [ ] Estados de carga, vacío y error están definidos o descartados.
 - [ ] No se duplicó la fuente funcional.

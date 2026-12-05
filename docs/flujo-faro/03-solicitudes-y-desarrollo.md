@@ -176,7 +176,7 @@ flowchart TD
 
 - **ADR:** decisión humana ya tomada y significativa; no exige RFC si el usuario puede decidirla aquí. No sustituye RM, aprobación, QA o autorización. Si contradice un ADR aceptado, regresar al análisis para justificar sucesor/supersesión explícita antes de editar.
 - **RFC:** requiere simultáneamente costo de reversión o precedente estructural, acuerdo de personas fuera de la conversación y alternativas defendibles. Ventana fechada y posiciones con fuente; silencio no es aceptación. `open` bloquea implementación, QA como entregable y validación **dependientes**, no el trabajo independiente. Al aceptar, handoff a ADR; rechazar/retirar conserva el historial.
-- **UX:** conoce RM/BUG, versión y RF/CA visibles; revisa arquitectura, catálogo y pantallas análogas. En Laravel/Blade inspecciona `/template`, `resources/views/template/components` y mismo dominio. Mapea navegación, jerarquía, contenido y estados de carga/vacío/error/permiso/éxito/extremos, aplicados o descartados con motivo. Lo no definido es PD hacia ingeniería. Diseño proporcional en artefacto existente; mockup sólo si se pidió. No implementa ni autoriza producto; vuelve a desarrollo cuando esté listo.
+- **UX:** conoce RM/BUG, versión y RF/CA visibles; revisa arquitectura, catálogo y pantallas análogas. En Laravel/Blade inspecciona `/template`, `/template/components`, `resources/views/template/components` y mismo dominio, y nombra por cada elemento visible el componente de catálogo que lo resuelve o `SIN PATRÓN` con excepción justificada. Mapea navegación, jerarquía, contenido y estados de carga/vacío/error/permiso/éxito/extremos, aplicados o descartados con motivo. Lo no definido es PD hacia ingeniería. Diseño proporcional en artefacto existente; mockup sólo si se pidió. No implementa ni autoriza producto; vuelve a desarrollo cuando esté listo.
 
 **Fuentes:** [análisis](../../faro/faro-req-analisis-tecnico/SKILL.md), [plan técnico](../../faro/faro-req-analisis-tecnico/assets/technical-plan.md), [ADR](../../faro/faro-arq-adr/SKILL.md), [RFC](../../faro/faro-arq-rfc/SKILL.md), [UX](../../faro/faro-ux/SKILL.md). Véase también [arquitectura y decisiones](02-arquitectura-y-decisiones.md).
 
@@ -193,7 +193,7 @@ flowchart TD
 | Rama/base y trabajo ajeno | Inspeccionar y atribuir cambios antes de cambiar de rama; una vez resuelto el control, respetar la convención observada del repositorio o, si no existe, usar `feature/<ID>-<descripcion-kebab-case>` desde base autorizada en el mismo repositorio | Cambios ajenos o de atribución incierta → mostrar archivos y acción propuesta, registrar `waitingOn` y esperar validación humana explícita antes de continuar. |
 | Reglas aplicables | Leer archivos seleccionados **antes de cada unidad**, registrar cuáles y excepciones en evidencia existente | Si falta o está vacío uno seleccionado, bloquear con su ruta, no inventar reglas. |
 | Seguimiento `REQUIRED` | Inicio/unidad y estado remoto de trabajo sincronizados; actualización al permanecer abierta entre sesiones | Bloquear antes de editar si falla. |
-| Interfaz | Handoff a UX antes de modificar pantallas | Resolver catálogo/diseño o PD sin inventar comportamiento. |
+| Interfaz | Handoff a UX antes de modificar pantallas (leer `faro-ux`, no recordarla) | Resolver catálogo/diseño o PD sin inventar comportamiento. |
 
 Trabajar en el repositorio y directorio de código actuales. No crear clones, copias ni worktrees para eludir el bloqueo: requieren autorización humana previa específica para la operación y su destino. El silencio, una autorización general de implementar o una aprobación que no contemple los cambios detectados no permiten continuar. Registrar la decisión y volver a comprobar Git antes de reanudar; nuevos cambios no contemplados requieren nueva validación. Stash, descarte, traslado o inclusión de cambios ajenos en commits también requieren permiso específico.
 
@@ -213,18 +213,56 @@ La convención efectiva del repositorio tiene precedencia. Sólo cuando no exist
 
 No seleccionar por nombre del repo ni extensión aislada. Instrucciones explícitas del repositorio y arquitectura aprobada prevalecen sobre defaults; la guía tecnológica especializa comunes. Una contradicción no resoluble regresa a análisis/definición antes de editar. El agente no modifica las guías para eludirlas ni copia sus reglas como nuevo contrato del workspace.
 
+### Evidencia de catálogo en Blade
+
+Revisar `/template` no alcanza si no deja rastro. Toda tarea que cree o modifique un `*.blade.php` registra en `<ID>-tareas.md` la tabla «Catálogo UI», con una fila por elemento visible:
+
+| Elemento visible | Archivo de `/template/components` usado | Clases aplicadas |
+| --- | --- | --- |
+| Botón «Guardar» del formulario | `/template/components/buttons.html` | `btn btn-primary` |
+
+- Sin esa tabla, o con filas vacías o genéricas, la tarea no puede quedar `COMPLETADO`: queda `PENDIENTE` con el motivo.
+- Si ningún componente sirve, la fila dice `SIN PATRÓN` y nombra la pantalla análoga y la excepción justificada en `faro-ux`. Un proyecto sin catálogo lo registra una vez con las rutas buscadas.
+- La revisión del diff comprueba que cada elemento visible tiene su fila y que las clases coinciden con el markup.
+
+La regla vive en [lineamientos Laravel](../../faro/faro-req-desarrollo/references/lineamientos-laravel.md#evidencia-de-catálogo-en-blade), un archivo editable: si se personaliza, la actualización de la suite lo muestra como cambio local y hay que conservarlo o reaplicarlo.
+
+#### Recordatorio opcional en Claude Code
+
+Un hook `PreToolUse` de Claude Code puede recordar la regla en el momento de editar una vista. No forma parte del paquete ni lo instala el bootstrap: se agrega a `~/.claude/settings.json` (o a `.claude/settings.json` del proyecto) por decisión de cada persona.
+
+```json
+{
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Edit|Write|MultiEdit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "jq -r 'if (.tool_input.file_path // \"\" | endswith(\".blade.php\")) then {hookSpecificOutput:{hookEventName:\"PreToolUse\",additionalContext:\"FARO: ¿qué componente de /template estás usando? Registrá elemento visible → archivo de /template/components → clases en la tabla «Catálogo UI» de <ID>-tareas.md; sin ella la tarea no queda COMPLETADO.\"}} else empty end'"
+          }
+        ]
+      }
+    ]
+  }
+}
+```
+
+El hook sólo agrega contexto: no bloquea la edición ni reemplaza la tabla como evidencia.
+
 ### Ejecución y cierre de la unidad
 
 1. Resolver el expediente por catálogo/helper, confirmar la unidad en el plan y verificar mediante readback que el item remoto permite continuar; autorización y seguimiento deben coincidir. Workflow guarda sólo ID/ruta/fase/checkpoint, no `doing` ni otro estado operativo.
 2. Reutilizar implementaciones, consumidores y decisiones existentes; hacer sólo el alcance autorizado, sin renombres, dependencias o limpiezas incidentales.
 3. Aplicar disciplina común de pruebas para comportamiento nuevo/corrección: **RED ejecutado por el fallo real → GREEN mínimo → REFACTOR con suite relevante en verde**. Si falta entorno o una prueba automatizada útil, registrar motivo y acordar explícitamente excepción/verificación alternativa. No omitirlo en silencio.
 4. Ejecutar pruebas relevantes y checks existentes, revisar diff contra lineamientos; compilación, inspección y prueba son resultados distintos.
-5. Actualizar tareas, evidencia, fuentes técnicas y workflow con resultado y `nextRoute`. En seguimiento requerido, publicar hitos por unidad material completada/bloqueada, no cada comando, archivo o intento.
+5. Actualizar tareas, evidencia, fuentes técnicas y workflow con resultado y `nextRoute`; una tarea con Blade sin tabla «Catálogo UI» queda `PENDIENTE`. En seguimiento requerido, publicar hitos por unidad material completada/bloqueada, no cada comando, archivo o intento.
 6. Reportar cambio, comprobaciones, límites y siguiente ruta; QA de aplicación va a `faro-qa-ejecucion`. Un fallo derivado del cambio se corrige dentro de la unidad; ambigüedad funcional vuelve a ingeniería.
 
 Desarrollo no declara conformidad funcional ni realiza commit/PR/despliegue implícitos; no usa producción sin autorización ni expone secretos.
 
-**Fuentes:** [desarrollo](../../faro/faro-req-desarrollo/SKILL.md), [lineamientos comunes](../../faro/faro-req-desarrollo/references/lineamientos-comunes.md), [tareas](../../faro/faro-req-analisis-tecnico/assets/tasks.md), [comentarios de seguimiento](../../faro/references/comment-format.md).
+**Fuentes:** [desarrollo](../../faro/faro-req-desarrollo/SKILL.md), [lineamientos comunes](../../faro/faro-req-desarrollo/references/lineamientos-comunes.md), [lineamientos Laravel](../../faro/faro-req-desarrollo/references/lineamientos-laravel.md), [UX](../../faro/faro-ux/SKILL.md), [tareas](../../faro/faro-req-analisis-tecnico/assets/tasks.md), [comentarios de seguimiento](../../faro/references/comment-format.md).
 
 ### Refactor completo: integración antes de marcar DONE
 

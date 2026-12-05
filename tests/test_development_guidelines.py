@@ -37,6 +37,23 @@ class DevelopmentGuidelineTests(unittest.TestCase):
             with self.subTest(rule=rule):
                 self.assertIn(rule, skill)
 
+    def test_blade_tasks_require_catalogue_evidence_before_completion(self):
+        laravel = (DEVELOPMENT / "references/lineamientos-laravel.md").read_text(encoding="utf-8")
+        skill = (DEVELOPMENT / "SKILL.md").read_text(encoding="utf-8")
+        ux = (ROOT / "faro/faro-ux/SKILL.md").read_text(encoding="utf-8")
+        tasks = (ROOT / "faro/faro-req-analisis-tecnico/assets/tasks.md").read_text(encoding="utf-8")
+        for text, rule in (
+            (laravel, "| Elemento visible | Archivo de `/template/components` usado | Clases aplicadas |"),
+            (laravel, "Sin esa tabla, la tarea no puede quedar `COMPLETADO`"),
+            (laravel, "`SIN PATRÓN`"),
+            (skill, "tabla «Catálogo UI»"),
+            (skill, "queda `PENDIENTE`, nunca `COMPLETADO`"),
+            (ux, "`SIN PATRÓN`"),
+            (tasks, "| Elemento visible | Archivo de `/template/components` usado | Clases aplicadas |"),
+        ):
+            with self.subTest(rule=rule):
+                self.assertIn(rule, text)
+
     def test_skill_links_nonempty_guidelines_inside_its_directory(self):
         skill = (DEVELOPMENT / "SKILL.md").read_text(encoding="utf-8")
         for filename in GUIDELINES:

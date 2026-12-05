@@ -1,7 +1,7 @@
 ---
 name: faro-req-analisis-tecnico
 description: Use when FARO plans an approved RM against real code.
-version: 2.2.0
+version: 2.2.1
 author: Hermes Agent
 license: MIT
 metadata:
@@ -42,7 +42,7 @@ Para refactorizaciones, leer [Cierre verificable de refactorizaciones](../refere
 2. Leer instrucciones del repositorio, documento/version de entrada y estado Git sin pisar trabajo ajeno. Inspeccionar arquitectura, entradas, modelos, contratos, dependencias y pruebas relevantes. **Completo:** hechos observados se distinguen de rutas propuestas.
 3. Mapear RF/RN/RNF/RES a componentes reales y detectar contradicciones/duplicación. **Completo:** ninguna regla se cambia para acomodar el código.
 4. Si una decisión técnica es costosa de revertir, restringe opciones futuras o fue controvertida, registrar una decisión humana ya tomada con `faro-arq-adr`. Si además necesita acuerdo de personas fuera de la conversación y hay alternativas reales, abrir `faro-arq-rfc` antes; ningún trabajo dependiente queda listo para desarrollo mientras el RFC esté `open`. Las decisiones funcionales faltantes regresan a `faro-req-ingenieria`. **Completo:** decisión, aprobación y bloqueo se distinguen.
-5. Crear o actualizar `<ID>-plan-tecnico.md` desde `assets/technical-plan.md` y `<ID>-tareas.md` desde `assets/tasks.md` dentro del expediente resuelto. Usar siempre el primario devuelto por el helper, aunque tenga basename migrado. Conservar el INC sólo como relación/evidencia. Cuando la relación entre componentes, contratos o integraciones no se entienda con la tabla, añadir Mermaid dentro del plan. Versiones, baseline e historial pertenecen dentro del documento; no duplicar archivos ni mover el expediente por fase. **Completo:** cada artefacto comparte ID/ruta y cada tarea apunta a alcance o justificación y verificación.
+5. Crear o actualizar `<ID>-plan-tecnico.md` desde `assets/technical-plan.md` y `<ID>-tareas.md` desde `assets/tasks.md` dentro del expediente resuelto. Usar siempre el primario devuelto por el helper, aunque tenga basename migrado. Conservar el INC sólo como relación/evidencia. Cuando la relación entre componentes, contratos o integraciones no se entienda con la tabla, añadir Mermaid dentro del plan. Versiones, baseline e historial pertenecen dentro del documento; no duplicar archivos ni mover el expediente por fase. Una tarea que vaya a crear o modificar `*.blade.php` declara en su verificación la tabla «Catálogo UI» de la plantilla. **Completo:** cada artefacto comparte ID/ruta y cada tarea apunta a alcance o justificación y verificación.
 6. Registrar `plan_readiness: PRELIMINAR`, `BLOQUEADO` o `LISTO_PARA_DESARROLLO` según contrato, bloqueos y evidencia. Es un gate técnico, no el estado del work item. **Completo:** aprobación, revisión y readiness concuerdan sin duplicar el gestor.
 7. Sincronizar avance o bloqueo del análisis mediante el adaptador configurado y una actualización concisa conforme a `../references/comment-format.md`, con enlace al plan cuando exista; releer la mutación y mantener el estado operativo sólo en el proveedor. Si falla, bloquear el flujo.
 8. Actualizar el catálogo sólo mediante el helper cuando cambie una referencia soportada, y `context/workflow.json` con el mismo `workItemRef`: `nextRoute` es `faro-req-desarrollo` sólo si versión y autorización coinciden y no hay RFC abierto dependiente. Ejecutar la validación estricta del contrato de work items antes del handoff. **Completo:** primario, plan, tareas, workflow y traspaso apuntan al mismo expediente y versión.
