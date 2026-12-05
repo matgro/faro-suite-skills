@@ -42,4 +42,6 @@ El contrato v2 sólo crea y avanza RM/BUG/TEC con seguimiento `REQUIRED` verific
 5. `faro-req-analisis-tecnico` crea plan y tareas dentro del expediente; `faro-req-desarrollo` ejecuta sólo un plan autorizado y LISTO_PARA_DESARROLLO; `faro-qa-ejecucion` registra casos/evidencia y `faro-req-validacion` produce el veredicto contra CA. UI visible pasa antes por `faro-ux`; commit/PR/despliegue pasa por `faro-entrega`.
 6. `faro-cierre` comprueba resultado `VERIFIED`, promociones de conocimiento durable, entrega requerida y sincronización remota antes de generar `<ID>-cierre.json`. El expediente se congela en su ruta; no se mueve ni se reabre.
 
+7. Un cambio chico elegible puede recorrer los pasos 4 y 5 como trayecto abreviado según `faro/references/abbreviated-track.md`: mismos artefactos y veredictos, una sola autorización explícita para la cadena y fases encadenadas que se detienen ante cualquier fallo, PD o pérdida de elegibilidad. El paso 6 y la entrega siguen siendo pedidos separados.
+
 No aprobar, fusionar, desplegar ni ejecutar operaciones externas sólo porque exista un RM aprobado.

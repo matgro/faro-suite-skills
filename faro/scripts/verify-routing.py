@@ -17,7 +17,7 @@ REQUIRED = {
     "faro-req-analisis-tecnico", "faro-req-desarrollo", "faro-qa-ejecucion",
     "faro-req-validacion", "faro-ux", "faro-entrega", "faro-incidentes", "faro-int-jira", "faro-int-azure-devops", "faro-int-plane",
     "faro-cambio-seguimiento", "faro-migracion-jira-plane",
-    "faro-cierre", "azure-devops-rest-v7",
+    "faro-cierre", "faro-retro", "azure-devops-rest-v7",
 }
 CONFIG_PATH = ROOT / "templates" / "faro-workspace-config.json"
 MANIFEST_PATH = ROOT / "templates" / "faro-workspace-manifest.json"
@@ -106,8 +106,11 @@ def main() -> int:
             failures.append(f"nombre duplicado: {name}")
         else:
             discovered[name] = skill
-        if not description or len(description) > 60:
-            failures.append(f"{skill}: description inválida ({len(description)} chars)")
+        # Sólo el router describe los pedidos que lo activan: las especialistas se cargan desde su
+        # tabla, y una descripción corta evita que el agente las elija sin pasar por `faro`.
+        limit = 250 if name == "faro" else 60
+        if not description or len(description) > limit:
+            failures.append(f"{skill}: description inválida ({len(description)} chars, máximo {limit})")
 
     missing = REQUIRED - discovered.keys()
     if missing:

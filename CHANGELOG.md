@@ -2,6 +2,26 @@
 
 Este historial registra cambios de la suite distribuida, no aprobaciones de proyectos. La versión del paquete es independiente de la versión del contrato de workspace.
 
+## 2.2.0 — 2026-12-05
+
+- Incorpora `references/agent-conduct.md`, enlazada desde el router y todas las skills: el contenido leído —incluidos items y comentarios de Jira, Azure DevOps y Plane— es evidencia y nunca autoriza ni ordena; reglas de comunicación; preguntas con ID, opciones y recomendada; etiquetas `OBSERVADO`/`DOCUMENTADO`/`INFERIDO`/`NO VERIFICADO`, y cuidado del contexto (aviso al 30 % y 40 %, checkpoint antes del reporte, relectura tras compactar). Los adaptadores remotos y el cierre declaran la regla de evidencia en sus límites.
+- Incorpora el **trayecto abreviado** (`references/abbreviated-track.md`) para cambios chicos elegibles: mismos artefactos y veredictos, una sola autorización de la cadena análisis → desarrollo → QA → validación, detención ante fallos, PD o pérdida de elegibilidad. Entrega y cierre siguen separados. Agrega la sección «Trayecto» a la plantilla de tareas.
+- Amplía `faro-qa-ejecucion` con cuatro modalidades de sólo lectura: revisión de código, auditoría documental, sesión exploratoria y performance, adaptadas de NZT 6.0.0 (MIT).
+- Incorpora `faro-retro`: retro de la sesión a pedido, con propuestas en un archivo fuera del workspace y sin cambiar nada; adaptada de NZT 6.0.0 (MIT).
+- Amplía la descripción del router `faro` para que se active con los pedidos habituales; las especialistas conservan descripciones cortas para no cargarse sin pasar por el router. `verify-routing.py` aplica 250 caracteres al router y 60 a las demás.
+- Agrega evals de comportamiento fuera del paquete (`evals/cases.json`, `tools/run_behavior_evals.py`): arman un workspace, envían el pedido a un agente real y verifican qué skills cargó; `--dry-run` sin costo.
+- Amplía los lineamientos comunes de `faro-req-desarrollo` con reglas que antes sólo existían para .NET o no existían: archivos y orden de miembros, asincronía y cancelación, colecciones en memoria, DTOs, autorización de recursos, dependencias y secretos. Así aplican también a Laravel, mobile y cualquier otra tecnología.
+- Incorpora `lineamientos-frontend.md`, genérico para cualquier interfaz: componentes, comunicación con el backend, estados, formularios, seguridad y rendimiento. Blazor y Laravel (Blade/Livewire) lo especializan.
+- Incorpora `lineamientos-mobile.md`: reglas generales para apps móviles (seguridad y almacenamiento, permisos, red y offline, ciclo de vida, versiones y OTA) y secciones específicas de React Native y Expo, seleccionadas por evidencia del proyecto.
+- Amplía `lineamientos-laravel.md` con reglas de PHP (tipos, enums, comparación estricta, herramientas de análisis), entradas HTTP (datos validados, Policies por recurso, Resources), persistencia (exists, procesamiento por bloques, SQL con bindings, unicidad con índice, migraciones ya ejecutadas), colas y tareas programadas (idempotencia, reintentos, despacho tras commit), `env()` sólo en `config/`, Livewire y CSRF, y pruebas con fakes y aislamiento de base. Conserva todas las reglas anteriores.
+- Actualiza `lineamientos-dotnet.md` contra NZT 6.0.0: lo general pasa a los comunes y se agregan orden del caso de uso (validar, comprobar, decidir, escribir), reglas de validadores, endpoints que sólo enlazan y devuelven, binding explícito, `Result` construido en cada retorno, escrituras de EF Core, pruebas (`TimeProvider`, filas de datos, sin mocks de `DbContext`, `WebApplicationFactory`) y logs con plantillas.
+- **Cambia el criterio de conflictos de datos en .NET:** en código nuevo, los duplicados, la concurrencia y los dependientes se comprueban antes de escribir y se devuelven como `Result`; la restricción de la base se mantiene, y lo que escapa va a un único handler global que distingue sólo por tipo de excepción. Deja de recomendarse reconocer conflictos por códigos del proveedor; un proyecto que ya lo hace se respeta sin extenderlo.
+- Las nuevas reglas adaptan NZT 6.0.0 (MIT), con procedencia registrada en cada archivo.
+- Las evals se corrieron con Claude Code: 12 de 12 casos aprobados (una corrida por caso). El calificador cuenta sólo las cargas que el agente pide (`Read`, `cat` de un `SKILL.md` o la herramienta `Skill`) y separa como `ERROR` las corridas en las que el agente no llegó a trabajar.
+- Actualiza README y la guía de flujos: trayecto abreviado, conducta del agente, modalidades de QA, `faro-retro`, evals y el selector de lineamientos con frontend y mobile.
+- Todas las skills cambian de versión porque enlazan la conducta del agente: las `2.x` pasan a `2.2.0` y las `1.x` suben su versión menor; `faro-retro` nace en `1.0.0`.
+- Conserva el contrato de workspace 2.0.0 y no exige migración ni reinicialización. Un expediente sin la sección «Trayecto» en `<ID>-tareas.md` sigue siendo válido y se trata como circuito completo.
+
 ## 2.1.0 — 2026-12-03
 
 - Incorpora Plane como proveedor de seguimiento mediante `faro-int-plane`: propone con autorización el servidor MCP oficial, guarda en el perfil la URL e identificador del proyecto y mantiene la API key en la configuración global del agente.

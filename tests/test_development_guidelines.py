@@ -11,7 +11,7 @@ import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
 DEVELOPMENT = ROOT / "faro/faro-req-desarrollo"
-GUIDELINES = ("lineamientos-comunes.md", "lineamientos-dotnet.md", "lineamientos-laravel.md", "lineamientos-blazor.md")
+GUIDELINES = ("lineamientos-comunes.md", "lineamientos-frontend.md", "lineamientos-dotnet.md", "lineamientos-laravel.md", "lineamientos-blazor.md", "lineamientos-mobile.md")
 
 
 class DevelopmentGuidelineTests(unittest.TestCase):
@@ -45,6 +45,13 @@ class DevelopmentGuidelineTests(unittest.TestCase):
                 self.assertIn("(" + relative + ")", skill)
                 self.assertTrue((DEVELOPMENT / relative).is_file())
                 self.assertTrue((DEVELOPMENT / relative).read_text(encoding="utf-8").strip())
+
+    def test_technology_frontend_guidelines_specialize_the_generic_one(self):
+        references = DEVELOPMENT / "references"
+        for filename in ("lineamientos-laravel.md", "lineamientos-blazor.md", "lineamientos-mobile.md"):
+            with self.subTest(filename=filename):
+                text = (references / filename).read_text(encoding="utf-8")
+                self.assertIn("(lineamientos-frontend.md)", text)
 
     def test_edits_do_not_require_skill_changes_or_fail_local_validation(self):
         with tempfile.TemporaryDirectory(dir=os.environ.get("TMPDIR")) as temporary:

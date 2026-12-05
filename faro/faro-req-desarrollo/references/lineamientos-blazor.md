@@ -2,6 +2,7 @@
 
 ## Uso y selección por evidencia
 
+- Este archivo especializa los [lineamientos de frontend](lineamientos-frontend.md) para Blazor; ante una diferencia, prevalece la regla específica de Blazor.
 Leer junto con los lineamientos comunes y .NET sólo cuando el componente modificado use Blazor. Esta guía complementa `faro-ux`: no define pantallas, textos, reglas de negocio ni una arquitectura nueva. Las instrucciones locales y la arquitectura aprobada prevalecen; no reorganizar código existente sólo para ajustarlo a estos valores por defecto.
 
 - Confirmar `TargetFramework`, SDK y paquetes, componentes `.razor`, arranque, registros de servicios y configuración real de renderizado. Razor/Blade, MVC o Razor Pages no implican Blazor por compartir conceptos de markup.

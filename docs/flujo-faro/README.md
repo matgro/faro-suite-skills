@@ -1,6 +1,6 @@
 # FARO: cerebro de decisión y mapa completo de flujos
 
-Guía de **FARO Suite 2.1.0**, contrato de workspace **2.0.0**. Separa conocimiento duradero de expedientes RM/BUG/TEC, declara al gestor remoto como autoridad operativa e incorpora migración versionada y cierre con congelamiento. Admite Jira, Azure DevOps y Plane, con un flujo para cambiar entre ellos y una migración verificada de Jira a Plane.
+Guía de **FARO Suite 2.2.0**, contrato de workspace **2.0.0**. Separa conocimiento duradero de expedientes RM/BUG/TEC, declara al gestor remoto como autoridad operativa e incorpora migración versionada y cierre con congelamiento. Admite Jira, Azure DevOps y Plane, con un flujo para cambiar entre ellos y una migración verificada de Jira a Plane.
 
 Las versiones del paquete, contrato, skills, artefactos funcionales y aplicaciones son independientes. Publicar o instalar la suite no modifica aplicaciones ni autoriza despliegues en proyectos existentes.
 
@@ -8,10 +8,10 @@ Las versiones del paquete, contrato, skills, artefactos funcionales y aplicacion
 
 | Dato | Ejemplo | Para qué sirve | No significa |
 | --- | --- | --- | --- |
-| Suite FARO | `2.1.0` | Identifica el paquete distribuido e instalado. | Que todos los proyectos ya usan ese contrato. |
-| Skill principal / otras skills | `faro 2.1.0`, otra skill `1.2.0` | Identifica la revisión de una instrucción concreta. | Compatibilidad del workspace. |
+| Suite FARO | `2.2.0` | Identifica el paquete distribuido e instalado. | Que todos los proyectos ya usan ese contrato. |
+| Skill principal / otras skills | `faro 2.2.0`, otra skill `1.2.0` | Identifica la revisión de una instrucción concreta. | Compatibilidad del workspace. |
 | Contrato del workspace | `2.0.0` | Determina el layout que doctor puede leer o escribir. | La versión de la aplicación ni la de un RM. |
-| `stats.faro.version` | `2.1.0` | Conserva qué paquete materializó o actualizó ese workspace. | Un error si difiere del paquete instalado hoy. |
+| `stats.faro.version` | `2.2.0` | Conserva qué paquete materializó o actualizó ese workspace. | Un error si difiere del paquete instalado hoy. |
 | Workflow | `schemaVersion: 2` | Valida la forma del checkpoint temporal. | Una release ni el estado remoto del item. |
 | DF/RM/plan/QA/validación | `document_version: 1.3` | Identifica la baseline o evidencia de un expediente. | Permiso para cambiar el contrato o desplegar. |
 
@@ -226,6 +226,7 @@ Esta tabla cubre todo el inventario de [manifest.json](../../manifest.json). El 
 | `faro-qa-ejecucion` | Casos y ejecución con evidencia por CA | [QA](03-solicitudes-y-desarrollo.md) |
 | `faro-req-validacion` | Conformidad contra el alcance y la versión aprobados | [Validación](03-solicitudes-y-desarrollo.md) |
 | `faro-cierre` | Promoción de conocimiento, cierre remoto verificado y congelamiento del expediente | [Cierre](03-solicitudes-y-desarrollo.md) |
+| `faro-retro` | Retro de la sesión a pedido: propuestas de mejora en un archivo fuera del workspace, sin cambiar nada | [Retro](03-solicitudes-y-desarrollo.md) · [fuente](../../faro/faro-retro/SKILL.md) |
 | `faro-incidentes` | Investigar sin asumir defecto y separar conclusión/corrección/impacto | [Incidentes](04-incidentes.md) |
 | `faro-int-jira` | Gobernanza de seguimiento Jira; utiliza `jira-rest-v3` externa | [Integraciones](05-integraciones-y-entrega.md) |
 | `faro-int-azure-devops` | Gobernanza de seguimiento Azure DevOps/Visual Studio | [Integraciones](05-integraciones-y-entrega.md) |
@@ -236,6 +237,8 @@ Esta tabla cubre todo el inventario de [manifest.json](../../manifest.json). El 
 | `faro-entrega` | Commit/PR/release/deploy/rollback y decisión de versión/tag | [Entrega](05-integraciones-y-entrega.md) |
 
 Instalación de la suite: [`faro-bootstrap`](../../bootstrap/SKILL.md) → [árbol de instalación](01-inicio-y-doctor.md).
+
+Reglas transversales de cada interacción —contenido leído como evidencia, comunicación, preguntas y cuidado del contexto—: [Conducta del agente](../../faro/references/agent-conduct.md).
 
 ## 6. Dónde recuerda las decisiones
 

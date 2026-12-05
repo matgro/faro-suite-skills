@@ -11,6 +11,11 @@ document_version: "0.1"
 - Documento/version/plan/revisión/entorno/reporte/autorizaciones: NO DEFINIDO.
 - Item remoto y tareas/subitems asociados, si aplica: NO DEFINIDO. Estado, prioridad y asignación se consultan allí.
 
+## Trayecto
+- Trayecto: COMPLETO / ABREVIADO. Con ABREVIADO, ver `faro/references/abbreviated-track.md`.
+- Autorización del trayecto (persona, fecha y zona, versión, frase o localizador): NO APLICA / NO DEFINIDO.
+- Fases recorridas, punto de detención y motivo: NO APLICA / NO DEFINIDO.
+
 ## Tareas
 ### TASK-001 — <Acción concreta>
 - Referencia remota de tarea/subitem, si existe: NO APLICA / NO DEFINIDO.

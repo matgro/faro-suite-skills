@@ -205,8 +205,10 @@ La convención efectiva del repositorio tiene precedencia. Sólo cuando no exist
 | --- | --- |
 | Cualquier tecnología | [Comunes](../../faro/faro-req-desarrollo/references/lineamientos-comunes.md) siempre e instrucciones locales. |
 | .NET/C# por arquitectura, `.csproj` y configuración SDK | Comunes + [\.NET](../../faro/faro-req-desarrollo/references/lineamientos-dotnet.md). |
-| Blazor por `.razor`, arranque, servicios y renderizado real | Comunes + .NET + [Blazor](../../faro/faro-req-desarrollo/references/lineamientos-blazor.md), sólo secciones del modo y tarea evidenciados. MVC/Razor Pages/backend .NET no lo activan por sí solos. |
-| Laravel por `composer.json`, `composer.lock` y código | Comunes + [Laravel](../../faro/faro-req-desarrollo/references/lineamientos-laravel.md). No cualquier PHP. |
+| Cualquier interfaz de usuario (web, vistas del servidor, mobile) | Además, [Frontend](../../faro/faro-req-desarrollo/references/lineamientos-frontend.md), que la guía tecnológica especializa. |
+| Blazor por `.razor`, arranque, servicios y renderizado real | Comunes + .NET + Frontend + [Blazor](../../faro/faro-req-desarrollo/references/lineamientos-blazor.md), sólo secciones del modo y tarea evidenciados. MVC/Razor Pages/backend .NET no lo activan por sí solos. |
+| Laravel por `composer.json`, `composer.lock` y código | Comunes + [Laravel](../../faro/faro-req-desarrollo/references/lineamientos-laravel.md); con Blade o Livewire, también Frontend. No cualquier PHP. |
+| Mobile por `architecture-mobile.md`, `package.json`, `app.json`/`app.config.*`, `eas.json` o carpetas `android/`/`ios/` | Comunes + Frontend + [Mobile](../../faro/faro-req-desarrollo/references/lineamientos-mobile.md), con la sección de React Native o Expo que corresponda. |
 | Workspace mixto u otra tecnología | Selección por componente; para otra tecnología, comunes + instrucciones locales, indicando ausencia de guía específica. |
 
 No seleccionar por nombre del repo ni extensión aislada. Instrucciones explícitas del repositorio y arquitectura aprobada prevalecen sobre defaults; la guía tecnológica especializa comunes. Una contradicción no resoluble regresa a análisis/definición antes de editar. El agente no modifica las guías para eludirlas ni copia sus reglas como nuevo contrato del workspace.
@@ -285,6 +287,32 @@ Antes de ejecutar, definir cada caso API, UI o ambos: origen, precondiciones, da
 Si aparece **un síntoma fuera de esos CA sin esperado o causa confirmados**, conservar evidencia y derivar a `faro-incidentes`; no clasificar automáticamente como BUG. Un fallo conocido contra CA no necesita INC artificial. Distinguir causa sospechada de hecho; limpiar datos aislados o registrar deuda, sanitizar evidencia y dejar cada CA con caso/estado/evidencia o limitación.
 
 **Fuentes:** [QA](../../faro/faro-qa-ejecucion/SKILL.md), [incidentes](../../faro/faro-incidentes/SKILL.md), [contrato de requerimientos](../../faro/faro-req-ingenieria/references/process-contract.md).
+
+### Otras modalidades de QA, de sólo lectura
+
+A pedido explícito, QA también hace [revisión de código](../../faro/faro-qa-ejecucion/references/revision-codigo.md) buscando defectos de comportamiento, [auditoría documental](../../faro/faro-qa-ejecucion/references/auditoria-documental.md) de DF, arquitectura, glosario y ADR contra el producto, [sesiones exploratorias](../../faro/faro-qa-ejecucion/references/sesion-exploratoria.md) y [mediciones de performance](../../faro/faro-qa-ejecucion/references/performance.md). Ninguna cambia código ni acredita un CA por sí sola: cada hallazgo va como BUG, PD o INC por su ruta.
+
+### Trayecto abreviado
+
+Un cambio chico elegible —BUG con esperado documentado, TEC sin cambio observable o RM `LITE` con un RF, en una tarea y un componente, sin contratos, esquema, permisos ni dependencias— puede recorrer análisis, desarrollo, QA y validación con **una sola autorización** y sin detenerse entre fases. Deja los mismos artefactos y veredictos, se detiene ante cualquier fallo, PD o pérdida de elegibilidad, y entrega y cierre siguen siendo pedidos separados.
+
+```mermaid
+flowchart LR
+    req["Cambio chico"] --> check{"¿Elegible?"}
+    check -->|"no o duda"| full["Circuito completo"]
+    check -->|"sí + autorización de la cadena"| plan["Análisis: 1 tarea"]
+    plan --> dev["Desarrollo"] --> qa["QA reutiliza evidencia"] --> val["Validación por CA"]
+    plan -.->|"fallo, PD o deja de ser elegible"| stop["Detener con checkpoint"]
+    dev -.-> stop
+    qa -.-> stop
+    val --> next["Entrega y cierre: pedidos aparte"]
+```
+
+**Fuente:** [Trayecto abreviado](../../faro/references/abbreviated-track.md).
+
+### Retro de la sesión, fuera del ciclo
+
+[`faro-retro`](../../faro/faro-retro/SKILL.md) se ejecuta sólo cuando la persona la pide. Revisa la sesión, encuentra los momentos en que el trabajo se trabó y escribe propuestas para el proyecto y para FARO en un archivo cuya ruta elige la persona, fuera del workspace. No cambia skills, expedientes, documentos ni el gestor remoto.
 
 ## 8. Validación: conformidad de la versión, no aceptación productiva
 

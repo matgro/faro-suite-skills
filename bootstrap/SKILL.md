@@ -1,7 +1,7 @@
 ---
 name: faro-bootstrap
 description: Use when installing or updating the complete FARO skill suite.
-version: 2.1.0
+version: 2.2.0
 author: FARO Agent Skills contributors
 license: MIT
 metadata:
