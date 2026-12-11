@@ -2,6 +2,18 @@
 
 Este historial registra cambios de la suite distribuida, no aprobaciones de proyectos. La versión del paquete es independiente de la versión del contrato de workspace.
 
+## 2.2.2 — 2026-12-11
+
+- **Fija el título del commit.** El agente elegía el formato del título sin criterio y llegó a inventar un scope de otro proyecto. Ahora `faro-entrega` usa `<tipo>: <ID> <código de proyecto> - <título>`, por ejemplo `fix: 354384 GdT - Permisos: rol más alto y nodo inicial con permiso`. El tipo va sin scope, el ID es el del work item verificado y el código de proyecto sale del perfil o del historial del repositorio; si no se puede verificar, se pregunta.
+- **Quita las firmas del agente.** Commits y PR no llevan `Co-Authored-By`, `Generated with` ni otras firmas del agente o la herramienta, aunque el entorno las agregue por defecto. Sólo se incluyen si el usuario o el repositorio lo piden de forma explícita.
+- El bloque de tareas `#<ID>` sigue al final del mensaje. Actualiza `faro-entrega` a `2.2.2`; las demás skills no cambian.
+
+### Actualización desde 2.2.1 o anteriores
+
+1. Obtener `v2.2.2`, verificar procedencia, inventario y checksums; comparar y confirmar el reemplazo completo de `faro/`.
+2. Si se había editado `faro-entrega/SKILL.md` localmente, conservar o reaplicar esos cambios sobre la versión nueva.
+3. No requiere migrar ni reinicializar workspaces; conserva el contrato `2.0.0`.
+
 ## 2.2.1 — 2026-12-05
 
 - **Exige evidencia de catálogo en Blade.** La indicación de «revisar `/template`» se podía saltear junto con `faro-ux`. Ahora toda tarea que cree o modifique un `*.blade.php` registra en `<ID>-tareas.md` la tabla «Catálogo UI»: elemento visible → archivo de `/template/components` usado → clases aplicadas. Sin esa tabla la tarea no puede quedar `COMPLETADO` y queda `PENDIENTE` con el motivo.

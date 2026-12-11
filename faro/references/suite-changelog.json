@@ -2,6 +2,15 @@
   "schemaVersion": 1,
   "releases": [
     {
+      "version": "2.2.2",
+      "changes": [
+        "faro-entrega fija el título del commit y del PR: <tipo>: <ID> <código de proyecto> - <título>, sin scope. El código de proyecto se toma del perfil o del historial del repositorio; si no se puede verificar, se pregunta.",
+        "Commits y PR no llevan Co-Authored-By, Generated with ni otras firmas del agente o la herramienta, salvo pedido explícito del usuario o del repositorio.",
+        "Si faro-entrega tenía cambios locales, conservarlos o reaplicarlos. Conserva el contrato de workspace 2.0.0 y no exige migración."
+      ],
+      "renamedSkills": {}
+    },
+    {
       "version": "2.2.1",
       "changes": [
         "Exige evidencia de catálogo en Blade: toda tarea que cree o modifique un *.blade.php registra en <ID>-tareas.md la tabla «Catálogo UI» (elemento visible → archivo de /template/components usado → clases aplicadas). Sin esa tabla la tarea no puede quedar COMPLETADO.",

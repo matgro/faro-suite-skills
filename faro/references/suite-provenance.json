@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "repository": "https://github.com/matgro/faro-suite-skills",
-  "ref": "refs/tags/v2.2.1",
-  "packageVersion": "2.2.1",
+  "ref": "refs/tags/v2.2.2",
+  "packageVersion": "2.2.2",
   "integrityFile": "checksums.sha256"
 }
