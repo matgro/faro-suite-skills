@@ -1,7 +1,7 @@
 ---
 name: faro-entrega
 description: Use when FARO delivers a requested commit, PR, or deploy.
-version: 2.2.0
+version: 2.2.2
 author: Hermes Agent
 license: MIT
 metadata:
