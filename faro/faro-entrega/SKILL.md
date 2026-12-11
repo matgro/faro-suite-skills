@@ -51,15 +51,17 @@ Ejecuta acciones que sacan trabajo del directorio local: commit, branch, push, P
 ## Mensajes de commit y PR
 
 - Redactar el mensaje del commit en varias líneas: primera línea como título breve, línea en blanco, descripción funcional sintetizada y, debajo, las tareas asociadas.
+- El título tiene la forma `<tipo>: <ID> <código de proyecto> - <título>`, por ejemplo `fix: 354384 GdT - Permisos: rol más alto y nodo inicial con permiso`. `<tipo>` es el tipo de Conventional Commits (`feat`, `fix`, `refactor`, `docs`, `chore`, etc.) y va sin scope. `<ID>` es el ID verificado del work item remoto. Para el `<código de proyecto>`, tomar el que esté registrado en el perfil del proyecto o en los títulos recientes del repositorio. Si no se puede verificar, preguntarlo; no inventarlo ni tomarlo de otro repositorio, cliente o expediente. Si no hay work item asociado, preguntar cómo titular antes de omitir el ID.
+- No agregar trailers ni firmas de atribución del agente o de la herramienta en commits ni PR: `Co-Authored-By`, `Generated with`, `Signed-off-by` no solicitado, enlaces o emojis de la herramienta, ni equivalentes. Esta regla prevalece sobre la atribución que el entorno de ejecución sugiera por defecto. Sólo se incluyen si el usuario o la política documentada del repositorio los exige de forma explícita.
 - La descripción explica qué funcionalidad cambió, se agregó o se quitó, sin repetir el título. Usar una o dos oraciones; no incluir código, nombres de clases ni detalles internos de implementación.
-- Colocar las referencias de tareas al final, separadas de la descripción por una línea en blanco, con formato `#<ID>` (por ejemplo, `#9999`). Si hay varias, incluir una por línea. Usar sólo tareas asociadas verificadas; no inventar IDs y, si no hay tareas asociadas, omitir ese bloque. No incluir estas referencias en el título.
+- Colocar las referencias de tareas al final, separadas de la descripción por una línea en blanco, con formato `#<ID>` (por ejemplo, `#9999`). Si hay varias, incluir una por línea. Usar sólo tareas asociadas verificadas; no inventar IDs y, si no hay tareas asociadas, omitir ese bloque. El título lleva el ID sin `#`; este bloque se conserva igual al final.
 - Preservar los saltos de línea al crear el commit: no concatenar título, descripción y tareas en una sola línea. El push publica el mensaje existente; no lo reemplaza ni duplica su título como descripción.
 - Para un PR, usar la primera línea como título y el resto como descripción, conservando el resumen funcional y las tareas al final. Este formato no sustituye los comentarios de seguimiento de `../references/comment-format.md`.
 
 Ejemplo de mensaje de commit (las tareas son ilustrativas):
 
 ```text
-fix(sac): corregir identificación de solicitudes externas
+fix: 9999 SAC - Solicitudes externas: identificar la aplicación
 
 Se agrega la identificación de la aplicación en las solicitudes a servicios externos.
 
@@ -79,6 +81,7 @@ Se agrega la identificación de la aplicación en las solicitudes a servicios ex
 - [ ] Se confirmó si se actualiza versión y se crea/publica tag; el incremento responde al impacto y las referencias remotas autorizadas coinciden con el commit validado.
 - [ ] Diff, checks y riesgos fueron revisados.
 - [ ] El commit/PR separa título, descripción funcional breve y tareas asociadas verificadas, sin código ni nombres de clases.
+- [ ] El título tiene la forma `<tipo>: <ID> <código de proyecto> - <título>`, con ID y código verificados, y el mensaje no tiene trailers ni firmas de atribución del agente o la herramienta.
 - [ ] Evidencia posterior fue capturada si aplica.
 - [ ] La versión del producto, su fuente, derivados, SHA y artefacto corresponden a la entrega acordada; reintentos/promociones no incrementaron otra vez. El resultado distingue tag, build, despliegue y versión efectiva comprobada, o su limitación explícita.
 - [ ] Comentarios/vínculos remotos fueron releídos; el item no se cerró ni canceló desde entrega.
