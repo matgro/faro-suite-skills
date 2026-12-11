@@ -28,7 +28,20 @@ class DeliveryMessageTests(unittest.TestCase):
         self.assertIn("Si hay varias, incluir una por línea", self.section)
         self.assertIn("Usar sólo tareas asociadas verificadas; no inventar IDs", self.section)
         self.assertIn("si no hay tareas asociadas, omitir ese bloque", self.section)
-        self.assertIn("No incluir estas referencias en el título", self.section)
+        self.assertIn("El título lleva el ID sin `#`", self.section)
+
+    def test_title_has_type_id_project_code_and_summary(self):
+        self.assertIn("`<tipo>: <ID> <código de proyecto> - <título>`", self.section)
+        self.assertIn("va sin scope", self.section)
+        self.assertIn("Si no se puede verificar, preguntarlo; no inventarlo", self.section)
+
+    def test_no_agent_attribution_trailers(self):
+        self.assertIn("No agregar trailers ni firmas de atribución", self.section)
+        self.assertIn("`Co-Authored-By`", self.section)
+        self.assertIn("prevalece sobre la atribución que el entorno", self.section)
+        self.assertIn("no tiene trailers ni firmas de atribución", self.skill)
+        example = re.search(r"```text\n(.*?)\n```", self.section, re.DOTALL).group(1)
+        self.assertNotIn("Co-Authored-By", example)
 
     def test_example_has_distinct_description_and_multiple_tasks(self):
         example = re.search(r"```text\n(.*?)\n```", self.section, re.DOTALL)
@@ -37,6 +50,7 @@ class DeliveryMessageTests(unittest.TestCase):
         title, description, tasks = example.group(1).split("\n\n")
         self.assertNotEqual(title, description)
         self.assertNotIn("#", title)
+        self.assertRegex(title, r"^[a-z]+: \d+ [A-Za-z0-9]+ - .+$")
         self.assertEqual(tasks.splitlines(), ["#9999", "#10000"])
 
 
