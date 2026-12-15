@@ -1,7 +1,7 @@
 ---
 name: faro-documentacion-funcional
 description: Use when FARO creates or maintains a functional document.
-version: 2.2.0
+version: 2.3.0
 author: Hermes Agent
 license: MIT
 metadata:
@@ -68,6 +68,10 @@ Los visuales funcionales viven dentro del DF, RM o plan que explican; no se crea
 6. Si el RM aún no está validado, conservar el DF vigente sin alterar su baseline; el delta, incluido diseño visible propuesto, vive en el expediente del RM. Tras un resultado `VERIFIED`, `faro-cierre` solicita esta ruta para incorporar únicamente los elementos conformes, crear una nueva baseline del mismo DF y registrar evidencia `INCORPORADO`. No congelar el expediente ni cerrar el item remoto mientras esta promoción requerida esté pendiente. **Completo:** el DF no presenta comportamiento futuro como vigente y el cierre puede comprobar la promoción.
 7. Ejecutar la lista de verificación, actualizar sólo localización/reserva en el catálogo y, cuando el trabajo requiera continuidad, actualizar `context/workflow.json` sin duplicar contenido del DF. Para una solicitud nueva de cambio, `nextRoute` es `faro-req-ingenieria`; para una promoción solicitada por cierre, devolver `nextRoute: faro-cierre`; para un DF sin cambio, finalizar o indicar la revisión faltante. **Completo:** documento, catálogo, trazabilidad y handoff concuerdan.
 
+## Copia entregable en PDF
+
+Cuando la persona pide entregar un DF en PDF, aplicar [Archivos del proyecto](../references/project-files.md). Generar la copia desde el DF vigente, guardarla en `context/entregables/` como `<AAAA-MM-DD>_<DF-ID>_<descripcion>_v<NN>.pdf` y agregar en la misma operación su fila en `context/archivos.md`, con la baseline del DF en la descripción y el destinatario. Un PDF de revisión que no se entrega no se guarda. El Markdown sigue siendo el único original: no corregir el PDF ni agregar su ruta al DF. Guardar la copia no autoriza enviarla.
+
 ## Contenido mínimo de un DF
 
 El vocabulario de negocio se consulta en `context/glossary.md` y puede explicarse en el DF con las mismas definiciones sustentadas; fuentes técnicas y discrepancias quedan en la investigación interna. Un cambio del glosario implica no reescribir baselines ni modificar automáticamente DF históricos.
@@ -104,4 +108,5 @@ El vocabulario de negocio se consulta en `context/glossary.md` y puede explicars
 - [ ] Cada RM relacionado tiene vínculos bidireccionales por sección y tipo de impacto.
 - [ ] El comportamiento vigente del DF no contiene cambios no validados.
 - [ ] Catálogo, historial de versión y `workflow.json` (si aplica) apuntan a los mismos documentos y versiones.
+- [ ] Si se entregó un PDF, existe una sola copia con nombre canónico en `context/entregables/` y su fila en `context/archivos.md`.
 - [ ] La siguiente ruta es `faro-req-ingenieria` sólo para una solicitud que formalizar, o `faro-cierre` después de una promoción verificada; no se crea RM para investigación documental.

@@ -584,6 +584,14 @@ def validate_current_workspace(
             )
         except Exception as error:
             problems.append(f"helper v2 no pudo validar el workspace: {error}")
+    try:
+        from project_files import inspect_project_files
+
+        warnings.extend(
+            f"archivos: {message}" for message in inspect_project_files(root, config)
+        )
+    except Exception as error:
+        warnings.append(f"archivos: no se pudieron revisar: {error}")
     problems.extend(validate_workflow(root / config["workspace"]["workflowPath"], SKILL_ROOT))
     return problems, warnings
 

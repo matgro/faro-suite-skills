@@ -2,6 +2,20 @@
 
 Este historial registra cambios de la suite distribuida, no aprobaciones de proyectos. La versión del paquete es independiente de la versión del contrato de workspace.
 
+## 2.3.0 — 2026-12-15
+
+- **Ordena los archivos del proyecto.** FARO no decía dónde guardar PDF, material recibido ni videos, y terminaban repetidos y sin identificar. Ahora `references/project-files.md` define tres carpetas planas —`context/entregables/`, `context/fuentes/` y `context/media/`—, un formato de nombre con fecha, ID y versión, y un índice único en `context/archivos.md`. La evidencia de expedientes e incidentes no cambia de lugar.
+- **Registra los PDF entregados de un DF.** `faro-documentacion-funcional` guarda la copia entregada y su fila en el índice. El Markdown sigue siendo el único original.
+- **Muestra de qué trata cada expediente.** `work_item_contract.py list` lista ID, título y referencia remota de RM/BUG/TEC, en sólo lectura. El catálogo no cambia de columnas.
+- **Avisa sobre archivos desordenados.** `faro-doctor` informa archivos sin fila, filas sin archivo, nombres fuera de formato, duplicados exactos y archivos fuera de lugar dentro de `context/`. Son advertencias: no hacen fallar `--strict`.
+- Actualiza `faro`, `faro-doctor` y `faro-documentacion-funcional` a `2.3.0`; las demás skills no cambian.
+
+### Actualización desde 2.2.2 o anteriores
+
+1. Obtener `v2.3.0`, verificar procedencia, inventario y checksums; comparar y confirmar el reemplazo completo de `faro/`.
+2. No requiere migrar ni reinicializar workspaces; conserva el contrato `2.0.0`. Las carpetas y el índice se crean con el primer archivo.
+3. En un proyecto con archivos acumulados, doctor puede mostrar advertencias nuevas. Ordenarlos es un trabajo aparte, con una propuesta previa y autorización.
+
 ## 2.2.2 — 2026-12-11
 
 - **Fija el título del commit.** El agente elegía el formato del título sin criterio y llegó a inventar un scope de otro proyecto. Ahora `faro-entrega` usa `<tipo>: <ID> <código de proyecto> - <título>`, por ejemplo `fix: 354384 GdT - Permisos: rol más alto y nodo inicial con permiso`. El tipo va sin scope, el ID es el del work item verificado y el código de proyecto sale del perfil o del historial del repositorio; si no se puede verificar, se pregunta.

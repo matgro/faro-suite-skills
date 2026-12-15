@@ -49,6 +49,8 @@ Los ejemplos muestran los nombres de una unidad nueva. Los expedientes y DF migr
 
 Todas las skills usan `scripts/work_item_contract.py` para validar, reservar, localizar y comprobar expedientes. La reserva se serializa; el casing se compara para detectar colisiones, pero nunca se normaliza silenciosamente: `DF-NNN`, `RM-NNNN`, `BUG-NNNN` y `TEC-NNNN` son obligatoriamente mayúsculos. El catálogo conserva ID, tipo, ruta, documento principal, referencia remota, relaciones y la fuente de reserva aun después de publicar; un reintento con la misma fuente resuelve el mismo ID. RM/BUG/TEC comparten un namespace de fuente: reintentar el mismo intake con otra clasificación bloquea en vez de duplicarlo. DF usa su namespace documental separado. No contiene estado, prioridad, asignado ni sprint.
 
+Para saber de qué trata cada expediente, ejecutar `python -B <skills-root>/faro/scripts/work_item_contract.py list --root <root>`: muestra ID, título y referencia remota de cada RM/BUG/TEC, leyendo el título del documento principal. Es de sólo lectura; no agregar una columna de título al catálogo.
+
 Una colisión, un ID duplicado entre layouts, una ruta fuera del root, una carpeta cuyo nombre no coincide con el front matter o un catálogo ambiguo bloquean la escritura. No corregirlos por máximo+1, renumeración o heurística.
 
 Un expediente migrado ya publicado que conserva vacíos proveedor, ID y URL remotos sólo se reconcilia después de crear o importar y releer el mismo item mediante el adaptador configurado. `scripts/work_item_contract.py link-external` puede completar ese triple vacío de forma atómica; nunca sobrescribe una referencia existente, parcial o diferente. Hasta reconciliarla, el expediente permanece sólo diagnosticable y no avanza ni se congela.

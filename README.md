@@ -56,6 +56,10 @@ FARO consults `context/glossary.md`, when present, before interpreting domain te
 
 The glossary is created only when useful, sourced knowledge is available and documentary writes are allowed. It is independent of functional-documentation settings and does not create requirements, workflows or remote issues by itself. Read-only diagnostics never maintain it. Existing workspaces adopt it on demand without reinitialization or a contract-version migration. The shared policy is in `faro/references/domain-glossary.md` and the generic template in `faro/templates/glossary.md`.
 
+### Project files: deliverables, sources and media
+
+Delivered PDFs, material received from third parties and generated media live in three flat folders, `context/entregables/`, `context/fuentes/` and `context/media/`, with one row per file in `context/archivos.md`. File names carry the date, the originating FARO ID and a version. Folders and index are created with the first file, so existing workspaces adopt them without a migration. Work-item evidence stays inside its dossier. Doctor reports unindexed, misnamed, misplaced or duplicated files as warnings and never moves them. The policy is in `faro/references/project-files.md`.
+
 ### Complete refactoring, not unused extractions
 
 Analysis, development and validation share `faro/references/refactoring-completion.md`. A refactor is not complete until its real callers use the new implementation, replaced logic is retired or delegates for justified compatibility, and behavior is verified through actual entry points. A green test suite that still exercises only the old path is insufficient. Independent review and findings are recorded in the existing task and validation artifacts.

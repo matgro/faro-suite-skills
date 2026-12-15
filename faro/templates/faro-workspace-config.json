@@ -21,6 +21,7 @@
     "workItemsRoot": "context/requirements/work-items",
     "workflowPath": "context/workflow.json",
     "glossaryPath": "context/glossary.md",
+    "filesIndexPath": "context/archivos.md",
     "migrationRecordPath": "context/faro-migration-v2.json",
     "agentsPath": "AGENTS.md"
   },
@@ -49,6 +50,10 @@
       "when": "Hay vocabulario de dominio sustentado que conservar y la interacción permite escritura documental; su ausencia no invalida el workspace."
     },
     {
+      "path": "context/archivos.md",
+      "when": "Hay al menos un archivo que conservar en context/entregables, context/fuentes o context/media; las carpetas y el índice se crean juntos bajo demanda y su ausencia no invalida el workspace."
+    },
+    {
       "path": "context/faro-migration-v2.json",
       "when": "El workspace fue migrado explícitamente desde un contrato anterior; registra el mapa y evidencia de la migración."
     }
@@ -63,7 +68,8 @@
     "functionalCatalog": "faro/templates/functional-documents-catalog.md",
     "workItemClosure": "faro/templates/work-item-closure.json",
     "workflow": "faro/templates/workflow.json",
-    "glossary": "faro/templates/glossary.md"
+    "glossary": "faro/templates/glossary.md",
+    "filesIndex": "faro/templates/project-files.md"
   },
   "supportedStates": ["new", "initializing", "available", "disabled"],
   "compatibility": {
@@ -84,6 +90,12 @@
     "idPattern": "^DF-[0-9]{3}$",
     "directoryPattern": "context/requirements/functional/<ID>",
     "primaryDocumentPattern": "<ID>.md"
+  },
+  "projectFiles": {
+    "policy": "faro/references/project-files.md",
+    "directories": ["context/entregables", "context/fuentes", "context/media"],
+    "evidenceDirectories": ["context/requirements/work-items", "context/incidents"],
+    "namePattern": "<AAAA-MM-DD>_<ID|general>_<descripcion-kebab-case>_v<NN>.<ext>"
   },
   "initialization": {
     "requiresProjectIdentity": true,

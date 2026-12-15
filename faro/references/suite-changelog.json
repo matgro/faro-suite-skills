@@ -2,6 +2,15 @@
   "schemaVersion": 1,
   "releases": [
     {
+      "version": "2.3.0",
+      "changes": [
+        "Incorpora references/project-files.md: PDF entregados, material recibido y media generada van a context/entregables, context/fuentes y context/media, con nombre canónico y un índice único en context/archivos.md. La evidencia sigue en su expediente.",
+        "faro-documentacion-funcional registra la copia PDF entregada de un DF; work_item_contract.py list muestra ID, título y referencia remota de RM/BUG/TEC sin cambiar el catálogo.",
+        "faro-doctor avisa sobre archivos sin índice, mal nombrados, duplicados o fuera de lugar, sin invalidar el workspace. Conserva el contrato de workspace 2.0.0 y no exige migración."
+      ],
+      "renamedSkills": {}
+    },
+    {
       "version": "2.2.2",
       "changes": [
         "faro-entrega fija el título del commit y del PR: <tipo>: <ID> <código de proyecto> - <título>, sin scope. El código de proyecto se toma del perfil o del historial del repositorio; si no se puede verificar, se pregunta.",
