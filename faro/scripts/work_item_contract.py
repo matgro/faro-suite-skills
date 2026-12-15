@@ -3715,6 +3715,44 @@ def freeze_work_item(
         return payload, mode
 
 
+def _work_item_title(root: Path, entry: WorkItemEntry) -> str | None:
+    """Read the title from the primary document: front matter first, then its H1."""
+    try:
+        primary = relative_target(root, f"{entry.path}/{entry.primary}", label="primario")
+        if primary.is_symlink() or not primary.is_file():
+            return None
+        title = parse_frontmatter(primary).get("title", "")
+        if not title:
+            lines = primary.read_text(encoding="utf-8").splitlines()
+            visible = _markdown_visible(lines)
+            heading = next(
+                (line[2:].strip() for index, line in enumerate(lines)
+                 if visible[index] and line.startswith("# ")), "",
+            )
+            title = re.sub(rf"^{re.escape(entry.identifier)}\s*(?:[—–:-]\s*)?", "", heading)
+    except (ContractError, OSError, UnicodeError):
+        return None
+    return None if not title or re.fullmatch(r"<.*>", title) else title
+
+
+def list_work_items(root: Path) -> tuple[list[dict], list[Issue]]:
+    """List catalogued work items with readable titles, without writing anything."""
+    root = workspace_root(root)
+    report = validate_layout(root)
+    items = [
+        {
+            "id": entry.identifier,
+            "title": _work_item_title(root, entry),
+            "primaryPath": f"{entry.path}/{entry.primary}",
+            "externalReference": {
+                "provider": entry.provider, "id": entry.external_id, "url": entry.external_url,
+            },
+        }
+        for _identifier, entry in sorted(report.work_items.items())
+    ]
+    return items, report.errors
+
+
 def print_report(report: ValidationReport) -> None:
     print(f"Contrato: {report.contract_version}; layout: {report.layout}")
     print(f"Expedientes: {len(report.work_items)}; DF: {len(report.functional_documents)}")
@@ -3733,6 +3771,9 @@ def main() -> int:
     resolve.add_argument("--root", type=Path, default=Path.cwd())
     resolve.add_argument("--id", required=True)
     resolve.add_argument("--json", action="store_true")
+    listing = commands.add_parser("list", help="Lista RM/BUG/TEC con título y referencia remota, sin escribir.")
+    listing.add_argument("--root", type=Path, default=Path.cwd())
+    listing.add_argument("--json", action="store_true")
     reserve = commands.add_parser("reserve", help="Reserva RM/BUG/TEC/DF de forma serializada.")
     reserve.add_argument("--root", type=Path, default=Path.cwd())
     reserve.add_argument("--kind", required=True, choices=("RM", "BUG", "TEC", "DF"))
@@ -3796,6 +3837,22 @@ def main() -> int:
             }
             print(json.dumps(result, ensure_ascii=False, indent=2)) if args.json else print(f"{entry.identifier}: {dossier} ({entry.primary})")
             return 0
+        if args.command == "list":
+            items, errors = list_work_items(args.root)
+            if args.json:
+                print(json.dumps(
+                    {"workItems": items, "errors": [asdict(issue) for issue in errors]},
+                    ensure_ascii=False, indent=2,
+                ))
+            else:
+                for item in items:
+                    reference = item["externalReference"]["url"] or "sin referencia remota"
+                    print(f"{item['id']} | {item['title'] or 'sin título'} | {reference}")
+                if not items:
+                    print("Sin expedientes publicados.")
+            if errors:
+                print(f"ERROR: el contrato tiene {len(errors)} errores; ejecutar validate", file=sys.stderr)
+            return 1 if errors else 0
         if args.command == "reserve":
             result, mode = reserve_identifier(
                 args.root, args.kind, args.source, identifier=args.id,
