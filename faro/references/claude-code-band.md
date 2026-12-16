@@ -14,7 +14,7 @@
 | Estado del proyecto | `context/stats.json` → `state`, con color: `available` verde, `new` e `initializing` ámbar, `disabled` gris |
 | RM o BUG en curso | `context/workflow.json` → `workItemRef.id`, con el título del documento principal |
 | Recorrido | `context/workflow.json` → `nextRoute`, ubicado en ingeniería, análisis, desarrollo, QA, validación y cierre; si la ruta no es de ese ciclo, se muestra `phase` |
-| Espera | `context/workflow.json` → `waitingOn`, resaltado en ámbar |
+| Espera | `context/workflow.json` → `waitingOn`, en ámbar apagado y letra más chica, para no competir con el título |
 
 | Estado | Faro animado | Faro en la terminal |
 | --- | --- | --- |
@@ -35,7 +35,7 @@ Un proyecto cambia el faro por sus propios íconos en una sola carpeta, `.faro-b
 
 Para cada estado la barra usa el ícono del estado, si no `logo`, y si no el faro de FARO. Un SVG propio puede animarse; no puede usar scripts, y no debe pasar de 128 KB. Archivos con otros nombres se ignoran. Sin la carpeta, la barra toma el logo de `.claude/faro-logo.png`, la ubicación de la versión 2.4.1. La carpeta está fuera de `context/`: no forma parte del contrato ni la revisa el doctor.
 
-En una ventana ancha la barra ordena por importancia, de arriba hacia abajo: el RM o BUG en curso destacado en su color, la espera de `waitingOn`, el recorrido, una línea tenue con proyecto, versión y estado, y una fila con todos los botones.
+En una ventana ancha la barra ordena por importancia, de arriba hacia abajo: el RM o BUG en curso destacado en su color, la espera de `waitingOn` en letra más chica y ámbar apagado, el recorrido, una línea tenue con proyecto, versión y estado, y una fila con todos los botones.
 
 En esa fila, cuatro botones despliegan una lista por vez, seguidos de **Actualizar** y **Ocultar**:
 
@@ -68,7 +68,7 @@ El mod carga en la sesión siguiente. Para quitarlo: `claude plugin uninstall fa
 
 ## Cuándo ofrecerla
 
-- Sólo si el agente es Claude Code y `claude plugin list --json` responde. En otro agente no se menciona.
+- Sólo si el agente es Claude Code y `claude plugin list --json` responde. En otro agente no se menciona. `faro-doctor` lo comprueba solo y lo informa en la línea «Barra FARO (Claude Code)»; doctor e inicialización preguntan a partir de esa línea.
 - Instalada significa una entrada con `id` `faro-band@faro` en esa lista. Si está instalada y `enabled` es `false`, informar que está desactivada; no activarla.
 - Se ofrece con una pregunta cerrada y se instala sólo con un sí explícito en esa misma interacción. Ejecutar los dos comandos de arriba e informar su resultado. Un no se respeta: no volver a ofrecerla en la misma sesión.
 - Si la versión instalada difiere de la de `faro/claude-code/faro-band/.claude-plugin/plugin.json`, informar la diferencia y ofrecer actualizar con `claude plugin marketplace update faro` y `claude plugin update faro-band@faro`, con la misma regla de autorización.

@@ -59,6 +59,9 @@ const MOOD_COLOR: Record<Mood, string> = {
   niebla: 'gray',
 }
 
+/** Ámbar apagado para la línea de espera debajo del título. */
+const WAITING_SOFT = '#B8955E'
+
 const STATE_COLOR: Record<string, string> = {
   available: 'green',
   initializing: '#FFA62B',
@@ -376,7 +379,12 @@ export const register: Register = on => {
         </Text>
       ) : null
     const waitingLine =
-      data.waitingOn !== null ? <Text color={MOOD_COLOR.espera}>⏳ Esperando: {data.waitingOn}</Text> : null
+      data.waitingOn !== null ? (
+        // Más chica y en ámbar apagado: informa, pero no compite con el RM o BUG.
+        <Text color={WAITING_SOFT} size="footnote" weight="regular">
+          ⏳ Esperando: {data.waitingOn}
+        </Text>
+      ) : null
     const buttons = [
       <Button key="refresh" label="Actualizar" onPress={() => refresh($)} />,
       <Button key="hide" label="Ocultar" onPress={() => update($, isHidden, () => true)} />,

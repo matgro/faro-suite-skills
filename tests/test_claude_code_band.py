@@ -48,6 +48,9 @@ class ClaudeCodeBandTests(unittest.TestCase):
         self.assertIn("references/claude-code-band.md", router)
         doctor = (SUITE / "faro-doctor" / "SKILL.md").read_text(encoding="utf-8")
         self.assertIn("nunca como bloqueo ni fallo de `--strict`", doctor)
+        self.assertIn("Ofertas pendientes", doctor)
+        initialization = (SUITE / "faro-inicializacion" / "SKILL.md").read_text(encoding="utf-8")
+        self.assertIn("si está desactualizada, preguntar si se actualiza", initialization)
 
 
 if __name__ == "__main__":

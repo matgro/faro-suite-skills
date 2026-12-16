@@ -2,6 +2,20 @@
 
 Este historial registra cambios de la suite distribuida, no aprobaciones de proyectos. La versión del paquete es independiente de la versión del contrato de workspace.
 
+## 2.4.4 — 2026-12-16
+
+- **Doctor avisa si hay una versión nueva.** Con `--verify-suite-origin`, además de cotejar el tag instalado, lista los tags del repositorio y muestra la última versión estable publicada. Si es más nueva, la deja en «Ofertas pendientes» y el agente pregunta si actualizar con el bootstrap. Es un aviso: no bloquea ni hace fallar `--strict`.
+- **Doctor muestra el estado de la barra.** En Claude Code el script comprueba `faro-band@faro` y lo informa: instalada y activa, desactivada, ausente o desactualizada. Ausente o desactualizada pasa a «Ofertas pendientes» y el agente pregunta si instalarla o actualizarla.
+- **Inicializar también ofrece actualizar la barra**, no sólo instalarla, a partir de la línea del doctor.
+- **Espera más discreta en la barra.** La línea «⏳ Esperando» va en letra más chica y ámbar apagado, para que no compita con el RM o BUG en curso.
+- Actualiza `faro`, `faro-doctor`, `faro-inicializacion` y el mod `faro-band` a `2.4.4`; las demás skills no cambian.
+
+### Actualización desde 2.4.3
+
+1. Obtener `v2.4.4`, verificar procedencia, inventario y checksums; comparar y confirmar el reemplazo completo de `faro/`.
+2. No requiere migrar ni reinicializar workspaces; conserva el contrato `2.0.0`.
+3. Actualizar la barra con `claude plugin marketplace update faro` y `claude plugin update faro-band@faro`.
+
 ## 2.4.3 — 2026-12-16
 
 - **Barra ordenada por importancia.** El RM o BUG en curso va arriba y destacado; debajo, la espera, el recorrido y una línea tenue con proyecto, versión y estado. **Actualizar** y **Ocultar** pasan a la misma fila que los botones de listas.

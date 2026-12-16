@@ -2,6 +2,14 @@
   "schemaVersion": 1,
   "releases": [
     {
+      "version": "2.4.4",
+      "changes": [
+        "Doctor informa la última versión publicada de la suite con --verify-suite-origin y el estado de la barra de Claude Code; una versión más nueva o una barra ausente o desactualizada quedan como ofertas pendientes que el agente pregunta, sin bloquear ni hacer fallar --strict. Inicialización también ofrece actualizar la barra. Conserva el contrato de workspace 2.0.0 y no exige migración.",
+        "La línea de espera de la barra va en letra más chica y ámbar apagado para no competir con el RM o BUG en curso."
+      ],
+      "renamedSkills": {}
+    },
+    {
       "version": "2.4.3",
       "changes": [
         "La barra de Claude Code ordena por importancia: el RM o BUG en curso arriba y destacado, debajo la espera, el recorrido y una línea tenue con proyecto, versión y estado; Actualizar y Ocultar van en la misma fila que los botones de listas. Conserva el contrato de workspace 2.0.0 y no exige migración."

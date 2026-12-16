@@ -436,6 +436,17 @@ class UpdateIntegrationTests(unittest.TestCase):
         result = self.run_script("faro/faro-doctor/scripts/doctor.py", "--root", self.workspace, "--strict", "--verify-suite-origin")
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
         self.assertIn(f"({commit})", result.stdout)
+        installed = provenance["packageVersion"]
+        self.assertIn(f"Última versión publicada de la suite: v{installed} (instalada: {installed}): al día", result.stdout)
+
+        git("tag", "v99.0.0")
+        git("tag", "v100.0.0-rc1")
+        git("tag", "v99.0.10")
+        result = self.run_script("faro/faro-doctor/scripts/doctor.py", "--root", self.workspace, "--strict", "--verify-suite-origin")
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIn(f"Última versión publicada de la suite: v99.0.10 (instalada: {installed}): actualización disponible", result.stdout)
+        self.assertIn("hay una versión publicada más nueva, v99.0.10", result.stdout)
+        self.assertIn("Faltantes/bloqueos: ninguno detectado", result.stdout)
 
         cloned = self.root / "clean-checkout"
         git("-c", "core.autocrlf=true", "clone", "--quiet", "--no-hardlinks", str(self.root), str(cloned))

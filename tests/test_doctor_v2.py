@@ -37,8 +37,14 @@ class DoctorV2Tests(unittest.TestCase):
         return snapshot
 
     def run_doctor(
-        self, *arguments: str, doctor: Path = DOCTOR, expect: int = 0
+        self,
+        *arguments: str,
+        doctor: Path = DOCTOR,
+        expect: int = 0,
+        env: dict[str, str] | None = None,
     ) -> subprocess.CompletedProcess[str]:
+        if env is None:
+            env = {key: value for key, value in os.environ.items() if key != "CLAUDECODE"}
         before = self.snapshot()
         result = subprocess.run(
             [
@@ -52,6 +58,7 @@ class DoctorV2Tests(unittest.TestCase):
             capture_output=True,
             text=True,
             timeout=30,
+            env=env,
         )
         self.assertEqual(result.returncode, expect, result.stdout + result.stderr)
         self.assertEqual(self.snapshot(), before, "doctor modificó el workspace")
@@ -319,11 +326,77 @@ updated_at: 2025-01-01T00:00:00Z
         self.assertIn("Clasificación del workspace: current", result.stdout)
         self.assertIn("Matriz de versiones", result.stdout)
         self.assertIn("Suite FARO (paquete distribuido): 9.8.7", result.stdout)
-        self.assertIn("Skill principal faro (router): 2.4.3", result.stdout)
+        self.assertIn("Skill principal faro (router): 2.4.4", result.stdout)
         self.assertIn("Contrato instalado en workspace: 2.0.0", result.stdout)
         self.assertIn("Workflow: sin workflow activo", result.stdout)
-        self.assertIn("faro.version registrada 2.4.3; paquete actual 9.8.7", result.stdout)
+        self.assertIn("faro.version registrada 2.4.4; paquete actual 9.8.7", result.stdout)
         self.assertIn("Versión canónica esperada: 2.0.0", result.stdout)
+
+    def claude_code_env(self, plugins: list[dict]) -> dict[str, str]:
+        """Environment of a Claude Code session whose `claude` CLI lists `plugins`."""
+        bin_dir = Path(self.temporary.name) / "bin"
+        bin_dir.mkdir(exist_ok=True)
+        fake = bin_dir / "claude"
+        fake.write_text(
+            "#!/bin/sh\n"
+            '[ "$1 $2 $3" = "plugin list --json" ] || exit 2\n'
+            f"cat <<'JSON'\n{json.dumps(plugins)}\nJSON\n",
+            encoding="utf-8",
+        )
+        fake.chmod(0o755)
+        return {
+            **os.environ,
+            "CLAUDECODE": "1",
+            "PATH": f"{bin_dir}{os.pathsep}{os.environ.get('PATH', '')}",
+        }
+
+    def band_version(self) -> str:
+        plugin = FARO / "claude-code/faro-band/.claude-plugin/plugin.json"
+        return json.loads(plugin.read_text(encoding="utf-8"))["version"]
+
+    def test_band_does_not_apply_outside_claude_code(self) -> None:
+        self.materialize_current()
+
+        result = self.run_doctor("--strict")
+
+        self.assertIn("Barra FARO (Claude Code): no aplica", result.stdout)
+        self.assertNotIn("Ofertas pendientes", result.stdout)
+
+    def test_missing_band_is_offered_without_failing_strict(self) -> None:
+        self.materialize_current()
+
+        result = self.run_doctor("--strict", env=self.claude_code_env([]))
+
+        self.assertIn("Barra FARO (Claude Code): ausente", result.stdout)
+        self.assertIn("Ofertas pendientes", result.stdout)
+        self.assertIn("ofrecer instalarla (faro-band@faro)", result.stdout)
+        self.assertIn("Faltantes/bloqueos: ninguno detectado", result.stdout)
+
+    def test_outdated_band_is_offered_for_update(self) -> None:
+        self.materialize_current()
+        plugins = [{"id": "faro-band@faro", "version": "0.0.1", "enabled": True}]
+
+        result = self.run_doctor("--strict", env=self.claude_code_env(plugins))
+
+        self.assertIn(
+            f"instalada 0.0.1, la suite trae {self.band_version()}: desactualizada",
+            result.stdout,
+        )
+        self.assertIn("ofrecer actualizarla", result.stdout)
+
+    def test_current_and_disabled_band_states(self) -> None:
+        self.materialize_current()
+        version = self.band_version()
+        current = [{"id": "faro-band@faro", "version": version, "enabled": True}]
+        disabled = [{"id": "faro-band@faro", "version": version, "enabled": False}]
+
+        result = self.run_doctor("--strict", env=self.claude_code_env(current))
+        self.assertIn(f"Barra FARO (Claude Code): instalada y activa ({version})", result.stdout)
+        self.assertNotIn("Ofertas pendientes", result.stdout)
+
+        result = self.run_doctor("--strict", env=self.claude_code_env(disabled))
+        self.assertIn(f"Barra FARO (Claude Code): desactivada ({version})", result.stdout)
+        self.assertIn("no activarla sin pedido", result.stdout)
 
     def test_initialization_contract_declares_empty_v2_materialization(self) -> None:
         initialization = (FARO / "faro-inicializacion/SKILL.md").read_text(
