@@ -17,13 +17,15 @@ INDEX_HEADERS = ["Fecha", "Archivo", "ID", "Descripción", "Origen o destinatari
 FILE_NAME = re.compile(
     r"(?P<date>[0-9]{4}-[0-9]{2}-[0-9]{2})"
     r"_(?P<id>general|(?:RM|BUG|TEC|INC)-[0-9]{4}|(?:DF|ADR|RFC)-[0-9]{3})"
-    r"_[a-z0-9]+(?:-[a-z0-9]+)*_v[0-9]{2,}\.[a-z0-9]+"
+    r"_(?P<description>[a-z0-9]+(?:-[a-z0-9]+)*)_v(?P<version>[0-9]{2,})\.[a-z0-9]+"
 )
 DOCUMENT_SUFFIXES = {
     ".pdf", ".doc", ".docx", ".xls", ".xlsx", ".ppt", ".pptx",
     ".png", ".jpg", ".jpeg", ".gif", ".webp",
     ".mp3", ".wav", ".m4a", ".mp4", ".mov", ".webm", ".mkv", ".avi",
 }
+# Documents never live inside a work item or incident; captures and logs do.
+GENERATED_DOCUMENT_SUFFIXES = {".pdf", ".doc", ".docx", ".ppt", ".pptx"}
 
 
 def _walk(base: Path) -> list[Path]:
@@ -57,6 +59,21 @@ def _name_parts(name: str) -> tuple[str, str] | None:
     return match.group("date"), match.group("id")
 
 
+def _stale_versions(context: Path, current: Path, files: list[Path]) -> list[str]:
+    """Report every version but the latest that stays directly in the deliverables folder."""
+    families: dict[tuple[str, str, str], list[tuple[int, Path]]] = {}
+    for path in files:
+        match = FILE_NAME.fullmatch(path.name)
+        if path.parent == current and match is not None:
+            key = (match.group("id"), match.group("description"), path.suffix.lower())
+            families.setdefault(key, []).append((int(match.group("version")), path))
+    return [
+        f"versión anterior fuera de versiones-anteriores: {path.relative_to(context).as_posix()}"
+        for versions in families.values() if len(versions) > 1
+        for _number, path in sorted(versions)[:-1]
+    ]
+
+
 def _duplicates(context: Path, files: list[Path]) -> list[str]:
     by_size: dict[int, list[Path]] = {}
     for path in files:
@@ -81,6 +98,9 @@ def inspect_project_files(root: Path, config: dict) -> list[str]:
     index = root / config["workspace"]["filesIndexPath"]
     folders = [root / relative for relative in policy["directories"]]
     evidence = [root / relative for relative in policy["evidenceDirectories"]]
+    previous = policy.get("previousVersionsDirectory")
+    previous = root / previous if previous else None
+    deliverables = previous.parent if previous else None
     warnings: list[str] = []
     stored: list[Path] = []
     for folder in folders:
@@ -96,6 +116,12 @@ def inspect_project_files(root: Path, config: dict) -> list[str]:
     warnings.extend(
         f"archivo fuera de lugar: {path.relative_to(root).as_posix()}" for path in misplaced
     )
+    for base in evidence:
+        if base.is_dir() and not base.is_symlink():
+            warnings.extend(
+                f"documento dentro de un expediente: {path.relative_to(root).as_posix()}"
+                for path in _walk(base) if path.suffix.lower() in GENERATED_DOCUMENT_SUFFIXES
+            )
 
     rows: list[dict[str, str]] | None = []
     if index.exists() or index.is_symlink():
@@ -116,7 +142,7 @@ def inspect_project_files(root: Path, config: dict) -> list[str]:
     for path in stored:
         relative = path.relative_to(context).as_posix()
         names.add(relative)
-        if path.parent not in folders:
+        if path.parent not in folders and path.parent != previous:
             warnings.append(f"archivo en una subcarpeta: {relative}")
         parts = _name_parts(path.name)
         if parts is None:
@@ -132,5 +158,7 @@ def inspect_project_files(root: Path, config: dict) -> list[str]:
         f"fila del índice sin archivo: {relative or '(vacía)'}" for relative in indexed
         if relative not in names
     )
+    if deliverables is not None:
+        warnings.extend(_stale_versions(context, deliverables, stored))
     warnings.extend(_duplicates(context, [*stored, *misplaced]))
     return warnings

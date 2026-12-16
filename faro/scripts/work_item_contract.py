@@ -3721,7 +3721,10 @@ def _work_item_title(root: Path, entry: WorkItemEntry) -> str | None:
         primary = relative_target(root, f"{entry.path}/{entry.primary}", label="primario")
         if primary.is_symlink() or not primary.is_file():
             return None
-        title = parse_frontmatter(primary).get("title", "")
+        try:
+            title = parse_frontmatter(primary).get("title", "")
+        except ContractError:
+            title = ""  # Legacy dossiers may lack front matter; use their H1.
         if not title:
             lines = primary.read_text(encoding="utf-8").splitlines()
             visible = _markdown_visible(lines)
@@ -3729,7 +3732,11 @@ def _work_item_title(root: Path, entry: WorkItemEntry) -> str | None:
                 (line[2:].strip() for index, line in enumerate(lines)
                  if visible[index] and line.startswith("# ")), "",
             )
-            title = re.sub(rf"^{re.escape(entry.identifier)}\s*(?:[—–:-]\s*)?", "", heading)
+            title = re.sub(
+                rf"^(?:{re.escape(entry.identifier)}\s*(?:[—–:-]\s*)?"
+                r"|(?:RM|BUG|TEC|INC)-[A-Z0-9]+(?:-[0-9]+)*\s*[—–:]\s*)",
+                "", heading,
+            )
     except (ContractError, OSError, UnicodeError):
         return None
     return None if not title or re.fullmatch(r"<.*>", title) else title

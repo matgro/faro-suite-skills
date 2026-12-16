@@ -4,7 +4,7 @@
 
 ## Qué representa este flujo
 
-Son instrucciones que interpreta y ejecuta un agente, no un motor que dispare todas las ramas automáticamente. El router `faro` identifica el contexto y entrega una única ruta especialista; los handoffs siguientes son decisiones guiadas, no una cadena de scripts implícita. Esta página describe las fuentes del repositorio: paquete `2.3.0`, contrato canónico `2.0.0`. Son versiones independientes; tampoco se confunden con el `version` de cada skill.
+Son instrucciones que interpreta y ejecuta un agente, no un motor que dispare todas las ramas automáticamente. El router `faro` identifica el contexto y entrega una única ruta especialista; los handoffs siguientes son decisiones guiadas, no una cadena de scripts implícita. Esta página describe las fuentes del repositorio: paquete `2.3.1`, contrato canónico `2.0.0`. Son versiones independientes; tampoco se confunden con el `version` de cada skill.
 
 Hay tres operaciones distintas:
 
@@ -112,9 +112,9 @@ Para reanudar se ejecuta `python -B <skills-root>/faro/scripts/suite_validation.
 
 ### Archivos del proyecto
 
-Los PDF entregados, el material recibido y la media generada viven en `context/entregables/`, `context/fuentes/` y `context/media/`, con una fila por archivo en `context/archivos.md`. Las carpetas y el índice se crean con el primer archivo: un proyecto existente los adopta sin migrar ni reinicializar. La evidencia de QA, validación y entrega sigue dentro de su expediente.
+Los PDF y documentos generados, el material recibido y la media generada viven en `context/entregables/`, `context/fuentes/` y `context/media/`, con una fila por archivo en `context/archivos.md`. Ningún PDF va dentro de un expediente. Al modificar un archivo de `entregables/` se genera la versión siguiente con la fecha del día y la anterior pasa a `entregables/versiones-anteriores/`. Las carpetas y el índice se crean con el primer archivo: un proyecto existente los adopta sin migrar ni reinicializar.
 
-Doctor avisa si hay archivos sin fila, filas sin archivo, nombres fuera de formato, duplicados exactos o archivos fuera de lugar dentro de `context/`. Son advertencias: no cambian la clasificación ni hacen fallar `--strict`. Ordenar, renombrar o borrar exige autorización.
+Doctor avisa si hay archivos sin fila, filas sin archivo, nombres fuera de formato, duplicados exactos, archivos fuera de lugar dentro de `context/`, documentos dentro de un expediente o versiones anteriores fuera de `versiones-anteriores/`. Son advertencias: no cambian la clasificación ni hacen fallar `--strict`. Ordenar, renombrar o borrar exige autorización.
 
 **Fuentes:** [archivos del proyecto](../../faro/references/project-files.md), [plantilla del índice](../../faro/templates/project-files.md).
 

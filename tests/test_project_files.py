@@ -140,6 +140,13 @@ class ProjectFilesTests(unittest.TestCase):
         self.assertEqual([item["id"] for item in payload["workItems"]], ["BUG-0002", "RM-0001", "TEC-0003"])
         self.assertEqual(payload["errors"], [])
         self.assertEqual(self.snapshot(), before)
+        legacy = self.root / "context/requirements/work-items/BUG-0002/BUG-0002.md"
+        legacy.write_text("# BUG-RM011-001 — Foto restaurada\n\nSin front matter.\n", encoding="utf-8")
+        listed = subprocess.run(
+            [sys.executable, "-B", str(HELPER), "list", "--root", str(self.root)],
+            capture_output=True, text=True, timeout=30,
+        )
+        self.assertIn("BUG-0002 | Foto restaurada |", listed.stdout)
 
     def test_list_reports_a_broken_contract(self) -> None:
         self.materialize_current()
@@ -149,10 +156,43 @@ class ProjectFilesTests(unittest.TestCase):
         self.assertIn("RM-0001 | sin título |", result.stdout)
         self.assertIn("ejecutar validate", result.stderr)
 
-    def test_functional_pdf_rule_keeps_markdown_as_the_original(self) -> None:
+    def test_previous_versions_live_in_their_subfolder(self) -> None:
+        self.materialize_current()
+        newer = "2026-12-20_DF-003_manual-ventas_v03.pdf"
+        self.store(f"entregables/{newer}", b"nueva")
+        self.store(f"entregables/versiones-anteriores/{GOOD}", b"anterior")
+        self.index(
+            f"| 2026-12-20 | entregables/{newer} | DF-003 | Manual de ventas | NO DEFINIDO |",
+            f"| 2026-12-15 | entregables/versiones-anteriores/{GOOD} | DF-003 | Manual de ventas | NO DEFINIDO |",
+        )
+        self.assertNotIn("archivos: ", self.diagnose())
+
+    def test_stale_versions_and_documents_in_dossiers_are_reported(self) -> None:
+        self.materialize_current()
+        newer = "2026-12-20_DF-003_manual-ventas_v03.pdf"
+        self.store(f"entregables/{GOOD}", b"anterior")
+        self.store(f"entregables/{newer}", b"nueva")
+        self.store("entregables/2026-12-20_DF-003_otro-manual_v01.pdf", b"otro")
+        self.store("incidents/informe.pdf", b"informe")
+        self.store("incidents/captura.png", b"captura")
+        self.store("requirements/evidence/RM-001/captura.png", b"heredada")
+        self.store("requirements/evidence/RM-002/captura.png", b"heredada")
+        output = self.diagnose()
+        self.assertIn(f"versión anterior fuera de versiones-anteriores: entregables/{GOOD}", output)
+        self.assertNotIn(f"versión anterior fuera de versiones-anteriores: entregables/{newer}", output)
+        self.assertNotIn("versiones-anteriores: entregables/2026-12-20_DF-003_otro-manual_v01.pdf", output)
+        self.assertIn("documento dentro de un expediente: context/incidents/informe.pdf", output)
+        self.assertNotIn("captura.png", output)
+
+    def test_functional_pdf_rule_versions_the_pdf(self) -> None:
         text = (FARO / "faro-documentacion-funcional/SKILL.md").read_text(encoding="utf-8")
         self.assertIn("context/entregables/", text)
-        self.assertIn("El Markdown sigue siendo el único original", text)
+        self.assertIn("versiones-anteriores/", text)
+        self.assertIn("El DF sigue siendo el original", text)
+        policy = (FARO / "references/project-files.md").read_text(encoding="utf-8")
+        self.assertIn("se haya enviado o no", policy)
+        self.assertIn("nunca se guarda dentro de un expediente", policy)
+        self.assertNotIn("Copia exportada que no se entregó", policy)
 
 
 if __name__ == "__main__":

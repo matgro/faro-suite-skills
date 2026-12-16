@@ -2,6 +2,21 @@
 
 Este historial registra cambios de la suite distribuida, no aprobaciones de proyectos. La versión del paquete es independiente de la versión del contrato de workspace.
 
+## 2.3.1 — 2026-12-15
+
+- **Guarda todo PDF generado.** FARO no puede saber si un archivo se envió, así que distinguir lo entregado de lo no entregado no servía. Ahora todo PDF o documento generado para el proyecto va a `context/entregables/`, y el destinatario se anota sólo cuando la persona lo indica.
+- **Versiona al modificar.** Modificar un archivo de `context/entregables/` genera uno nuevo con el mismo ID y descripción, la fecha del día y la versión siguiente. La versión anterior pasa sin renombrar a `context/entregables/versiones-anteriores/`, y en `entregables/` queda sólo la última.
+- **Ningún PDF dentro de un expediente.** Si una unidad genera un PDF o documento, va a `context/entregables/` con su ID. `faro-doctor` avisa si encuentra uno dentro de un expediente o incidente, o si quedan versiones anteriores fuera de `versiones-anteriores/`.
+- **Corrige avisos falsos.** La evidencia heredada en `context/requirements/evidence/` ya no se informa como archivo fuera de lugar ni duplicado.
+- **Muestra el título de expedientes heredados.** `list` lee el título del encabezado aunque el documento no tenga front matter, y quita el ID con formato anterior.
+- Actualiza `faro`, `faro-doctor` y `faro-documentacion-funcional` a `2.3.1`; las demás skills no cambian.
+
+### Actualización desde 2.3.0
+
+1. Obtener `v2.3.1`, verificar procedencia, inventario y checksums; comparar y confirmar el reemplazo completo de `faro/`.
+2. No requiere migrar ni reinicializar workspaces; conserva el contrato `2.0.0`.
+3. Un proyecto con varias versiones de un mismo archivo en `entregables/` verá avisos nuevos. Moverlas a `versiones-anteriores/` es un orden aparte, con propuesta previa y autorización.
+
 ## 2.3.0 — 2026-12-15
 
 - **Ordena los archivos del proyecto.** FARO no decía dónde guardar PDF, material recibido ni videos, y terminaban repetidos y sin identificar. Ahora `references/project-files.md` define tres carpetas planas —`context/entregables/`, `context/fuentes/` y `context/media/`—, un formato de nombre con fecha, ID y versión, y un índice único en `context/archivos.md`. La evidencia de expedientes e incidentes no cambia de lugar.

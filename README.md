@@ -58,7 +58,7 @@ The glossary is created only when useful, sourced knowledge is available and doc
 
 ### Project files: deliverables, sources and media
 
-Delivered PDFs, material received from third parties and generated media live in three flat folders, `context/entregables/`, `context/fuentes/` and `context/media/`, with one row per file in `context/archivos.md`. File names carry the date, the originating FARO ID and a version. Folders and index are created with the first file, so existing workspaces adopt them without a migration. Work-item evidence stays inside its dossier. Doctor reports unindexed, misnamed, misplaced or duplicated files as warnings and never moves them. The policy is in `faro/references/project-files.md`.
+Generated PDFs and documents, material received from third parties and generated media live in three folders, `context/entregables/`, `context/fuentes/` and `context/media/`, with one row per file in `context/archivos.md`. File names carry the date, the originating FARO ID and a version; modifying a deliverable creates the next version and moves the previous one to `context/entregables/versiones-anteriores/`. Folders and index are created with the first file, so existing workspaces adopt them without a migration. No PDF or office document is stored inside a work-item dossier. Doctor reports unindexed, misnamed, misplaced or duplicated files, documents inside dossiers and stale versions as warnings and never moves them. The policy is in `faro/references/project-files.md`.
 
 ### Complete refactoring, not unused extractions
 
