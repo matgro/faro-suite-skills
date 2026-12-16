@@ -1,5 +1,5 @@
 import type { On } from 'claude-code'
-import { expect, test } from 'claude-code/testing'
+import { expect, mock, test } from 'claude-code/testing'
 
 const ROOT = '/work/proyecto'
 const SKILL = '/home/u/.claude/skills/faro/SKILL.md'
@@ -71,11 +71,14 @@ type Extra = {
   icons?: Record<string, string>
   /** Si existe .claude/faro-logo.png, la ubicación anterior del logo. */
   legacyLogo?: boolean
+  /** Lo que el mod guardó en sesiones anteriores. */
+  store?: Record<string, unknown>
 }
 
 /** El motor de prueba: archivos del workspace, los del mod y los íconos propios. */
 function engine(on: On, files: Record<string, string>, extra: Extra = {}) {
   const icons = extra.icons ?? {}
+  mock.store(on, extra.store ?? {})
   on('session.start', (_, e) => ({ cwd: e.cwd }))
   on('session.root', () => ({ value: ROOT }))
   on('env.get', (_, e) => ({ value: e.name === 'HOME' ? '/home/u' : undefined }))
@@ -86,7 +89,8 @@ function engine(on: On, files: Record<string, string>, extra: Extra = {}) {
     return { value: list.map(entry => ({ ...entry, size: 0, mtimeMs: 0, isLink: false })) }
   })
   on('fs.read', (_, e) => {
-    if (/\/assets\/faro-[a-z-]+\.png$/.test(e.path)) return { value: { base64: PNG_1X1 } }
+    if (/\/assets\/(pez|faro)-[a-z-]+\.png$/.test(e.path)) return { value: { base64: PNG_1X1 } }
+    if (/\/assets\/pez-[a-z-]+\.svg$/.test(e.path)) return { value: '<svg>pez de FARO</svg>' }
     if (/\/assets\/faro-[a-z-]+\.svg$/.test(e.path)) return { value: '<svg>faro de FARO</svg>' }
     if (extra.legacyLogo && e.path === `${ROOT}/.claude/faro-logo.png`) return { value: { base64: PNG_1X1 } }
     const icon = icons[e.path.replace(`${ROOT}/.faro-band/`, '')]
@@ -177,30 +181,31 @@ test('en una barra angosta usa un solo renglón', async ($, on) => {
   await ui.unmount()
 })
 
-test('en la app de escritorio el faro es un SVG animado y en la terminal un PNG', async ($, on) => {
+test('en la app de escritorio la mascota es un SVG animado y en la terminal un PNG', async ($, on) => {
   engine(on, FILES)
   await $.session.start({ cwd: ROOT, surface: 'desktop', isInteractive: true })
 
   const desktop = await $.ui.mount({ ...BAND, surface: 'desktop', props: PROPS })
-  expect(await svgSource(desktop)).toBe('<svg>faro de FARO</svg>')
-  expect(await desktop.find({ type: 'Image', key: 'faro' })).toBeUndefined()
+  expect(await svgSource(desktop)).toBe('<svg>pez de FARO</svg>')
+  expect(await desktop.find({ type: 'Image', key: 'pez' })).toBeUndefined()
   await desktop.unmount()
 
-  // La terminal no dibuja SVG: ahí va el PNG del faro.
+  // La terminal no dibuja SVG: ahí va el PNG.
   const terminal = await $.ui.mount({ ...BAND, surface: 'terminal', props: PROPS })
   expect(await svgSource(terminal)).toBeUndefined()
   await terminal.unmount()
 })
 
-test('un ícono de .faro-band/ para el estado reemplaza al faro', async ($, on) => {
+test('un ícono de .faro-band/ para el estado reemplaza a la mascota y saca el selector', async ($, on) => {
   engine(on, FILES, { icons: { 'rm.svg': '<svg>rm propio</svg>' } })
   await $.session.start({ cwd: ROOT, surface: 'desktop', isInteractive: true })
 
   const desktop = await $.ui.mount({ ...BAND, surface: 'desktop', props: PROPS })
   expect(await svgSource(desktop)).toBe('<svg>rm propio</svg>')
+  expect(await desktop.find({ type: 'Button', key: 'look' })).toBeUndefined()
   await desktop.unmount()
 
-  // La terminal no dibuja SVG: sin rm.png, vuelve al PNG del faro.
+  // La terminal no dibuja SVG: sin rm.png, vuelve al PNG de la mascota.
   const terminal = await $.ui.mount({ ...BAND, surface: 'terminal', props: PROPS })
   expect(await svgSource(terminal)).toBeUndefined()
   await terminal.unmount()
@@ -232,8 +237,33 @@ test('con .faro-band/ se ignora .claude/faro-logo.png', async ($, on) => {
   await $.session.start({ cwd: ROOT, surface: 'desktop', isInteractive: true })
 
   const ui = await $.ui.mount({ ...BAND, surface: 'desktop', props: PROPS })
-  expect(await svgSource(ui)).toBe('<svg>faro de FARO</svg>')
+  expect(await svgSource(ui)).toBe('<svg>pez de FARO</svg>')
   expect(await ui.find({ type: 'Image', key: 'icono-proyecto' })).toBeUndefined()
+  await ui.unmount()
+})
+
+test('el botón cambia entre el pez y el faro', async ($, on) => {
+  engine(on, FILES)
+  await $.session.start({ cwd: ROOT, surface: 'desktop', isInteractive: true })
+
+  const ui = await $.ui.mount({ ...BAND, surface: 'desktop', props: PROPS })
+  expect(await svgSource(ui)).toBe('<svg>pez de FARO</svg>')
+  await ui.press({ key: 'look' })
+  expect(await svgSource(ui)).toBe('<svg>faro de FARO</svg>')
+  // Actualizar relee lo guardado: si la elección no quedó, volvería el pez.
+  await ui.press({ key: 'refresh' })
+  expect(await svgSource(ui)).toBe('<svg>faro de FARO</svg>')
+  await ui.press({ key: 'look' })
+  expect(await svgSource(ui)).toBe('<svg>pez de FARO</svg>')
+  await ui.unmount()
+})
+
+test('el logo elegido se recuerda en la sesión siguiente', async ($, on) => {
+  engine(on, FILES, { store: { look: 'faro' } })
+  await $.session.start({ cwd: ROOT, surface: 'desktop', isInteractive: true })
+
+  const ui = await $.ui.mount({ ...BAND, surface: 'desktop', props: PROPS })
+  expect(await svgSource(ui)).toBe('<svg>faro de FARO</svg>')
   await ui.unmount()
 })
 

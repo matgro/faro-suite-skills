@@ -1,22 +1,30 @@
 import { atom, read, update } from 'claude-code'
 import type { EngineInterface, Register } from 'claude-code'
 
-import type { FaroBand, Icon, ListItem, ListName, Mood, ProjectIcons } from '../types'
+import type { FaroBand, Icon, ListItem, ListName, Look, Mood, ProjectIcons } from '../types'
 
-// Barra de FARO encima del prompt. Un faro mascota cambia según el estado:
-// el haz amarillo barre con un RM, rojo y rápido con un BUG, la lámpara ámbar
-// late si FARO espera algo, apagado sin trabajo y entre niebla fuera de un
-// workspace. En la app de escritorio es un SVG animado; en la terminal, un PNG.
-// Los íconos de .faro-band/ en la raíz del proyecto reemplazan al faro. Al lado:
+// Barra de FARO encima del prompt. La mascota es un pez con farol, sobre
+// el isotipo de Mefiboset, que cambia según el estado: nada con un RM, persigue
+// un bicho con un BUG, espera mirando al texto, duerme sin trabajo y anda entre
+// niebla fuera de un workspace. En la app de escritorio es un SVG animado; en la terminal, un PNG.
+// Un botón la cambia por el faro y la elección se recuerda entre sesiones. Los
+// íconos de .faro-band/ en la raíz del proyecto reemplazan a los dos. Al lado:
 // nombre, código, versión, estado del proyecto y el recorrido del RM o BUG.
 // Cuatro botones despliegan work items, DF, entregables y media; tocar un ítem
 // escribe en el prompt el pedido de abrirlo en el panel de archivos.
-// Sólo lee archivos del workspace; no escribe nada ni consulta el gestor.
+// Sólo lee archivos del workspace; no los escribe ni consulta el gestor. Lo único
+// que guarda es el logo elegido, en el almacén propio del mod.
 
 const band = atom({ plugin: 'faro-band', key: 'band' } as const, null, { shape: 'band-4' })
 const isHidden = atom({ plugin: 'faro-band', key: 'isHidden' } as const, false)
 const blink = atom({ plugin: 'faro-band', key: 'blink' } as const, false)
 const openList = atom({ plugin: 'faro-band', key: 'openList' } as const, null)
+const look = atom({ plugin: 'faro-band', key: 'look' } as const, 'pez')
+
+/** Juegos de imágenes de la barra: assets/<logo>-<estado>. */
+const LOOKS: readonly Look[] = ['pez', 'faro']
+/** Clave del logo elegido en el almacén del mod, que dura entre sesiones. */
+const LOOK_KEY = 'look'
 
 /** Columnas desde las que la barra usa tres renglones. */
 const WIDE_MIN_COLUMNS = 70
@@ -278,28 +286,51 @@ async function load($: EngineInterface): Promise<FaroBand> {
 async function refresh($: EngineInterface): Promise<void> {
   const next = await load($)
   await update($, band, () => next)
+  const saved = await savedLook($)
+  await update($, look, () => saved)
+}
+
+/** Logo elegido; el pez si no se eligió ninguno o no se puede leer. */
+async function savedLook($: EngineInterface): Promise<Look> {
+  try {
+    return (await $.store.get(LOOK_KEY)) === 'faro' ? 'faro' : 'pez'
+  } catch {
+    return 'pez'
+  }
+}
+
+/** Cambia el logo en todos los proyectos; las otras sesiones lo toman al actualizarse. */
+async function chooseLook($: EngineInterface, next: Look): Promise<void> {
+  await update($, look, () => next)
+  try {
+    await $.store.set(LOOK_KEY, next)
+  } catch {
+    $.ui.toast('El logo cambió sólo en esta sesión: no se pudo guardar.')
+  }
 }
 
 export const register: Register = on => {
-  // Las variantes del faro, leídas una vez por sesión: PNG para la terminal,
+  // Las variantes de la mascota, leídas una vez por sesión: PNG para la terminal,
   // SVG animado para las demás superficies.
-  const mascot: Partial<Record<Mood | 'espera-off', string>> = {}
-  const mascotSvg: Partial<Record<Mood, string>> = {}
+  const mascot: Record<Look, Partial<Record<Mood | 'espera-off', string>>> = { pez: {}, faro: {} }
+  const mascotSvg: Record<Look, Partial<Record<Mood, string>>> = { pez: {}, faro: {} }
   let isWaiting = false
 
   on('session.start', async ($, e, next) => {
     const result = await next(e)
-    for (const name of ['rm', 'bug', 'espera', 'espera-off', 'libre', 'niebla'] as const) {
-      const image = await png($, `${$.plugin.root}/assets/faro-${name}.png`)
-      if (image !== null) mascot[name] = image
-    }
-    for (const name of ['rm', 'bug', 'espera', 'libre', 'niebla'] as const) {
-      const svg = await readText($, `${$.plugin.root}/assets/faro-${name}.svg`, SVG_MAX)
-      if (svg !== null) mascotSvg[name] = svg
+    for (const set of LOOKS) {
+      for (const name of ['rm', 'bug', 'espera', 'espera-off', 'libre', 'niebla'] as const) {
+        const image = await png($, `${$.plugin.root}/assets/${set}-${name}.png`)
+        if (image !== null) mascot[set][name] = image
+      }
+      for (const name of ['rm', 'bug', 'espera', 'libre', 'niebla'] as const) {
+        const svg = await readText($, `${$.plugin.root}/assets/${set}-${name}.svg`, SVG_MAX)
+        if (svg !== null) mascotSvg[set][name] = svg
+      }
     }
     await refresh($)
     isWaiting = (await read($, band))?.mood === 'espera'
-    // El faro titila sólo mientras FARO espera algo.
+    // El farol titila sólo mientras FARO espera algo.
     $.clock.every(900, () => {
       if (isWaiting) void update($, blink, lit => !lit)
     })
@@ -323,22 +354,23 @@ export const register: Register = on => {
     const { Box, Button, Image, Text } = elements
     const Svg = 'Svg' in elements ? elements.Svg : null
 
-    // El ícono propio del estado, o si no `logo`, reemplaza al faro. Un SVG va
+    // El ícono propio del estado, o si no `logo`, reemplaza a la mascota. Un SVG va
     // donde la superficie lo dibuja; la terminal toma el PNG.
     const custom: Icon | undefined = data.icons[data.mood] ?? data.icons.logo
     const isCustom = custom !== undefined && ((Svg !== null && custom.svg !== null) || custom.png !== null)
-    const faceKey = isCustom ? 'icono-proyecto' : 'faro'
+    const activeLook = await read($, look)
+    const faceKey = isCustom ? 'icono-proyecto' : activeLook
     const faceAlt = isCustom ? data.projectName : 'FARO'
     let faceSvg: string | null = null
     let face: string | null = null
     if (isCustom) {
       faceSvg = Svg !== null ? custom.svg : null
       face = faceSvg === null ? custom.png : null
-    } else if (Svg !== null && mascotSvg[data.mood] !== undefined) {
-      faceSvg = mascotSvg[data.mood] ?? null
+    } else if (Svg !== null && mascotSvg[activeLook][data.mood] !== undefined) {
+      faceSvg = mascotSvg[activeLook][data.mood] ?? null
     } else {
       const isOff = data.mood === 'espera' && (await read($, blink))
-      face = mascot[isOff ? 'espera-off' : data.mood] ?? null
+      face = mascot[activeLook][isOff ? 'espera-off' : data.mood] ?? null
     }
     const drawFace = (isNarrow: boolean) => {
       if (faceSvg !== null && Svg !== null) {
@@ -390,7 +422,7 @@ export const register: Register = on => {
       <Button key="hide" label="Ocultar" onPress={() => update($, isHidden, () => true)} />,
     ]
 
-    // Angosta: un renglón con el faro chico.
+    // Angosta: un renglón con la mascota chica.
     if (e.props.bodyColumns < WIDE_MIN_COLUMNS || e.props.maxRows < 3) {
       return (
         <Box flexDirection="row" gap={1}>
@@ -403,8 +435,14 @@ export const register: Register = on => {
       )
     }
 
+    // Con íconos propios del proyecto el botón no cambiaría nada: no se muestra.
+    const otherLook: Look = activeLook === 'pez' ? 'faro' : 'pez'
+    const lookButton = isCustom ? null : (
+      <Button key="look" label={`Cambiar a ${otherLook}`} onPress={() => chooseLook($, otherLook)} />
+    )
+
     const shown = await read($, openList)
-    // Una sola fila de botones: las listas y después Actualizar y Ocultar.
+    // Una sola fila de botones: las listas y después el logo, Actualizar y Ocultar.
     const actions = (
       <Box flexDirection="row" gap={1}>
         {data.hasWorkspace &&
@@ -415,6 +453,7 @@ export const register: Register = on => {
               onPress={() => update($, openList, open => (open === list.name ? null : list.name))}
             />
           ))}
+        {lookButton}
         {buttons}
       </Box>
     )

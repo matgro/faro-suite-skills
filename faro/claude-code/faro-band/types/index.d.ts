@@ -1,5 +1,8 @@
-/** Luz del faro mascota: RM, BUG, esperando algo, sin trabajo o sin FARO. */
+/** Estado de la mascota: RM, BUG, esperando algo, sin trabajo o sin FARO. */
 export type Mood = 'rm' | 'bug' | 'espera' | 'libre' | 'niebla'
+
+/** Logo de FARO en la barra: el pez con farol o el faro. */
+export type Look = 'pez' | 'faro'
 
 /** Un ícono propio en SVG o PNG (base64); null el formato que falte. */
 export type Icon = { svg: string | null; png: string | null }
@@ -43,6 +46,6 @@ export type FaroBand = {
 
 declare module 'claude-code' {
   interface PluginState {
-    'faro-band': { band: Shaped<FaroBand | null>; isHidden: boolean; blink: boolean; openList: ListName | null }
+    'faro-band': { band: Shaped<FaroBand | null>; isHidden: boolean; blink: boolean; openList: ListName | null; look: Look }
   }
 }

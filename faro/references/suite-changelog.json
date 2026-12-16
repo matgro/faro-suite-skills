@@ -2,6 +2,13 @@
   "schemaVersion": 1,
   "releases": [
     {
+      "version": "2.4.5",
+      "changes": [
+        "La barra de Claude Code suma una mascota nueva, que queda como predeterminada: un pez con farol, dibujado sobre el isotipo de Mefiboset: nada con un RM, persigue un bicho con un BUG, espera mirando al texto, duerme sin trabajo y anda entre niebla fuera de un workspace. Un botón cambia entre el pez y el faro y la elección se recuerda entre sesiones. Los íconos propios de .faro-band/ siguen teniendo prioridad. Conserva el contrato de workspace 2.0.0 y no exige migración."
+      ],
+      "renamedSkills": {}
+    },
+    {
       "version": "2.4.4",
       "changes": [
         "Doctor informa la última versión publicada de la suite con --verify-suite-origin y el estado de la barra de Claude Code; una versión más nueva o una barra ausente o desactualizada quedan como ofertas pendientes que el agente pregunta, sin bloquear ni hacer fallar --strict. Inicialización también ofrece actualizar la barra. Conserva el contrato de workspace 2.0.0 y no exige migración.",
