@@ -19,6 +19,9 @@ PROVENANCE_PATH = SKILL_ROOT / "references" / "suite-provenance.json"
 EXTERNAL_SKILLS_PATH = SKILL_ROOT / "references" / "laravel-external-skills.json"
 MIGRATIONS_PATH = SKILL_ROOT / "references" / "contract-migrations.json"
 HELPER_PATH = SKILL_ROOT / "scripts" / "work_item_contract.py"
+BAND_PLUGIN_PATH = SKILL_ROOT / "claude-code" / "faro-band" / ".claude-plugin" / "plugin.json"
+BAND_PLUGIN_ID = "faro-band@faro"
+STABLE_TAG = re.compile(r"refs/tags/v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)")
 EXPECTED_VERSION = "2.0.0"
 LEGACY_REQUIRED_DIRECTORIES = ("context", "context/requirements")
 LEGACY_REQUIRED_FILES = (
@@ -763,6 +766,90 @@ def verify_suite_origin() -> tuple[str, str | None]:
     return f"verificado: {repository} {ref} ({commit})", None
 
 
+def latest_published_version() -> tuple[str | None, str | None]:
+    """Newest stable vMAJOR.MINOR.PATCH tag of the provenance repository; read-only."""
+    provenance, error = load_json(PROVENANCE_PATH)
+    if error or not provenance or not isinstance(provenance.get("repository"), str):
+        return None, f"provenance de suite {error or 'sin repositorio'}"
+    try:
+        listed = subprocess.run(
+            ["git", "ls-remote", "--tags", provenance["repository"]],
+            check=False,
+            capture_output=True,
+            text=True,
+            timeout=30,
+        )
+    except (OSError, subprocess.TimeoutExpired) as exc:
+        return None, f"no se pudo consultar el remoto: {exc}"
+    if listed.returncode != 0:
+        return None, "el remoto no respondió la lista de tags"
+    versions: set[tuple[int, int, int]] = set()
+    for line in listed.stdout.splitlines():
+        parts = line.split()
+        match = STABLE_TAG.fullmatch(parts[1]) if len(parts) == 2 else None
+        if match:
+            versions.add(tuple(int(group) for group in match.groups()))
+    if not versions:
+        return None, "el remoto no publica tags estables vMAJOR.MINOR.PATCH"
+    return ".".join(str(part) for part in max(versions)), None
+
+
+def suite_update_status(installed: str | None) -> tuple[str, str | None]:
+    """Report line and, when a newer release exists, a warning; never a blocker."""
+    latest, error = latest_published_version()
+    if error or latest is None:
+        return f"no verificable ({error})", None
+    current = semantic_version(installed)
+    newest = semantic_version(latest)
+    if current is None or newest is None:
+        return f"v{latest} (instalada: {installed or 'no registrada'})", None
+    if newest > current:
+        return (
+            f"v{latest} (instalada: {installed}): actualización disponible",
+            f"suite: hay una versión publicada más nueva, v{latest}; actualizar con el bootstrap FARO y confirmación explícita",
+        )
+    if newest < current:
+        return f"v{latest} (instalada: {installed}): la instalada es posterior a la última publicada", None
+    return f"v{latest} (instalada: {installed}): al día", None
+
+
+def claude_code_band_status() -> tuple[str, str | None]:
+    """State of the optional FARO band; environment data, never a blocker."""
+    if os.environ.get("CLAUDECODE") != "1":
+        return "no aplica (el agente no es Claude Code)", None
+    expected = None
+    plugin, _ = load_json(BAND_PLUGIN_PATH)
+    if plugin and isinstance(plugin.get("version"), str):
+        expected = plugin["version"]
+    try:
+        listed = subprocess.run(
+            ["claude", "plugin", "list", "--json"],
+            check=False,
+            capture_output=True,
+            text=True,
+            timeout=30,
+        )
+        entries = json.loads(listed.stdout) if listed.returncode == 0 else None
+    except (OSError, subprocess.TimeoutExpired, json.JSONDecodeError):
+        entries = None
+    if not isinstance(entries, list):
+        return "no verificable (`claude plugin list --json` no respondió)", None
+    entry = next((item for item in entries if isinstance(item, dict) and item.get("id") == BAND_PLUGIN_ID), None)
+    if entry is None:
+        return "ausente", f"barra FARO: no instalada; ofrecer instalarla ({BAND_PLUGIN_ID})"
+    installed = entry.get("version") if isinstance(entry.get("version"), str) else "sin versión"
+    errors = entry.get("errors") if isinstance(entry.get("errors"), list) else []
+    load_note = f"; la CLI informa {len(errors)} aviso(s) de carga" if errors else ""
+    if entry.get("enabled") is False:
+        return f"desactivada ({installed}){load_note}", "barra FARO: instalada pero desactivada; no activarla sin pedido"
+    if expected and installed != expected:
+        return (
+            f"instalada {installed}, la suite trae {expected}: desactualizada{load_note}",
+            f"barra FARO: versión {installed} distinta de {expected}; ofrecer actualizarla",
+        )
+    return f"instalada y activa ({installed}){load_note}", None
+
+
 def check_external_skills() -> list[str]:
     catalog, error = load_json(EXTERNAL_SKILLS_PATH)
     if error or not catalog:
@@ -919,11 +1006,21 @@ def main() -> int:
     print("Coherencia local de la suite: " + ("inválida" if suite_problems else "válida"))
     print(f"Historial de actualización: {SKILL_ROOT / 'references/suite-changelog.json'}")
     origin_error: str | None = None
+    environment_notices: list[str] = []
     if args.verify_suite_origin:
         origin, origin_error = verify_suite_origin()
         print(f"Origen Git de la suite: {origin}")
+        latest_line, update_notice = suite_update_status(package_version)
+        print(f"Última versión publicada de la suite: {latest_line}")
+        if update_notice:
+            environment_notices.append(update_notice)
     else:
         print("Origen Git de la suite: no comprobado (usar --verify-suite-origin)")
+        print("Última versión publicada de la suite: no comprobada (usar --verify-suite-origin)")
+    band_line, band_notice = claude_code_band_status()
+    print(f"Barra FARO (Claude Code): {band_line}")
+    if band_notice:
+        environment_notices.append(band_notice)
     external_problems: list[str] = []
     if args.check_external_skills:
         external_problems.extend(check_external_skills())
@@ -1071,6 +1168,8 @@ def main() -> int:
         recommendation = "seguir la ruta FARO del pedido actual"
     if workspace_warnings:
         print("Advertencias: " + "; ".join(workspace_warnings))
+    if environment_notices:
+        print("Ofertas pendientes (requieren un sí explícito, no bloquean): " + "; ".join(environment_notices))
     print("Faltantes/bloqueos: " + ("; ".join(all_problems) if all_problems else "ninguno detectado"))
     print(f"Siguiente ruta recomendada: {recommendation}")
     strict_failure = classification != "current" or bool(all_problems)
