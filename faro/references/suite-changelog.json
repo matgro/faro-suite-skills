@@ -2,6 +2,15 @@
   "schemaVersion": 1,
   "releases": [
     {
+      "version": "2.3.1",
+      "changes": [
+        "Todo PDF o documento generado para el proyecto va a context/entregables, se haya enviado o no; el destinatario se anota sólo cuando la persona lo indica. Ningún PDF va dentro de un expediente.",
+        "Modificar un archivo de context/entregables genera la versión siguiente con la fecha del día y mueve la anterior, sin renombrar, a context/entregables/versiones-anteriores.",
+        "faro-doctor avisa sobre documentos dentro de expedientes y versiones anteriores fuera de versiones-anteriores, y deja de marcar la evidencia heredada de context/requirements/evidence; list muestra el título de expedientes sin front matter. Conserva el contrato de workspace 2.0.0."
+      ],
+      "renamedSkills": {}
+    },
+    {
       "version": "2.3.0",
       "changes": [
         "Incorpora references/project-files.md: PDF entregados, material recibido y media generada van a context/entregables, context/fuentes y context/media, con nombre canónico y un índice único en context/archivos.md. La evidencia sigue en su expediente.",

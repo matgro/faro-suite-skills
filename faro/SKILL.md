@@ -1,7 +1,7 @@
 ---
 name: faro
 description: Use when the user invokes FARO or works in a FARO workspace - initialize, resume, diagnose, requirements, bugs, incidents, analysis, development, QA, validation, delivery, closure or retro. [FARO v2.2.0]
-version: 2.3.0
+version: 2.3.1
 author: Hermes Agent
 license: MIT
 metadata:
@@ -66,7 +66,7 @@ El root coordinador es siempre el directorio de trabajo actual de la sesión. Se
 | `context/requirements/functional/` | Baselines funcionales vigentes, una carpeta estable por `DF-ID`. |
 | `context/requirements/work-items/` | Expedientes estables por `RM-ID`, `BUG-ID` o `TEC-ID`; no se mueven por estado. |
 | `context/workflow.json` | Sólo puntero/checkpoint de continuidad de una unidad activa; no duplica backlog, estado remoto, RM, planes ni tareas. |
-| `context/archivos.md`, `context/entregables/`, `context/fuentes/` y `context/media/` | Condicionales: índice único y carpetas de PDF entregados, material recibido y media generada, según [Archivos del proyecto](references/project-files.md); se crean con el primer archivo. |
+| `context/archivos.md`, `context/entregables/`, `context/fuentes/` y `context/media/` | Condicionales: índice único y carpetas de PDF y documentos generados, con sus versiones anteriores, material recibido y media generada, según [Archivos del proyecto](references/project-files.md); se crean con el primer archivo. |
 | `context/glossary.md` | Condicional: vocabulario del sistema con ámbito, evidencia e historial; se crea sólo con conocimiento sustentado, no durante toda inicialización. |
 
 Durante inicialización se formula una sola consulta agrupada para identidad/tipo/fuentes que no puedan observarse, seguimiento de trabajo (`OFF`/`REQUIRED`), proveedor (`JIRA`/`AZURE_DEVOPS`/`PLANE`) y documentación funcional (`HABILITADA`/`DESHABILITADA`). `OFF` permite consultas, arquitectura y documentación sin unidad; crear RM/BUG/TEC exige `REQUIRED` y un proveedor verificado, porque Markdown no sustituye al gestor de trabajo. Con Jira `REQUIRED`, se proponen `https://matgro.atlassian.net` y `LPK`. Con Azure DevOps `REQUIRED`, se pide URL de organización, proyecto, área y equipo; una URL de proyecto aportada puede descomponerse como propuesta, pero cada valor se confirma. Con Plane `REQUIRED`, se pide sólo la URL del proyecto; la API key se guarda en la configuración global del agente y nunca se pide en el chat. Un proyecto queda `initializing` hasta que una skill de arquitectura registre evidencia y habilite `available`.
@@ -116,7 +116,7 @@ Durante inicialización se formula una sola consulta agrupada para identidad/tip
 | `available`; cambio elegible según [Trayecto abreviado](references/abbreviated-track.md) y autorización explícita de la cadena | `faro-req-analisis-tecnico` y siguientes en orden | Fases encadenadas hasta validación o detención con checkpoint; entrega y cierre siguen separados. |
 | Pedido explícito de retro o de revisar cómo funcionó FARO en la sesión | `faro-retro` | Propuestas de mejora de la suite en un archivo fuera del workspace; sin cambios en proyecto ni suite. |
 | Commit, PR, release, despliegue o rollback explícito | `faro-entrega` | Acción externa explícitamente autorizada y evidencia durable; nunca cierra por sí sola el work item. |
-| Guardar, registrar, entregar u ordenar PDF, imágenes, audios, videos o material recibido en `available` | Aplicar [Archivos del proyecto](references/project-files.md); si es la copia entregable de un DF, `faro-documentacion-funcional` | Archivo con nombre canónico y fila en `context/archivos.md`; mover, renombrar o borrar existentes sólo con autorización, sin RM ni workflow artificial. |
+| Generar, modificar, guardar, registrar u ordenar PDF, documentos, imágenes, audios, videos o material recibido en `available` | Aplicar [Archivos del proyecto](references/project-files.md); si es el PDF de un DF, `faro-documentacion-funcional` | Archivo con nombre canónico y fila en `context/archivos.md`; al modificar, versión siguiente y la anterior en `versiones-anteriores/`; ordenar, renombrar o borrar existentes sólo con autorización, sin RM ni workflow artificial. |
 | Consulta sin cambio de artefacto en `available` | Responder desde el contrato | Sin creación artificial de flujo. |
 | Consulta, definición o corrección de vocabulario sin cambio funcional en `available` | Aplicar política transversal de glosario | Consultar o mantener `context/glossary.md` según evidencia y permiso de escritura; sin RM, workflow ni seguimiento remoto artificial. |
 

@@ -1,6 +1,6 @@
 # FARO: cerebro de decisión y mapa completo de flujos
 
-Guía de **FARO Suite 2.3.0**, contrato de workspace **2.0.0**. Separa conocimiento duradero de expedientes RM/BUG/TEC, declara al gestor remoto como autoridad operativa e incorpora migración versionada y cierre con congelamiento. Admite Jira, Azure DevOps y Plane, con un flujo para cambiar entre ellos y una migración verificada de Jira a Plane.
+Guía de **FARO Suite 2.3.1**, contrato de workspace **2.0.0**. Separa conocimiento duradero de expedientes RM/BUG/TEC, declara al gestor remoto como autoridad operativa e incorpora migración versionada y cierre con congelamiento. Admite Jira, Azure DevOps y Plane, con un flujo para cambiar entre ellos y una migración verificada de Jira a Plane.
 
 Las versiones del paquete, contrato, skills, artefactos funcionales y aplicaciones son independientes. Publicar o instalar la suite no modifica aplicaciones ni autoriza despliegues en proyectos existentes.
 
@@ -8,10 +8,10 @@ Las versiones del paquete, contrato, skills, artefactos funcionales y aplicacion
 
 | Dato | Ejemplo | Para qué sirve | No significa |
 | --- | --- | --- | --- |
-| Suite FARO | `2.3.0` | Identifica el paquete distribuido e instalado. | Que todos los proyectos ya usan ese contrato. |
-| Skill principal / otras skills | `faro 2.3.0`, otra skill `1.2.0` | Identifica la revisión de una instrucción concreta. | Compatibilidad del workspace. |
+| Suite FARO | `2.3.1` | Identifica el paquete distribuido e instalado. | Que todos los proyectos ya usan ese contrato. |
+| Skill principal / otras skills | `faro 2.3.1`, otra skill `1.2.0` | Identifica la revisión de una instrucción concreta. | Compatibilidad del workspace. |
 | Contrato del workspace | `2.0.0` | Determina el layout que doctor puede leer o escribir. | La versión de la aplicación ni la de un RM. |
-| `stats.faro.version` | `2.3.0` | Conserva qué paquete materializó o actualizó ese workspace. | Un error si difiere del paquete instalado hoy. |
+| `stats.faro.version` | `2.3.1` | Conserva qué paquete materializó o actualizó ese workspace. | Un error si difiere del paquete instalado hoy. |
 | Workflow | `schemaVersion: 2` | Valida la forma del checkpoint temporal. | Una release ni el estado remoto del item. |
 | DF/RM/plan/QA/validación | `document_version: 1.3` | Identifica la baseline o evidencia de un expediente. | Permiso para cambiar el contrato o desplegar. |
 
@@ -250,7 +250,7 @@ Reglas transversales de cada interacción —contenido leído como evidencia, co
 | `context/stats.json` | Estado e identidad del espacio; no es el estado de un BUG |
 | `context/README.md` | Índice de repositorios y fuentes, no copia de su código |
 | `context/requirements/project-profile.md` | Seguimiento, proveedor, DF y sección «Versionado de aplicaciones» por componente, sin secretos |
-| `context/archivos.md` con `context/entregables/`, `context/fuentes/` y `context/media/`, condicionales | PDF entregados, material recibido y media generada, con un índice único; la evidencia sigue en su expediente |
+| `context/archivos.md` con `context/entregables/`, `context/fuentes/` y `context/media/`, condicionales | PDF y documentos generados, con sus versiones anteriores, material recibido y media generada, con un índice único; ningún PDF va dentro de un expediente |
 | `context/glossary.md`, condicional | Vocabulario de dominio con ámbito, estado, fuente e historial; no aprobación funcional |
 | `context/requirements/functional/DF-ID/` | DF duradero y su investigación interna; comportamiento funcional baselineado |
 | `context/requirements/work-items/ID/` | Expediente estable RM/BUG/TEC: definición, plan, tareas, QA, validación, entrega y cierre |

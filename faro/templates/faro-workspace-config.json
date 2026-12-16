@@ -94,7 +94,8 @@
   "projectFiles": {
     "policy": "faro/references/project-files.md",
     "directories": ["context/entregables", "context/fuentes", "context/media"],
-    "evidenceDirectories": ["context/requirements/work-items", "context/incidents"],
+    "previousVersionsDirectory": "context/entregables/versiones-anteriores",
+    "evidenceDirectories": ["context/requirements/work-items", "context/incidents", "context/requirements/evidence"],
     "namePattern": "<AAAA-MM-DD>_<ID|general>_<descripcion-kebab-case>_v<NN>.<ext>"
   },
   "initialization": {

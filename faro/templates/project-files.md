@@ -1,6 +1,6 @@
 # Archivos del proyecto
 
-Índice único de `context/entregables/`, `context/fuentes/` y `context/media/`. Una fila por archivo, con la ruta relativa a `context/`. Sin ID de origen, usar `general`.
+Índice único de `context/entregables/`, con sus `versiones-anteriores/`, `context/fuentes/` y `context/media/`. Una fila por archivo, con la ruta relativa a `context/`. Sin ID de origen, usar `general`.
 
 ## Archivos
 
