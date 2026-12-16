@@ -6,8 +6,8 @@
 
 | Dato | Fuente |
 | --- | --- |
-| Faro mascota | `faro/claude-code/faro-band/assets/faro-<estado>.png`, el faro de la suite con la luz según el estado (tabla siguiente) |
-| Logo del proyecto | `.claude/faro-logo.png` en la raíz del proyecto, si existe; reemplaza al faro mascota, y sin él se muestra el faro. Está fuera de `context/`, así que no forma parte del contrato ni lo revisa el doctor |
+| Faro mascota | `faro/claude-code/faro-band/assets/faro-<estado>.svg`, el faro de la suite animado según el estado (tabla siguiente), en la app de escritorio, VS Code y el celular; en la terminal, que no dibuja SVG, `faro-<estado>.png` |
+| Íconos del proyecto | `.faro-band/` en la raíz del proyecto, con nombres fijos (sección siguiente); reemplazan al faro |
 | Código del proyecto | `project-profile.md`: `jira.project_key`, `plane.project_identifier` o `azure_devops.project`, según `work_tracking.provider` |
 | Nombre del proyecto | `context/stats.json` → `project.name`; si falta, `project` del perfil; si falta, la carpeta |
 | Versión de FARO | `version` del frontmatter de `faro/SKILL.md`: la copia del proyecto (`.claude/skills/faro/`) si existe, si no la del usuario |
@@ -16,13 +16,24 @@
 | Recorrido | `context/workflow.json` → `nextRoute`, ubicado en ingeniería, análisis, desarrollo, QA, validación y cierre; si la ruta no es de ese ciclo, se muestra `phase` |
 | Espera | `context/workflow.json` → `waitingOn`, resaltado en ámbar |
 
-| Estado | Faro |
+| Estado | Faro animado | Faro en la terminal |
+| --- | --- | --- |
+| RM o TEC en curso | El haz amarillo barre despacio | Haz amarillo |
+| BUG o INC en curso | El haz rojo barre rápido y la lámpara late | Haz rojo |
+| `waitingOn` con valor | La lámpara y el haz ámbar laten | Haz ámbar que titila |
+| Workspace sin trabajo en curso | Apagado, con las olas en movimiento | Apagado |
+| Carpeta sin workspace FARO | En gris, con la niebla pasando | Entre niebla, en gris |
+
+### Íconos propios del proyecto
+
+Un proyecto cambia el faro por sus propios íconos en una sola carpeta, `.faro-band/` en su raíz, con estos nombres fijos. Cada uno puede ser `.svg` o `.png`; si están los dos, el SVG se usa donde se dibuja y el PNG en la terminal.
+
+| Archivo | Reemplaza |
 | --- | --- |
-| RM o TEC en curso | Haz encendido, amarillo |
-| BUG o INC en curso | Haz rojo |
-| `waitingOn` con valor | Haz ámbar que titila |
-| Workspace sin trabajo en curso | Apagado |
-| Carpeta sin workspace FARO | Entre niebla, en gris |
+| `logo.svg` o `logo.png` | El faro en todos los estados sin ícono propio |
+| `rm`, `bug`, `espera`, `libre`, `niebla` | El faro de ese estado |
+
+Para cada estado la barra usa el ícono del estado, si no `logo`, y si no el faro de FARO. Un SVG propio puede animarse; no puede usar scripts, y no debe pasar de 128 KB. Archivos con otros nombres se ignoran. Sin la carpeta, la barra toma el logo de `.claude/faro-logo.png`, la ubicación de la versión 2.4.1. La carpeta está fuera de `context/`: no forma parte del contrato ni la revisa el doctor.
 
 Debajo, cuatro botones despliegan una lista por vez:
 
