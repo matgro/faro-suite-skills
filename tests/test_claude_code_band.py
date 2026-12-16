@@ -24,8 +24,13 @@ class ClaudeCodeBandTests(unittest.TestCase):
         self.assertEqual([(p["name"], p["source"]) for p in marketplace["plugins"]], [("faro-band", "./faro-band")])
 
     def test_band_ships_its_module_logo_and_tests(self) -> None:
-        for relative in ("hooks/hooks.json", "hooks/register.tsx", "hooks/register.test.tsx", "types/index.d.ts", "assets/faro-rm.png", "assets/faro-bug.png", "assets/faro-espera.png", "assets/faro-espera-off.png", "assets/faro-libre.png", "assets/faro-niebla.png", "assets/faro-rm.svg", "assets/faro-bug.svg", "assets/faro-espera.svg", "assets/faro-libre.svg", "assets/faro-niebla.svg", ".claude-plugin/icon.png"):
+        for relative in ("hooks/hooks.json", "hooks/register.tsx", "hooks/register.test.tsx", "types/index.d.ts", ".claude-plugin/icon.png"):
             self.assertTrue((BAND / relative).is_file(), relative)
+        for look in ("pez", "faro"):
+            for mood in ("rm", "bug", "espera", "libre", "niebla"):
+                for extension in ("svg", "png"):
+                    self.assertTrue((BAND / "assets" / f"{look}-{mood}.{extension}").is_file(), f"{look}-{mood}.{extension}")
+            self.assertTrue((BAND / "assets" / f"{look}-espera-off.png").is_file(), look)
         self.assertFalse((BAND / ".claude-plugin" / "types").exists(), "engine-generated types must not ship")
 
     def test_band_only_reads(self) -> None:

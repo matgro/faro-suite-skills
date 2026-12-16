@@ -2,6 +2,19 @@
 
 Este historial registra cambios de la suite distribuida, no aprobaciones de proyectos. La versión del paquete es independiente de la versión del contrato de workspace.
 
+## 2.4.5 — 2026-12-16
+
+- **Mascota nueva en la barra.** La barra estrena un pez con farol, dibujado sobre el isotipo de Mefiboset. Con un RM nada y el farol amarillo barre el camino; con un BUG persigue con la mirada a un bicho rojo y el farol late; si FARO espera algo, mira hacia el texto, parpadea y saltan tres puntos ámbar; sin trabajo duerme; fuera de un workspace anda gris entre la niebla.
+- **Elegir entre el pez y el faro.** La barra empieza con el pez y un botón, **Cambiar a faro** o **Cambiar a pez**, pasa de uno a otro. La elección vale para todos los proyectos del usuario en esa computadora y se recuerda entre sesiones.
+- Los dos logos tienen los mismos estados y formatos: SVG animado en la app de escritorio, VS Code y el celular, y PNG en la terminal. Los íconos propios de `.faro-band/` siguen teniendo prioridad.
+- Actualiza `faro` y el mod `faro-band` a `2.4.5`; las demás skills no cambian.
+
+### Actualización desde 2.4.4
+
+1. Obtener `v2.4.5`, verificar procedencia, inventario y checksums; comparar y confirmar el reemplazo completo de `faro/`.
+2. No requiere migrar ni reinicializar workspaces; conserva el contrato `2.0.0`.
+3. Actualizar la barra con `claude plugin marketplace update faro` y `claude plugin update faro-band@faro`.
+
 ## 2.4.4 — 2026-12-16
 
 - **Doctor avisa si hay una versión nueva.** Con `--verify-suite-origin`, además de cotejar el tag instalado, lista los tags del repositorio y muestra la última versión estable publicada. Si es más nueva, la deja en «Ofertas pendientes» y el agente pregunta si actualizar con el bootstrap. Es un aviso: no bloquea ni hace fallar `--strict`.
