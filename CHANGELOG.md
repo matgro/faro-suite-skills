@@ -2,6 +2,17 @@
 
 Este historial registra cambios de la suite distribuida, no aprobaciones de proyectos. La versión del paquete es independiente de la versión del contrato de workspace.
 
+## 2.4.3 — 2026-12-16
+
+- **Barra ordenada por importancia.** El RM o BUG en curso va arriba y destacado; debajo, la espera, el recorrido y una línea tenue con proyecto, versión y estado. **Actualizar** y **Ocultar** pasan a la misma fila que los botones de listas.
+- Actualiza `faro` y el mod `faro-band` a `2.4.3`; las demás skills no cambian.
+
+### Actualización desde 2.4.2
+
+1. Obtener `v2.4.3`, verificar procedencia, inventario y checksums; comparar y confirmar el reemplazo completo de `faro/`.
+2. No requiere migrar ni reinicializar workspaces; conserva el contrato `2.0.0`.
+3. Actualizar la barra con `claude plugin marketplace update faro` y `claude plugin update faro-band@faro`.
+
 ## 2.4.2 — 2026-12-16
 
 - **Faro animado.** En la app de escritorio, VS Code y el celular, el faro de la barra es un SVG animado: el haz amarillo barre con un RM, rojo y rápido con un BUG, la lámpara ámbar late si FARO espera algo, apagado con olas sin trabajo y con niebla fuera de un workspace. La terminal, que no dibuja SVG, sigue con el PNG.

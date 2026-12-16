@@ -35,7 +35,9 @@ Un proyecto cambia el faro por sus propios íconos en una sola carpeta, `.faro-b
 
 Para cada estado la barra usa el ícono del estado, si no `logo`, y si no el faro de FARO. Un SVG propio puede animarse; no puede usar scripts, y no debe pasar de 128 KB. Archivos con otros nombres se ignoran. Sin la carpeta, la barra toma el logo de `.claude/faro-logo.png`, la ubicación de la versión 2.4.1. La carpeta está fuera de `context/`: no forma parte del contrato ni la revisa el doctor.
 
-Debajo, cuatro botones despliegan una lista por vez:
+En una ventana ancha la barra ordena por importancia, de arriba hacia abajo: el RM o BUG en curso destacado en su color, la espera de `waitingOn`, el recorrido, una línea tenue con proyecto, versión y estado, y una fila con todos los botones.
+
+En esa fila, cuatro botones despliegan una lista por vez, seguidos de **Actualizar** y **Ocultar**:
 
 | Botón | Lista |
 | --- | --- |
