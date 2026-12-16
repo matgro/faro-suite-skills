@@ -184,6 +184,17 @@ class ProjectFilesTests(unittest.TestCase):
         self.assertIn("documento dentro de un expediente: context/incidents/informe.pdf", output)
         self.assertNotIn("captura.png", output)
 
+    def test_sources_keep_their_original_name(self) -> None:
+        self.materialize_current()
+        self.store("fuentes/Planilla Cliente (1).xlsx", b"recibida")
+        self.store("media/demo.mp4", b"video")
+        self.index("| 2026-12-15 | fuentes/Planilla Cliente (1).xlsx | DF-005 | Planilla del cliente | Cliente |")
+        output = self.diagnose()
+        self.assertNotIn("nombre fuera de formato: fuentes/", output)
+        self.assertIn("nombre fuera de formato: media/demo.mp4", output)
+        self.store("fuentes/sin-fila.xlsx", b"otra")
+        self.assertIn("sin fila en el índice: fuentes/sin-fila.xlsx", self.diagnose())
+
     def test_functional_pdf_rule_versions_the_pdf(self) -> None:
         text = (FARO / "faro-documentacion-funcional/SKILL.md").read_text(encoding="utf-8")
         self.assertIn("context/entregables/", text)

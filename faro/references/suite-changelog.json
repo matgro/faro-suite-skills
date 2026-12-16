@@ -2,6 +2,14 @@
   "schemaVersion": 1,
   "releases": [
     {
+      "version": "2.3.2",
+      "changes": [
+        "El material de context/fuentes conserva el nombre con el que llegó; su fila en context/archivos.md sigue siendo obligatoria. entregables y media mantienen el formato fijo.",
+        "faro-doctor deja de avisar nombres fuera de formato en context/fuentes. Conserva el contrato de workspace 2.0.0."
+      ],
+      "renamedSkills": {}
+    },
+    {
       "version": "2.3.1",
       "changes": [
         "Todo PDF o documento generado para el proyecto va a context/entregables, se haya enviado o no; el destinatario se anota sólo cuando la persona lo indica. Ningún PDF va dentro de un expediente.",
