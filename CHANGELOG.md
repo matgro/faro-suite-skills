@@ -2,6 +2,17 @@
 
 Este historial registra cambios de la suite distribuida, no aprobaciones de proyectos. La versión del paquete es independiente de la versión del contrato de workspace.
 
+## 2.3.2 — 2026-12-15
+
+- **Nombre libre en `context/fuentes/`.** El material recibido conserva el nombre con el que llegó. Su fila en `context/archivos.md` sigue siendo obligatoria y lleva la fecha de recepción, el ID y quién lo mandó. `entregables/` y `media/` mantienen el formato fijo.
+- `faro-doctor` deja de avisar "nombre fuera de formato" para lo que está en `fuentes/`; sigue avisando archivos sin fila, subcarpetas y duplicados.
+- Actualiza `faro` y `faro-doctor` a `2.3.2`; las demás skills no cambian.
+
+### Actualización desde 2.3.1
+
+1. Obtener `v2.3.2`, verificar procedencia, inventario y checksums; comparar y confirmar el reemplazo completo de `faro/`.
+2. No requiere migrar ni reinicializar workspaces; conserva el contrato `2.0.0`.
+
 ## 2.3.1 — 2026-12-15
 
 - **Guarda todo PDF generado.** FARO no puede saber si un archivo se envió, así que distinguir lo entregado de lo no entregado no servía. Ahora todo PDF o documento generado para el proyecto va a `context/entregables/`, y el destinatario se anota sólo cuando la persona lo indica.

@@ -101,6 +101,7 @@ def inspect_project_files(root: Path, config: dict) -> list[str]:
     previous = policy.get("previousVersionsDirectory")
     previous = root / previous if previous else None
     deliverables = previous.parent if previous else None
+    free_names = [root / relative for relative in policy.get("freeNameDirectories", [])]
     warnings: list[str] = []
     stored: list[Path] = []
     for folder in folders:
@@ -145,7 +146,7 @@ def inspect_project_files(root: Path, config: dict) -> list[str]:
         if path.parent not in folders and path.parent != previous:
             warnings.append(f"archivo en una subcarpeta: {relative}")
         parts = _name_parts(path.name)
-        if parts is None:
+        if parts is None and not any(path.is_relative_to(base) for base in free_names):
             warnings.append(f"nombre fuera de formato: {relative}")
         if rows is None:
             continue

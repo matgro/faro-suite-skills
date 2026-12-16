@@ -1,7 +1,7 @@
 ---
 name: faro
 description: Use when the user invokes FARO or works in a FARO workspace - initialize, resume, diagnose, requirements, bugs, incidents, analysis, development, QA, validation, delivery, closure or retro. [FARO v2.2.0]
-version: 2.3.1
+version: 2.3.2
 author: Hermes Agent
 license: MIT
 metadata:
@@ -116,7 +116,7 @@ Durante inicialización se formula una sola consulta agrupada para identidad/tip
 | `available`; cambio elegible según [Trayecto abreviado](references/abbreviated-track.md) y autorización explícita de la cadena | `faro-req-analisis-tecnico` y siguientes en orden | Fases encadenadas hasta validación o detención con checkpoint; entrega y cierre siguen separados. |
 | Pedido explícito de retro o de revisar cómo funcionó FARO en la sesión | `faro-retro` | Propuestas de mejora de la suite en un archivo fuera del workspace; sin cambios en proyecto ni suite. |
 | Commit, PR, release, despliegue o rollback explícito | `faro-entrega` | Acción externa explícitamente autorizada y evidencia durable; nunca cierra por sí sola el work item. |
-| Generar, modificar, guardar, registrar u ordenar PDF, documentos, imágenes, audios, videos o material recibido en `available` | Aplicar [Archivos del proyecto](references/project-files.md); si es el PDF de un DF, `faro-documentacion-funcional` | Archivo con nombre canónico y fila en `context/archivos.md`; al modificar, versión siguiente y la anterior en `versiones-anteriores/`; ordenar, renombrar o borrar existentes sólo con autorización, sin RM ni workflow artificial. |
+| Generar, modificar, guardar, registrar u ordenar PDF, documentos, imágenes, audios, videos o material recibido en `available` | Aplicar [Archivos del proyecto](references/project-files.md); si es el PDF de un DF, `faro-documentacion-funcional` | Archivo con nombre canónico, salvo en `fuentes/`, que conserva el recibido, y fila en `context/archivos.md`; al modificar, versión siguiente y la anterior en `versiones-anteriores/`; ordenar, renombrar o borrar existentes sólo con autorización, sin RM ni workflow artificial. |
 | Consulta sin cambio de artefacto en `available` | Responder desde el contrato | Sin creación artificial de flujo. |
 | Consulta, definición o corrección de vocabulario sin cambio funcional en `available` | Aplicar política transversal de glosario | Consultar o mantener `context/glossary.md` según evidencia y permiso de escritura; sin RM, workflow ni seguimiento remoto artificial. |
 
