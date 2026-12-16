@@ -2,6 +2,15 @@
   "schemaVersion": 1,
   "releases": [
     {
+      "version": "2.4.0",
+      "changes": [
+        "Incorpora faro/claude-code/faro-band, una barra opcional para Claude Code que muestra encima del prompt el código del proyecto en el gestor, su nombre, la versión de FARO y el RM o BUG en curso. Sólo lee el workspace; no consulta el gestor ni muestra estado o conteos.",
+        "faro-inicializacion ofrece instalar la barra al terminar, faro-doctor informa si está instalada, desactivada o desactualizada y el router la menciona una vez por sesión si falta. Se instala sólo con un sí explícito y nunca en otro agente.",
+        "Conserva el contrato de workspace 2.0.0 y no exige migración."
+      ],
+      "renamedSkills": {}
+    },
+    {
       "version": "2.3.2",
       "changes": [
         "El material de context/fuentes conserva el nombre con el que llegó; su fila en context/archivos.md sigue siendo obligatoria. entregables y media mantienen el formato fijo.",

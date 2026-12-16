@@ -1,0 +1,8 @@
+{
+  "name": "faro-band",
+  "version": "2.4.0",
+  "description": "Barra de FARO en Claude Code: proyecto, código, versión y el RM o BUG en curso.",
+  "author": { "name": "FARO Suite" },
+  "license": "MIT",
+  "types": "./types/index.d.ts"
+}

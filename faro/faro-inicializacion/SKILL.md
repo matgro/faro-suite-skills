@@ -1,7 +1,7 @@
 ---
 name: faro-inicializacion
 description: Use when initializing a FARO workspace contract.
-version: 2.2.0
+version: 2.4.0
 author: Hermes Agent
 license: MIT
 metadata:
@@ -47,6 +47,7 @@ Antes de crear o reparar archivos, ejecutar con el intérprete Python disponible
 4. Leer la configuración canónica central y materializar `context/` como parte de sus cuatro directorios requeridos: `context/`, `context/requirements/`, `context/requirements/functional/` y `context/requirements/work-items/`. Crear los siete archivos obligatorios desde sus fuentes declaradas: `AGENTS.md`, `context/faro-workspace.json`, `context/stats.json`, `context/README.md`, `context/requirements/project-profile.md`, `context/requirements/requirements-catalog.md` y `context/requirements/functional-documents-catalog.md`. El manifiesto local sólo declara versión, origen y esos siete artefactos; no copia política. Reemplazar marcadores sólo con hechos o respuestas humanas y conservar `PENDIENTE`/`null` cuando falte una decisión. No crear unidades, documentos funcionales, incidentes, reservas, `workflow.json` ni un registro de migración. **Completo:** estructura v2 vacía, catálogos canónicos y contenido ajeno de AGENTS preservado.
 5. Registrar en `stats.json` `schemaVersion: 2` y `contractVersion` desde la configuración contractual central, pero `faro.version` desde `references/suite-provenance.json`: versión del paquete y versión del contrato son autoridades independientes aunque hoy coincidan. Registrar fecha UTC ISO-8601 con zona y exactamente `state: initializing`. El índice incluye el root y sólo fuentes confirmadas. Escribir respuestas confirmadas en el perfil, manteniendo en `null` todo tipo remoto, workflow, campo, actividad, estimación o asignación que no haya sido observado y confirmado; inicializar no acredita defaults de Jira/Azure DevOps/Plane. Con seguimiento `REQUIRED`, entregar el adaptador del proveedor para descubrir y verificar su configuración. Si está `OFF` o pendiente, elegir una ruta única por evidencia: Laravel/API con `composer.json` → `faro-arq-laravel`; .NET/C# con `.sln`, `.csproj` o `global.json` → `faro-arq-dotnet`; móvil → `faro-arq-mobile`; otro stack confirmado → `faro-arq-generica`. **Completo:** estado, índice, catálogos, manifiesto y perfil concuerdan sin inventar configuración remota.
 6. Ejecutar `python -B <skills-root>/faro/faro-doctor/scripts/doctor.py --root <root> --strict` antes de cerrar y exigir código 0. Esta comprobación local incluye coherencia de la suite y de `nextRoute` si hay workflow; no acredita procedencia remota, para la que se usa además `--verify-suite-origin`. No marcar `available`; esa transición pertenece a la arquitectura. **Completo:** el reporte identifica archivos creados/preservados, decisiones pendientes y handoff.
+7. Si el agente es Claude Code, aplicar [Barra FARO para Claude Code](../references/claude-code-band.md): si `faro-band@faro` no está instalada, preguntar con una opción cerrada si se instala la barra que muestra código, nombre, versión de FARO y RM/BUG en curso. Instalar sólo con un sí explícito, ejecutando los dos comandos de la referencia; un no se respeta y no bloquea. En otro agente, omitir este paso. **Completo:** la barra quedó instalada, rechazada o no aplica, sin cambios en el workspace.
 
 ## Invariantes
 
@@ -67,4 +68,5 @@ Antes de crear o reparar archivos, ejecutar con el intérprete Python disponible
 - [ ] No se creó workflow, unidad, incidente ni registro de migración, y ningún default remoto no verificado quedó acreditado.
 - [ ] Seguimiento, proveedor y documentación funcional están confirmados o explícitamente pendientes.
 - [ ] El estado sigue siendo `initializing` hasta que arquitectura complete su evidencia.
+- [ ] En Claude Code se ofreció la barra FARO una vez y sólo se instaló con un sí explícito.
 - [ ] Se indicó un único handoff o bloqueo real.
