@@ -2,6 +2,14 @@
   "schemaVersion": 1,
   "releases": [
     {
+      "version": "2.4.2",
+      "changes": [
+        "En la app de escritorio, VS Code y el celular, el faro de la barra es un SVG animado según el estado: el haz amarillo barre con un RM, rojo y rápido con un BUG, la lámpara ámbar late si FARO espera algo, apagado con olas sin trabajo y con niebla fuera de un workspace. La terminal sigue con el PNG.",
+        "Los íconos propios del proyecto van en una sola carpeta, .faro-band/ en la raíz, con nombres fijos: logo para todos los estados o rm, bug, espera, libre y niebla, en SVG o PNG. Sin la carpeta se sigue leyendo .claude/faro-logo.png. Conserva el contrato de workspace 2.0.0 y no exige migración."
+      ],
+      "renamedSkills": {}
+    },
+    {
       "version": "2.4.1",
       "changes": [
         "La barra de Claude Code suma un faro mascota que cambia de luz según el estado: amarillo con un RM, rojo con un BUG, ámbar titilando si FARO espera algo, apagado sin trabajo y entre niebla fuera de un workspace.",

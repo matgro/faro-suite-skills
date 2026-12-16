@@ -1,26 +1,33 @@
 import { atom, read, update } from 'claude-code'
 import type { EngineInterface, Register } from 'claude-code'
 
-import type { FaroBand, ListItem, ListName, Mood } from '../types'
+import type { FaroBand, Icon, ListItem, ListName, Mood, ProjectIcons } from '../types'
 
-// Barra de FARO encima del prompt. Un faro mascota cambia de luz según el
-// estado: amarillo con un RM, rojo con un BUG, ámbar titilando si FARO espera
-// algo, apagado sin trabajo y entre niebla fuera de un workspace. Si el proyecto
-// tiene logo propio (.claude/faro-logo.png) va ese en lugar del faro. Al lado:
+// Barra de FARO encima del prompt. Un faro mascota cambia según el estado:
+// el haz amarillo barre con un RM, rojo y rápido con un BUG, la lámpara ámbar
+// late si FARO espera algo, apagado sin trabajo y entre niebla fuera de un
+// workspace. En la app de escritorio es un SVG animado; en la terminal, un PNG.
+// Los íconos de .faro-band/ en la raíz del proyecto reemplazan al faro. Al lado:
 // nombre, código, versión, estado del proyecto y el recorrido del RM o BUG.
 // Cuatro botones despliegan work items, DF, entregables y media; tocar un ítem
 // escribe en el prompt el pedido de abrirlo en el panel de archivos.
 // Sólo lee archivos del workspace; no escribe nada ni consulta el gestor.
 
-const band = atom({ plugin: 'faro-band', key: 'band' } as const, null, { shape: 'band-3' })
+const band = atom({ plugin: 'faro-band', key: 'band' } as const, null, { shape: 'band-4' })
 const isHidden = atom({ plugin: 'faro-band', key: 'isHidden' } as const, false)
 const blink = atom({ plugin: 'faro-band', key: 'blink' } as const, false)
 const openList = atom({ plugin: 'faro-band', key: 'openList' } as const, null)
 
 /** Columnas desde las que la barra usa tres renglones. */
 const WIDE_MIN_COLUMNS = 70
-/** Logo propio del proyecto, fuera de context/ para no tocar el contrato. */
-const PROJECT_LOGO = '.claude/faro-logo.png'
+/** Carpeta de íconos propios del proyecto, fuera de context/ para no tocar el contrato. */
+const ICONS_DIR = '.faro-band'
+/** Nombres fijos de los íconos propios: uno para todos los estados o uno por estado. */
+const ICON_NAMES = ['logo', 'rm', 'bug', 'espera', 'libre', 'niebla'] as const
+/** Ubicación anterior del logo, leída sólo si no hay .faro-band/. */
+const LEGACY_LOGO = '.claude/faro-logo.png'
+/** Lo más que la barra acepta de un SVG. */
+const SVG_MAX = 131072
 
 /** Ciclo de un RM o BUG: la ruta siguiente del workflow marca el tramo actual. */
 const STEPS: readonly { label: string; routes: readonly string[] }[] = [
@@ -178,6 +185,22 @@ async function files($: EngineInterface, root: string, folder: string): Promise<
     .map(name => ({ label: name, path: `${folder}/${name}` }))
 }
 
+/** Íconos de .faro-band/ por nombre fijo; sin la carpeta, el logo de .claude/faro-logo.png. */
+async function projectIcons($: EngineInterface, root: string): Promise<ProjectIcons> {
+  const names = new Set((await entries($, `${root}/${ICONS_DIR}`, 'file')).map(file => file.name))
+  if (names.size === 0) {
+    const legacy = await png($, `${root}/${LEGACY_LOGO}`)
+    return legacy !== null ? { logo: { svg: null, png: legacy } } : {}
+  }
+  const icons: ProjectIcons = {}
+  for (const name of ICON_NAMES) {
+    const svg = names.has(`${name}.svg`) ? await readText($, `${root}/${ICONS_DIR}/${name}.svg`, SVG_MAX) : null
+    const image = names.has(`${name}.png`) ? await png($, `${root}/${ICONS_DIR}/${name}.png`) : null
+    if (svg !== null || image !== null) icons[name] = { svg, png: image }
+  }
+  return icons
+}
+
 function stepOf(route: string | null): number | null {
   if (route === null) return null
   const index = STEPS.findIndex(step => step.routes.includes(route))
@@ -192,7 +215,7 @@ async function load($: EngineInterface): Promise<FaroBand> {
 
   const projectSuite = await suiteVersion($, `${root}/.claude/skills/faro/SKILL.md`)
   const version = projectSuite ?? (await suiteVersion($, `${configDir}/skills/faro/SKILL.md`))
-  const projectLogo = await png($, `${root}/${PROJECT_LOGO}`)
+  const icons = await projectIcons($, root)
 
   const empty: FaroBand = {
     mood: 'niebla',
@@ -202,7 +225,7 @@ async function load($: EngineInterface): Promise<FaroBand> {
     projectName: folder,
     projectCode: null,
     projectState: null,
-    projectLogo,
+    icons,
     workItemId: null,
     workItemTitle: null,
     phase: null,
@@ -255,8 +278,10 @@ async function refresh($: EngineInterface): Promise<void> {
 }
 
 export const register: Register = on => {
-  // Las variantes del faro, leídas una vez por sesión.
+  // Las variantes del faro, leídas una vez por sesión: PNG para la terminal,
+  // SVG animado para las demás superficies.
   const mascot: Partial<Record<Mood | 'espera-off', string>> = {}
+  const mascotSvg: Partial<Record<Mood, string>> = {}
   let isWaiting = false
 
   on('session.start', async ($, e, next) => {
@@ -264,6 +289,10 @@ export const register: Register = on => {
     for (const name of ['rm', 'bug', 'espera', 'espera-off', 'libre', 'niebla'] as const) {
       const image = await png($, `${$.plugin.root}/assets/faro-${name}.png`)
       if (image !== null) mascot[name] = image
+    }
+    for (const name of ['rm', 'bug', 'espera', 'libre', 'niebla'] as const) {
+      const svg = await readText($, `${$.plugin.root}/assets/faro-${name}.svg`, SVG_MAX)
+      if (svg !== null) mascotSvg[name] = svg
     }
     await refresh($)
     isWaiting = (await read($, band))?.mood === 'espera'
@@ -287,12 +316,39 @@ export const register: Register = on => {
       return next(e)
     }
 
-    const { Box, Button, Image, Text } = $.ui.resolve(e)
-    const isOff = data.mood === 'espera' && (await read($, blink))
-    // El logo del proyecto reemplaza al faro; sin logo, el faro según el estado.
-    const face = data.projectLogo ?? mascot[isOff ? 'espera-off' : data.mood] ?? null
-    const faceKey = data.projectLogo !== null ? 'logo-proyecto' : 'faro'
-    const faceAlt = data.projectLogo !== null ? data.projectName : 'FARO'
+    const elements = $.ui.resolve(e)
+    const { Box, Button, Image, Text } = elements
+    const Svg = 'Svg' in elements ? elements.Svg : null
+
+    // El ícono propio del estado, o si no `logo`, reemplaza al faro. Un SVG va
+    // donde la superficie lo dibuja; la terminal toma el PNG.
+    const custom: Icon | undefined = data.icons[data.mood] ?? data.icons.logo
+    const isCustom = custom !== undefined && ((Svg !== null && custom.svg !== null) || custom.png !== null)
+    const faceKey = isCustom ? 'icono-proyecto' : 'faro'
+    const faceAlt = isCustom ? data.projectName : 'FARO'
+    let faceSvg: string | null = null
+    let face: string | null = null
+    if (isCustom) {
+      faceSvg = Svg !== null ? custom.svg : null
+      face = faceSvg === null ? custom.png : null
+    } else if (Svg !== null && mascotSvg[data.mood] !== undefined) {
+      faceSvg = mascotSvg[data.mood] ?? null
+    } else {
+      const isOff = data.mood === 'espera' && (await read($, blink))
+      face = mascot[isOff ? 'espera-off' : data.mood] ?? null
+    }
+    const drawFace = (isNarrow: boolean) => {
+      if (faceSvg !== null && Svg !== null) {
+        const size = isNarrow ? 18 : 52
+        return <Svg key={faceKey} source={faceSvg} alt={faceAlt} width={size} height={size} isInteractive />
+      }
+      if (face === null) return null
+      return isNarrow ? (
+        <Image key={faceKey} source={{ png: face }} columns={2} rows={1} alt={faceAlt} />
+      ) : (
+        <Image key={faceKey} source={{ png: face }} columns={6} rows={3} alt={faceAlt} />
+      )
+    }
     const color = MOOD_COLOR[data.mood]
 
     const version = data.suiteVersion
@@ -328,7 +384,7 @@ export const register: Register = on => {
     if (e.props.bodyColumns < WIDE_MIN_COLUMNS || e.props.maxRows < 3) {
       return (
         <Box flexDirection="row" gap={1}>
-          {face !== null && <Image key={faceKey} source={{ png: face }} columns={2} rows={1} alt={faceAlt} />}
+          {drawFace(true)}
           <Text bold>{title}</Text>
           <Text color={color}>{data.workItemId ?? work}</Text>
           {waiting}
@@ -385,7 +441,7 @@ export const register: Register = on => {
 
     return (
       <Box flexDirection="row" gap={2}>
-        {face !== null && <Image key={faceKey} source={{ png: face }} columns={6} rows={3} alt={faceAlt} />}
+        {drawFace(false)}
         <Box flexDirection="column">
           <Box flexDirection="row" gap={1}>
             <Text bold>{title}</Text>

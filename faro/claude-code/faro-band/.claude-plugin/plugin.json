@@ -1,6 +1,6 @@
 {
   "name": "faro-band",
-  "version": "2.4.1",
+  "version": "2.4.2",
   "description": "Barra de FARO en Claude Code: faro mascota según el estado, proyecto, código, versión y el recorrido del RM o BUG en curso.",
   "author": { "name": "FARO Suite" },
   "license": "MIT",

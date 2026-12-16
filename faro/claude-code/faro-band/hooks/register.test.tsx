@@ -66,20 +66,31 @@ const PROPS = {
   view: {},
 }
 
-/** El motor de prueba: archivos del workspace y, si se pide, el logo del proyecto. */
-function engine(on: On, files: Record<string, string>, projectLogo = false) {
+type Extra = {
+  /** Archivos de .faro-band/ por nombre; un .png se lee como imagen. */
+  icons?: Record<string, string>
+  /** Si existe .claude/faro-logo.png, la ubicación anterior del logo. */
+  legacyLogo?: boolean
+}
+
+/** El motor de prueba: archivos del workspace, los del mod y los íconos propios. */
+function engine(on: On, files: Record<string, string>, extra: Extra = {}) {
+  const icons = extra.icons ?? {}
   on('session.start', (_, e) => ({ cwd: e.cwd }))
   on('session.root', () => ({ value: ROOT }))
   on('env.get', (_, e) => ({ value: e.name === 'HOME' ? '/home/u' : undefined }))
   on('fs.list', (_, e) => {
-    const list = DIRS[e.path ?? '']
+    const iconDir = Object.keys(icons).map(name => ({ name, kind: 'file' as const }))
+    const list = e.path === `${ROOT}/.faro-band` && iconDir.length > 0 ? iconDir : DIRS[e.path ?? '']
     if (list === undefined) throw Object.assign(new Error('ENOENT'), { code: 'ENOENT' })
     return { value: list.map(entry => ({ ...entry, size: 0, mtimeMs: 0, isLink: false })) }
   })
   on('fs.read', (_, e) => {
-    const isMascot = /\/assets\/faro-[a-z-]+\.png$/.test(e.path)
-    const isProjectLogo = projectLogo && e.path === `${ROOT}/.claude/faro-logo.png`
-    if (isMascot || isProjectLogo) return { value: { base64: PNG_1X1 } }
+    if (/\/assets\/faro-[a-z-]+\.png$/.test(e.path)) return { value: { base64: PNG_1X1 } }
+    if (/\/assets\/faro-[a-z-]+\.svg$/.test(e.path)) return { value: '<svg>faro de FARO</svg>' }
+    if (extra.legacyLogo && e.path === `${ROOT}/.claude/faro-logo.png`) return { value: { base64: PNG_1X1 } }
+    const icon = icons[e.path.replace(`${ROOT}/.faro-band/`, '')]
+    if (icon !== undefined) return { value: e.path.endsWith('.png') ? { base64: PNG_1X1 } : icon }
     const text = files[e.path]
     if (text === undefined) throw Object.assign(new Error('ENOENT'), { code: 'ENOENT' })
     return { value: text }
@@ -87,6 +98,11 @@ function engine(on: On, files: Record<string, string>, projectLogo = false) {
 }
 
 type Ui = { find: (q: { type: 'Text'; text: RegExp }) => Promise<{ text: string } | undefined> }
+
+/** El SVG que dibuja la barra (un Svg no conserva su key). */
+async function svgSource(ui: { find: (q: { type: 'Svg' }) => Promise<{ props?: { source?: string } } | undefined> }) {
+  return (await ui.find({ type: 'Svg' }))?.props?.source
+}
 
 async function text(ui: Ui, pattern: RegExp) {
   return (await ui.find({ type: 'Text', text: pattern }))?.text
@@ -161,23 +177,63 @@ test('en una barra angosta usa un solo renglón', async ($, on) => {
   await ui.unmount()
 })
 
-test('el logo del proyecto reemplaza al faro', async ($, on) => {
-  engine(on, FILES, true)
-  await $.session.start({ cwd: ROOT, surface: 'desktop', isInteractive: true })
-
-  const ui = await $.ui.mount({ ...BAND, surface: 'desktop', props: PROPS })
-  expect(await ui.find({ type: 'Image', key: 'logo-proyecto' })).toBeDefined()
-  expect(await ui.find({ type: 'Image', key: 'faro' })).toBeUndefined()
-  await ui.unmount()
-})
-
-test('sin logo del proyecto muestra el faro', async ($, on) => {
+test('en la app de escritorio el faro es un SVG animado y en la terminal un PNG', async ($, on) => {
   engine(on, FILES)
   await $.session.start({ cwd: ROOT, surface: 'desktop', isInteractive: true })
 
+  const desktop = await $.ui.mount({ ...BAND, surface: 'desktop', props: PROPS })
+  expect(await svgSource(desktop)).toBe('<svg>faro de FARO</svg>')
+  expect(await desktop.find({ type: 'Image', key: 'faro' })).toBeUndefined()
+  await desktop.unmount()
+
+  // La terminal no dibuja SVG: ahí va el PNG del faro.
+  const terminal = await $.ui.mount({ ...BAND, surface: 'terminal', props: PROPS })
+  expect(await svgSource(terminal)).toBeUndefined()
+  await terminal.unmount()
+})
+
+test('un ícono de .faro-band/ para el estado reemplaza al faro', async ($, on) => {
+  engine(on, FILES, { icons: { 'rm.svg': '<svg>rm propio</svg>' } })
+  await $.session.start({ cwd: ROOT, surface: 'desktop', isInteractive: true })
+
+  const desktop = await $.ui.mount({ ...BAND, surface: 'desktop', props: PROPS })
+  expect(await svgSource(desktop)).toBe('<svg>rm propio</svg>')
+  await desktop.unmount()
+
+  // La terminal no dibuja SVG: sin rm.png, vuelve al PNG del faro.
+  const terminal = await $.ui.mount({ ...BAND, surface: 'terminal', props: PROPS })
+  expect(await svgSource(terminal)).toBeUndefined()
+  await terminal.unmount()
+})
+
+test('logo de .faro-band/ sirve para los estados sin ícono propio', async ($, on) => {
+  const bug = workflow('BUG-0003', 'faro-qa-ejecucion')
+  engine(on, { ...FILES, [`${ROOT}/context/workflow.json`]: bug }, { icons: { 'rm.svg': '<svg/>', 'logo.png': 'png' } })
+  await $.session.start({ cwd: ROOT, surface: 'desktop', isInteractive: true })
+
   const ui = await $.ui.mount({ ...BAND, surface: 'desktop', props: PROPS })
-  expect(await ui.find({ type: 'Image', key: 'faro' })).toBeDefined()
-  expect(await ui.find({ type: 'Image', key: 'logo-proyecto' })).toBeUndefined()
+  expect(await ui.find({ type: 'Image', key: 'icono-proyecto' })).toBeDefined()
+  expect(await svgSource(ui)).toBeUndefined()
+  await ui.unmount()
+})
+
+test('sin .faro-band/ toma el logo de .claude/faro-logo.png', async ($, on) => {
+  engine(on, FILES, { legacyLogo: true })
+  await $.session.start({ cwd: ROOT, surface: 'desktop', isInteractive: true })
+
+  const ui = await $.ui.mount({ ...BAND, surface: 'desktop', props: PROPS })
+  expect(await ui.find({ type: 'Image', key: 'icono-proyecto' })).toBeDefined()
+  await ui.unmount()
+})
+
+test('con .faro-band/ se ignora .claude/faro-logo.png', async ($, on) => {
+  const bug = workflow('BUG-0003', 'faro-qa-ejecucion')
+  engine(on, { ...FILES, [`${ROOT}/context/workflow.json`]: bug }, { icons: { 'rm.svg': '<svg/>' }, legacyLogo: true })
+  await $.session.start({ cwd: ROOT, surface: 'desktop', isInteractive: true })
+
+  const ui = await $.ui.mount({ ...BAND, surface: 'desktop', props: PROPS })
+  expect(await svgSource(ui)).toBe('<svg>faro de FARO</svg>')
+  expect(await ui.find({ type: 'Image', key: 'icono-proyecto' })).toBeUndefined()
   await ui.unmount()
 })
 

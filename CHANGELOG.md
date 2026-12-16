@@ -2,6 +2,19 @@
 
 Este historial registra cambios de la suite distribuida, no aprobaciones de proyectos. La versión del paquete es independiente de la versión del contrato de workspace.
 
+## 2.4.2 — 2026-12-16
+
+- **Faro animado.** En la app de escritorio, VS Code y el celular, el faro de la barra es un SVG animado: el haz amarillo barre con un RM, rojo y rápido con un BUG, la lámpara ámbar late si FARO espera algo, apagado con olas sin trabajo y con niebla fuera de un workspace. La terminal, que no dibuja SVG, sigue con el PNG.
+- **Íconos propios en una carpeta.** El proyecto pone sus íconos en `.faro-band/` en la raíz, con nombres fijos: `logo` para todos los estados o `rm`, `bug`, `espera`, `libre` y `niebla`, en `.svg` o `.png`. Lo que falta toma el faro de FARO. Sin la carpeta se sigue leyendo `.claude/faro-logo.png`.
+- Actualiza `faro` y el mod `faro-band` a `2.4.2`; las demás skills no cambian.
+
+### Actualización desde 2.4.1
+
+1. Obtener `v2.4.2`, verificar procedencia, inventario y checksums; comparar y confirmar el reemplazo completo de `faro/`.
+2. No requiere migrar ni reinicializar workspaces; conserva el contrato `2.0.0`.
+3. Actualizar la barra con `claude plugin marketplace update faro` y `claude plugin update faro-band@faro`.
+4. Opcional: mover `.claude/faro-logo.png` a `.faro-band/logo.png`.
+
 ## 2.4.1 — 2026-12-16
 
 - **Faro mascota.** La barra de Claude Code muestra el faro de la suite con la luz según el estado: amarillo con un RM, rojo con un BUG, ámbar titilando si FARO espera algo, apagado sin trabajo y entre niebla fuera de un workspace.

@@ -1,6 +1,12 @@
 /** Luz del faro mascota: RM, BUG, esperando algo, sin trabajo o sin FARO. */
 export type Mood = 'rm' | 'bug' | 'espera' | 'libre' | 'niebla'
 
+/** Un ícono propio en SVG o PNG (base64); null el formato que falte. */
+export type Icon = { svg: string | null; png: string | null }
+
+/** Íconos de .faro-band/: `logo` para todos los estados o uno por estado. */
+export type ProjectIcons = Partial<Record<'logo' | Mood, Icon>>
+
 /** Un archivo o expediente de una lista; tocarlo lo cita en el prompt. */
 export type ListItem = { label: string; path: string }
 
@@ -21,8 +27,8 @@ export type FaroBand = {
   projectCode: string | null
   /** stats.json → state: new, initializing, available o disabled. */
   projectState: string | null
-  /** .claude/faro-logo.png del proyecto, en base64; null si no tiene. */
-  projectLogo: string | null
+  /** Íconos propios del proyecto, de .faro-band/ (o .claude/faro-logo.png). */
+  icons: ProjectIcons
   /** RM, BUG, TEC o INC de workflow.workItemRef; null si no hay uno en curso. */
   workItemId: string | null
   workItemTitle: string | null
