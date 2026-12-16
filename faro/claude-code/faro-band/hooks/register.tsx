@@ -1,17 +1,63 @@
 import { atom, read, update } from 'claude-code'
 import type { EngineInterface, Register } from 'claude-code'
 
-import type { FaroBand } from '../types'
+import type { FaroBand, ListItem, ListName, Mood } from '../types'
 
-// Barra de FARO encima del prompt: logo, proyecto, código del gestor, versión
-// de la suite y el RM/BUG en curso. Sólo lee archivos del workspace; no
-// escribe nada ni consulta el gestor externo.
+// Barra de FARO encima del prompt. Un faro mascota cambia de luz según el
+// estado: amarillo con un RM, rojo con un BUG, ámbar titilando si FARO espera
+// algo, apagado sin trabajo y entre niebla fuera de un workspace. Si el proyecto
+// tiene logo propio (.claude/faro-logo.png) va ese en lugar del faro. Al lado:
+// nombre, código, versión, estado del proyecto y el recorrido del RM o BUG.
+// Cuatro botones despliegan work items, DF, entregables y media; tocar un ítem
+// escribe en el prompt el pedido de abrirlo en el panel de archivos.
+// Sólo lee archivos del workspace; no escribe nada ni consulta el gestor.
 
-/** Columnas desde las que la barra usa la tira apaisada. */
-const WIDE_MIN_COLUMNS = 100
-
-const band = atom({ plugin: 'faro-band', key: 'band' } as const, null)
+const band = atom({ plugin: 'faro-band', key: 'band' } as const, null, { shape: 'band-3' })
 const isHidden = atom({ plugin: 'faro-band', key: 'isHidden' } as const, false)
+const blink = atom({ plugin: 'faro-band', key: 'blink' } as const, false)
+const openList = atom({ plugin: 'faro-band', key: 'openList' } as const, null)
+
+/** Columnas desde las que la barra usa tres renglones. */
+const WIDE_MIN_COLUMNS = 70
+/** Logo propio del proyecto, fuera de context/ para no tocar el contrato. */
+const PROJECT_LOGO = '.claude/faro-logo.png'
+
+/** Ciclo de un RM o BUG: la ruta siguiente del workflow marca el tramo actual. */
+const STEPS: readonly { label: string; routes: readonly string[] }[] = [
+  { label: 'ingeniería', routes: ['faro-req-ingenieria'] },
+  { label: 'análisis', routes: ['faro-req-analisis-tecnico'] },
+  { label: 'desarrollo', routes: ['faro-req-desarrollo', 'faro-ux'] },
+  { label: 'QA', routes: ['faro-qa-ejecucion'] },
+  { label: 'validación', routes: ['faro-req-validacion'] },
+  { label: 'cierre', routes: ['faro-cierre', 'faro-entrega'] },
+]
+
+/** Ítems que una lista muestra; el resto se resume en una línea. */
+const LIST_MAX = 30
+
+const LISTS: readonly { name: ListName; label: string }[] = [
+  { name: 'workItems', label: 'Work items' },
+  { name: 'df', label: 'DF' },
+  { name: 'entregables', label: 'Entregables' },
+  { name: 'media', label: 'Media' },
+]
+
+const NO_LISTS: Record<ListName, ListItem[]> = { workItems: [], df: [], entregables: [], media: [] }
+
+const MOOD_COLOR: Record<Mood, string> = {
+  rm: '#FFC96B',
+  bug: '#FF6B5B',
+  espera: '#FFA62B',
+  libre: 'gray',
+  niebla: 'gray',
+}
+
+const STATE_COLOR: Record<string, string> = {
+  available: 'green',
+  initializing: '#FFA62B',
+  new: '#FFA62B',
+  disabled: 'gray',
+}
 
 type Json = Record<string, unknown>
 
@@ -34,12 +80,32 @@ async function readJson($: EngineInterface, path: string): Promise<Json | null> 
   }
 }
 
+/** Un PNG en base64; null si falta. */
+async function png($: EngineInterface, path: string): Promise<string | null> {
+  try {
+    return (await $.fs.read(path, { as: 'bytes' })).base64
+  } catch {
+    return null
+  }
+}
+
 function pick(obj: unknown, key: string): unknown {
   return obj !== null && typeof obj === 'object' ? (obj as Json)[key] : undefined
 }
 
 function str(value: unknown): string | null {
   return typeof value === 'string' && value.trim() !== '' ? value.trim() : null
+}
+
+/** Etiqueta corta de un valor de workflow (texto u objeto). */
+function label(value: unknown): string | null {
+  const text = str(value)
+  if (text !== null) return text
+  for (const key of ['label', 'reason', 'type', 'kind', 'who', 'id']) {
+    const inner = str(pick(value, key))
+    if (inner !== null) return inner
+  }
+  return value !== null && value !== undefined ? 'una respuesta' : null
 }
 
 /** Primer valor no nulo de `key:` en el YAML del perfil, a la sangría dada. */
@@ -79,6 +145,45 @@ async function workItemTitle($: EngineInterface, root: string, id: string, path:
   return title.replace(new RegExp(`^${id}\\s*[-—:·]?\\s*`), '').trim() || null
 }
 
+/** Entradas de una carpeta; vacía si no existe. */
+async function entries($: EngineInterface, path: string, kind: 'file' | 'dir') {
+  try {
+    return (await $.fs.list(path)).filter(entry => entry.kind === kind && !entry.name.startsWith('.'))
+  } catch {
+    return []
+  }
+}
+
+/** Expedientes (RM/BUG/TEC/INC o DF): una carpeta por ID, con su título.
+ * El ítem apunta al documento principal `<ID>.md`; si no está, a la carpeta. */
+async function dossiers($: EngineInterface, root: string, folder: string, pattern: RegExp): Promise<ListItem[]> {
+  const dirs = (await entries($, `${root}/${folder}`, 'dir')).filter(dir => pattern.test(dir.name))
+  const ids = dirs.map(dir => dir.name).sort((a, b) => b.localeCompare(a)).slice(0, LIST_MAX + 1)
+  const items: ListItem[] = []
+  for (const id of ids) {
+    const main = `${folder}/${id}/${id}.md`
+    const hasMain = items.length < LIST_MAX && (await readText($, `${root}/${main}`, 1)) !== null
+    const title = hasMain ? await workItemTitle($, root, id, `${folder}/${id}`) : null
+    items.push({ label: title ? `${id} ${title}` : id, path: hasMain ? main : `${folder}/${id}/` })
+  }
+  return items
+}
+
+/** Archivos de una carpeta, el más nuevo primero (los nombres empiezan con la fecha). */
+async function files($: EngineInterface, root: string, folder: string): Promise<ListItem[]> {
+  const names = (await entries($, `${root}/${folder}`, 'file')).map(file => file.name)
+  return names
+    .sort((a, b) => b.localeCompare(a))
+    .slice(0, LIST_MAX + 1)
+    .map(name => ({ label: name, path: `${folder}/${name}` }))
+}
+
+function stepOf(route: string | null): number | null {
+  if (route === null) return null
+  const index = STEPS.findIndex(step => step.routes.includes(route))
+  return index === -1 ? null : index
+}
+
 async function load($: EngineInterface): Promise<FaroBand> {
   const root = await $.session.root()
   const home = (await $.env.get('HOME')) ?? ''
@@ -87,20 +192,27 @@ async function load($: EngineInterface): Promise<FaroBand> {
 
   const projectSuite = await suiteVersion($, `${root}/.claude/skills/faro/SKILL.md`)
   const version = projectSuite ?? (await suiteVersion($, `${configDir}/skills/faro/SKILL.md`))
+  const projectLogo = await png($, `${root}/${PROJECT_LOGO}`)
+
+  const empty: FaroBand = {
+    mood: 'niebla',
+    suiteVersion: version,
+    isProjectSuite: projectSuite !== null,
+    hasWorkspace: false,
+    projectName: folder,
+    projectCode: null,
+    projectState: null,
+    projectLogo,
+    workItemId: null,
+    workItemTitle: null,
+    phase: null,
+    step: null,
+    waitingOn: null,
+    lists: NO_LISTS,
+  }
 
   const manifest = await readJson($, `${root}/context/faro-workspace.json`)
-  if (manifest === null) {
-    return {
-      suiteVersion: version,
-      isProjectSuite: projectSuite !== null,
-      hasWorkspace: false,
-      projectName: folder,
-      projectCode: null,
-      workItemId: null,
-      workItemTitle: null,
-      phase: null,
-    }
-  }
+  if (manifest === null) return empty
 
   const stats = await readJson($, `${root}/context/stats.json`)
   const profile = (await readText($, `${root}/context/requirements/project-profile.md`)) ?? ''
@@ -108,26 +220,32 @@ async function load($: EngineInterface): Promise<FaroBand> {
   const ref = pick(workflow, 'workItemRef')
   const id = str(pick(ref, 'id'))
   const path = str(pick(ref, 'path'))
+  const waitingOn = label(pick(workflow, 'waitingOn'))
   const profileName = yamlValue(profile.match(/^---\n([\s\S]*?)\n---/)?.[1] ?? '', 'project', '')
+  const isBug = id !== null && /^(BUG|INC)-/.test(id)
+
+  let mood: Mood = 'libre'
+  if (waitingOn !== null) mood = 'espera'
+  else if (id !== null) mood = isBug ? 'bug' : 'rm'
 
   return {
-    suiteVersion: version,
-    isProjectSuite: projectSuite !== null,
+    ...empty,
+    mood,
     hasWorkspace: true,
     projectName: str(pick(pick(stats, 'project'), 'name')) ?? profileName ?? folder,
     projectCode: projectCode(profile),
+    projectState: str(pick(stats, 'state')),
     workItemId: id,
     workItemTitle: id && path ? await workItemTitle($, root, id, path) : null,
     phase: str(pick(workflow, 'phase')),
-  }
-}
-
-/** Un PNG del mod, en base64; null si falta. */
-async function png($: EngineInterface, name: string): Promise<string | null> {
-  try {
-    return (await $.fs.read(`${$.plugin.root}/assets/${name}`, { as: 'bytes' })).base64
-  } catch {
-    return null
+    step: id !== null ? stepOf(str(pick(workflow, 'nextRoute'))) : null,
+    waitingOn,
+    lists: {
+      workItems: await dossiers($, root, 'context/requirements/work-items', /^(RM|BUG|TEC|INC)-\d+$/),
+      df: await dossiers($, root, 'context/requirements/functional', /^DF-\d+$/),
+      entregables: await files($, root, 'context/entregables'),
+      media: await files($, root, 'context/media'),
+    },
   }
 }
 
@@ -137,21 +255,29 @@ async function refresh($: EngineInterface): Promise<void> {
 }
 
 export const register: Register = on => {
-  // Logo cuadrado para barras angostas y tira apaisada (4:1) cuando hay ancho.
-  let logo: string | null = null
-  let wideLogo: string | null = null
+  // Las variantes del faro, leídas una vez por sesión.
+  const mascot: Partial<Record<Mood | 'espera-off', string>> = {}
+  let isWaiting = false
 
   on('session.start', async ($, e, next) => {
     const result = await next(e)
-    logo = await png($, 'logo.png')
-    wideLogo = await png($, 'logo-ancho.png')
+    for (const name of ['rm', 'bug', 'espera', 'espera-off', 'libre', 'niebla'] as const) {
+      const image = await png($, `${$.plugin.root}/assets/faro-${name}.png`)
+      if (image !== null) mascot[name] = image
+    }
     await refresh($)
+    isWaiting = (await read($, band))?.mood === 'espera'
+    // El faro titila sólo mientras FARO espera algo.
+    $.clock.every(900, () => {
+      if (isWaiting) void update($, blink, lit => !lit)
+    })
     return result
   })
 
   on('turn.complete', async ($, e, next) => {
     const result = await next(e)
     await refresh($)
+    isWaiting = (await read($, band))?.mood === 'espera'
     return result
   })
 
@@ -162,54 +288,121 @@ export const register: Register = on => {
     }
 
     const { Box, Button, Image, Text } = $.ui.resolve(e)
+    const isOff = data.mood === 'espera' && (await read($, blink))
+    // El logo del proyecto reemplaza al faro; sin logo, el faro según el estado.
+    const face = data.projectLogo ?? mascot[isOff ? 'espera-off' : data.mood] ?? null
+    const faceKey = data.projectLogo !== null ? 'logo-proyecto' : 'faro'
+    const faceAlt = data.projectLogo !== null ? data.projectName : 'FARO'
+    const color = MOOD_COLOR[data.mood]
+
     const version = data.suiteVersion
       ? `FARO ${data.suiteVersion}${data.isProjectSuite ? ' (del proyecto)' : ''}`
       : 'FARO sin instalar'
+    const title = data.projectCode ? `${data.projectCode} · ${data.projectName}` : data.projectName
 
-    const project = data.projectCode ? `${data.projectCode} · ${data.projectName}` : data.projectName
     let work: string
     if (!data.hasWorkspace) {
       work = 'sin workspace FARO en esta carpeta'
     } else if (data.workItemId) {
-      const title = data.workItemTitle ? ` ${data.workItemTitle}` : ''
-      const phase = data.phase ? ` (${data.phase})` : ''
-      work = `trabajando en ${data.workItemId}${title}${phase}`
+      work = [data.workItemId, data.workItemTitle].filter(Boolean).join(' ')
     } else {
       work = 'sin RM ni BUG en curso'
     }
 
+    const state =
+      data.projectState !== null ? (
+        <Text color={STATE_COLOR[data.projectState] ?? 'gray'}>● {data.projectState}</Text>
+      ) : null
+    const waiting =
+      data.waitingOn !== null ? (
+        <Text color={MOOD_COLOR.espera} bold>
+          ⏳ espera: {data.waitingOn}
+        </Text>
+      ) : null
     const buttons = [
       <Button key="refresh" label="Actualizar" onPress={() => refresh($)} />,
       <Button key="hide" label="Ocultar" onPress={() => update($, isHidden, () => true)} />,
     ]
-    const workText = <Text color={data.workItemId ? undefined : 'gray'}>{work}</Text>
 
-    // Con ancho de sobra: tira apaisada a la izquierda y dos renglones de datos.
-    if (wideLogo !== null && e.props.bodyColumns >= WIDE_MIN_COLUMNS && e.props.maxRows >= 3) {
+    // Angosta: un renglón con el faro chico.
+    if (e.props.bodyColumns < WIDE_MIN_COLUMNS || e.props.maxRows < 3) {
       return (
-        <Box flexDirection="row" gap={2}>
-          <Image key="logo-ancho" source={{ png: wideLogo }} columns={24} rows={3} alt="FARO" />
-          <Box flexDirection="column" justifyContent="center">
-            <Box flexDirection="row" gap={1}>
-              <Text bold>{project}</Text>
-              <Text dimColor>· {version}</Text>
-            </Box>
-            <Box flexDirection="row" gap={1}>
-              {workText}
-              {buttons}
-            </Box>
-          </Box>
+        <Box flexDirection="row" gap={1}>
+          {face !== null && <Image key={faceKey} source={{ png: face }} columns={2} rows={1} alt={faceAlt} />}
+          <Text bold>{title}</Text>
+          <Text color={color}>{data.workItemId ?? work}</Text>
+          {waiting}
+          {buttons}
         </Box>
       )
     }
 
-    return (
+    const shown = await read($, openList)
+    const listButtons = data.hasWorkspace ? (
       <Box flexDirection="row" gap={1}>
-        {logo !== null && <Image key="logo" source={{ png: logo }} columns={2} rows={1} alt="FARO" />}
-        <Text bold>{project}</Text>
-        <Text dimColor>· {version} ·</Text>
-        {workText}
-        {buttons}
+        {LISTS.map(list => (
+          <Button
+            key={`lista-${list.name}`}
+            label={`${list.label} ${shown === list.name ? '▴' : '▾'}`}
+            onPress={() => update($, openList, open => (open === list.name ? null : list.name))}
+          />
+        ))}
+      </Box>
+    ) : null
+
+    let listBody = null
+    if (data.hasWorkspace && shown !== null) {
+      const items = data.lists[shown]
+      const name = LISTS.find(list => list.name === shown)?.label ?? shown
+      listBody = (
+        <Box flexDirection="column">
+          {items.length === 0 && <Text dimColor>sin {name.toLowerCase()} en este workspace</Text>}
+          {items.slice(0, LIST_MAX).map(item => (
+            <Button
+              key={`item-${item.path}`}
+              label={item.label}
+              onPress={() => $.prompt.fill({ text: `Abrí @${item.path} en el panel`, mode: 'insert' })}
+            />
+          ))}
+          {items.length > LIST_MAX && <Text dimColor>… y más en la carpeta</Text>}
+        </Box>
+      )
+    }
+
+    const current = data.step
+    const track =
+      current !== null ? (
+        <Box flexDirection="row" gap={1}>
+          {STEPS.map((step, index) => (
+            <Text color={index < current ? 'green' : index === current ? color : 'gray'} bold={index === current}>
+              {step.label} {index < current ? '●' : index === current ? '◉' : '○'}
+            </Text>
+          ))}
+        </Box>
+      ) : (
+        <Text dimColor>{data.phase !== null ? `fase: ${data.phase}` : ' '}</Text>
+      )
+
+    return (
+      <Box flexDirection="row" gap={2}>
+        {face !== null && <Image key={faceKey} source={{ png: face }} columns={6} rows={3} alt={faceAlt} />}
+        <Box flexDirection="column">
+          <Box flexDirection="row" gap={1}>
+            <Text bold>{title}</Text>
+            <Text dimColor>· {version}</Text>
+            {state}
+          </Box>
+          <Box flexDirection="row" gap={1}>
+            <Text color={color} bold={data.workItemId !== null}>
+              {work}
+            </Text>
+            {waiting}
+            {buttons}
+          </Box>
+          {track}
+          {listButtons}
+          {listBody}
+        </Box>
       </Box>
     )
   })

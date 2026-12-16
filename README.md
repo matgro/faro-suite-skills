@@ -62,7 +62,7 @@ Generated PDFs and documents, material received from third parties and generated
 
 ### FARO band for Claude Code
 
-In Claude Code, an optional band above the prompt shows the project code in the work tracker (Jira key, Plane identifier or Azure DevOps project), the project name, the FARO version and the RM or BUG being worked on. It only reads the workspace: it never queries the tracker or shows status, priority or counts. Initialization offers to install it, doctor reports whether it is installed, disabled or outdated, and nothing is installed without an explicit yes. It installs offline from the installed suite:
+In Claude Code, an optional band above the prompt shows a lighthouse mascot whose light follows the state (yellow for an RM, red for a BUG, blinking amber while FARO waits, dark when idle, fogged outside a workspace), replaced by the project's own logo when `.claude/faro-logo.png` exists, the project code in the work tracker (Jira key, Plane identifier or Azure DevOps project), the project name and state, the FARO version, and the RM or BUG being worked on with its path through the lifecycle. Four buttons list work items, DF, deliverables and media; picking one writes a request in the prompt to open it in the side file pane. It only reads the workspace: it never queries the tracker or shows status, priority or counts. Initialization offers to install it, doctor reports whether it is installed, disabled or outdated, and nothing is installed without an explicit yes. It installs offline from the installed suite:
 
 ```bash
 claude plugin marketplace add <skills-root>/faro/claude-code
@@ -150,7 +150,7 @@ faro/                         Runtime suite
 ├── faro-cambio-seguimiento/  Switch a project between Jira, Azure DevOps and Plane
 ├── faro-migracion-jira-plane/ Verified Jira Cloud to Plane copy
 ├── azure-devops-rest-v7/     Azure DevOps REST v7.1 capability
-└── claude-code/faro-band/    Optional Claude Code band (project, version, work item)
+└── claude-code/faro-band/    Optional Claude Code band (mascot, project, version, work item)
 
 bootstrap/SKILL.md            Agent-guided installation and safe update
 manifest.json                 Suite contract and complete skill inventory

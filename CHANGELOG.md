@@ -2,6 +2,20 @@
 
 Este historial registra cambios de la suite distribuida, no aprobaciones de proyectos. La versión del paquete es independiente de la versión del contrato de workspace.
 
+## 2.4.1 — 2026-12-16
+
+- **Faro mascota.** La barra de Claude Code muestra el faro de la suite con la luz según el estado: amarillo con un RM, rojo con un BUG, ámbar titilando si FARO espera algo, apagado sin trabajo y entre niebla fuera de un workspace.
+- **Logo propio del proyecto.** Si el proyecto tiene `.claude/faro-logo.png`, la barra lo muestra en lugar del faro; si no, muestra el faro. Queda fuera de `context/`, así que no cambia el contrato ni lo revisa el doctor.
+- **Más estado en la barra.** El estado del proyecto (`available`, `initializing`…) con color, la espera de `workflow.waitingOn` resaltada y el recorrido del RM o BUG por ingeniería, análisis, desarrollo, QA, validación y cierre según `nextRoute`. Sigue siendo de sólo lectura.
+- **Listas en la barra.** Cuatro botones despliegan work items, DF, entregables y media del workspace. Tocar un ítem escribe `Abrí @<ruta> en el panel` en el cuadro de mensaje y, al enviarlo, el agente lo abre en el panel de archivos; work items y DF apuntan a su documento principal. La barra no abre ni modifica archivos.
+- Actualiza `faro` y el mod `faro-band` a `2.4.1`; las demás skills no cambian.
+
+### Actualización desde 2.4.0
+
+1. Obtener `v2.4.1`, verificar procedencia, inventario y checksums; comparar y confirmar el reemplazo completo de `faro/`.
+2. No requiere migrar ni reinicializar workspaces; conserva el contrato `2.0.0`.
+3. Si la barra ya estaba instalada, actualizarla con `claude plugin marketplace update faro` y `claude plugin update faro-band@faro`.
+
 ## 2.4.0 — 2026-12-15
 
 - **Barra FARO en Claude Code.** Un mod opcional, `faro/claude-code/faro-band`, muestra encima del prompt el código del proyecto en el gestor (clave de Jira, identificador de Plane o proyecto de Azure DevOps), el nombre, la versión de FARO y el RM o BUG en curso con su título y fase. Sólo lee el workspace: no consulta el gestor ni muestra estado, prioridad o conteos, que siguen perteneciendo al gestor.

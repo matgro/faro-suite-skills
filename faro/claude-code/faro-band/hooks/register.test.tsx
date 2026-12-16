@@ -2,6 +2,7 @@ import type { On } from 'claude-code'
 import { expect, test } from 'claude-code/testing'
 
 const ROOT = '/work/proyecto'
+const SKILL = '/home/u/.claude/skills/faro/SKILL.md'
 
 const PROFILE = `---
 project: Proyecto Demo
@@ -19,14 +20,36 @@ work_tracking:
 # Perfil
 `
 
+function workflow(id: string | null, nextRoute: string | null, waitingOn: unknown = null): string {
+  const ref = id === null ? null : { id, path: `context/requirements/work-items/${id}` }
+  return JSON.stringify({ phase: 'desarrollo', workItemRef: ref, nextRoute, waitingOn })
+}
+
 const FILES: Record<string, string> = {
-  '/home/u/.claude/skills/faro/SKILL.md': '---\nname: faro\nversion: 2.4.0\n---\n# FARO\n',
+  [SKILL]: '---\nname: faro\nversion: 2.4.1\n---\n# FARO\n',
   [`${ROOT}/context/faro-workspace.json`]: '{"schemaVersion":2,"contractVersion":"2.0.0"}',
-  [`${ROOT}/context/stats.json`]: '{"project":{"name":"Proyecto Demo"}}',
+  [`${ROOT}/context/stats.json`]: '{"project":{"name":"Proyecto Demo"},"state":"available"}',
   [`${ROOT}/context/requirements/project-profile.md`]: PROFILE,
-  [`${ROOT}/context/workflow.json`]:
-    '{"phase":"desarrollo","workItemRef":{"id":"RM-0012","path":"context/requirements/work-items/RM-0012"}}',
+  [`${ROOT}/context/workflow.json`]: workflow('RM-0012', 'faro-req-desarrollo'),
   [`${ROOT}/context/requirements/work-items/RM-0012/RM-0012.md`]: '# RM-0012 — Exportar informe mensual\n',
+  [`${ROOT}/context/requirements/work-items/BUG-0003/BUG-0003.md`]: '# BUG-0003 — Totales duplicados\n',
+  [`${ROOT}/context/requirements/functional/DF-001/DF-001.md`]: '# DF-001 — Alta de clientes\n',
+}
+
+/** Carpetas del workspace para las listas. */
+const DIRS: Record<string, { name: string; kind: 'file' | 'dir' }[]> = {
+  [`${ROOT}/context/requirements/work-items`]: [
+    { name: 'RM-0012', kind: 'dir' },
+    { name: 'BUG-0003', kind: 'dir' },
+    { name: 'TEC-0004', kind: 'dir' },
+    { name: 'README.md', kind: 'file' },
+  ],
+  [`${ROOT}/context/requirements/functional`]: [{ name: 'DF-001', kind: 'dir' }],
+  [`${ROOT}/context/entregables`]: [
+    { name: '2026-11-02_RM-0012_informe.pdf', kind: 'file' },
+    { name: '2026-12-01_DF-001_alta-clientes.pdf', kind: 'file' },
+    { name: 'versiones-anteriores', kind: 'dir' },
+  ],
 }
 
 const PNG_1X1 =
@@ -43,33 +66,67 @@ const PROPS = {
   view: {},
 }
 
-function engine(on: On, files: Record<string, string>) {
+/** El motor de prueba: archivos del workspace y, si se pide, el logo del proyecto. */
+function engine(on: On, files: Record<string, string>, projectLogo = false) {
   on('session.start', (_, e) => ({ cwd: e.cwd }))
   on('session.root', () => ({ value: ROOT }))
   on('env.get', (_, e) => ({ value: e.name === 'HOME' ? '/home/u' : undefined }))
+  on('fs.list', (_, e) => {
+    const list = DIRS[e.path ?? '']
+    if (list === undefined) throw Object.assign(new Error('ENOENT'), { code: 'ENOENT' })
+    return { value: list.map(entry => ({ ...entry, size: 0, mtimeMs: 0, isLink: false })) }
+  })
   on('fs.read', (_, e) => {
-    if (e.path.endsWith('/assets/logo.png') || e.path.endsWith('/assets/logo-ancho.png')) {
-      return { value: { base64: PNG_1X1 } }
-    }
+    const isMascot = /\/assets\/faro-[a-z-]+\.png$/.test(e.path)
+    const isProjectLogo = projectLogo && e.path === `${ROOT}/.claude/faro-logo.png`
+    if (isMascot || isProjectLogo) return { value: { base64: PNG_1X1 } }
     const text = files[e.path]
     if (text === undefined) throw Object.assign(new Error('ENOENT'), { code: 'ENOENT' })
     return { value: text }
   })
 }
 
-test('muestra código, proyecto, versión y el RM en curso', async ($, on) => {
+type Ui = { find: (q: { type: 'Text'; text: RegExp }) => Promise<{ text: string } | undefined> }
+
+async function text(ui: Ui, pattern: RegExp) {
+  return (await ui.find({ type: 'Text', text: pattern }))?.text
+}
+
+test('con un RM muestra proyecto, estado, el RM y su recorrido', async ($, on) => {
   engine(on, FILES)
   await $.session.start({ cwd: ROOT, surface: 'desktop', isInteractive: true })
 
   for (const surface of ['terminal', 'desktop'] as const) {
     const ui = await $.ui.mount({ ...BAND, surface, props: PROPS })
-    expect((await ui.find({ type: 'Text', text: /DEMO/ }))?.text).toBe('DEMO · Proyecto Demo')
-    expect((await ui.find({ type: 'Text', text: /FARO/ }))?.text).toBe('· FARO 2.4.0')
-    expect((await ui.find({ type: 'Text', text: /RM-0012/ }))?.text).toBe(
-      'trabajando en RM-0012 Exportar informe mensual (desarrollo)',
-    )
+    expect(await text(ui, /DEMO/)).toBe('DEMO · Proyecto Demo')
+    expect(await text(ui, /FARO/)).toBe('· FARO 2.4.1')
+    expect(await text(ui, /available/)).toBe('● available')
+    expect(await text(ui, /RM-0012/)).toBe('RM-0012 Exportar informe mensual')
+    expect(await text(ui, /análisis/)).toBe('análisis ●')
+    expect(await text(ui, /desarrollo/)).toBe('desarrollo ◉')
+    expect(await text(ui, /^QA/)).toBe('QA ○')
     await ui.unmount()
   }
+})
+
+test('con un BUG muestra el BUG', async ($, on) => {
+  engine(on, { ...FILES, [`${ROOT}/context/workflow.json`]: workflow('BUG-0003', 'faro-qa-ejecucion') })
+  await $.session.start({ cwd: ROOT, surface: 'desktop', isInteractive: true })
+
+  const ui = await $.ui.mount({ ...BAND, surface: 'desktop', props: PROPS })
+  expect(await text(ui, /BUG-0003/)).toBe('BUG-0003 Totales duplicados')
+  expect(await text(ui, /^QA/)).toBe('QA ◉')
+  await ui.unmount()
+})
+
+test('si FARO espera algo lo resalta', async ($, on) => {
+  const waiting = workflow('RM-0012', 'faro-req-desarrollo', { reason: 'autorización del plan' })
+  engine(on, { ...FILES, [`${ROOT}/context/workflow.json`]: waiting })
+  await $.session.start({ cwd: ROOT, surface: 'desktop', isInteractive: true })
+
+  const ui = await $.ui.mount({ ...BAND, surface: 'desktop', props: PROPS })
+  expect(await text(ui, /espera/)).toBe('⏳ espera: autorización del plan')
+  await ui.unmount()
 })
 
 test('sin workflow dice que no hay RM ni BUG en curso', async ($, on) => {
@@ -79,17 +136,18 @@ test('sin workflow dice que no hay RM ni BUG en curso', async ($, on) => {
   await $.session.start({ cwd: ROOT, surface: 'desktop', isInteractive: true })
 
   const ui = await $.ui.mount({ ...BAND, surface: 'desktop', props: PROPS })
-  expect((await ui.find({ type: 'Text', text: /en curso/ }))?.text).toBe('sin RM ni BUG en curso')
+  expect(await text(ui, /en curso/)).toBe('sin RM ni BUG en curso')
+  expect(await text(ui, /análisis/)).toBeUndefined()
   await ui.unmount()
 })
 
 test('fuera de un workspace FARO lo dice', async ($, on) => {
-  engine(on, { '/home/u/.claude/skills/faro/SKILL.md': FILES['/home/u/.claude/skills/faro/SKILL.md']! })
+  engine(on, { [SKILL]: FILES[SKILL]! })
   await $.session.start({ cwd: ROOT, surface: 'desktop', isInteractive: true })
 
   const ui = await $.ui.mount({ ...BAND, surface: 'desktop', props: PROPS })
-  expect((await ui.find({ type: 'Text', text: /workspace/ }))?.text).toBe('sin workspace FARO en esta carpeta')
-  expect((await ui.find({ type: 'Text', text: /^proyecto$/ }))?.text).toBe('proyecto')
+  expect(await text(ui, /workspace/)).toBe('sin workspace FARO en esta carpeta')
+  expect(await text(ui, /^proyecto$/)).toBe('proyecto')
   await ui.unmount()
 })
 
@@ -97,10 +155,56 @@ test('en una barra angosta usa un solo renglón', async ($, on) => {
   engine(on, FILES)
   await $.session.start({ cwd: ROOT, surface: 'desktop', isInteractive: true })
 
-  const ui = await $.ui.mount({ ...BAND, surface: 'desktop', props: { ...PROPS, bodyColumns: 80 } })
-  expect((await ui.find({ type: 'Text', text: /FARO/ }))?.text).toBe('· FARO 2.4.0 ·')
-  expect((await ui.find({ type: 'Text', text: /RM-0012/ }))?.text).toBe(
-    'trabajando en RM-0012 Exportar informe mensual (desarrollo)',
-  )
+  const ui = await $.ui.mount({ ...BAND, surface: 'desktop', props: { ...PROPS, bodyColumns: 60 } })
+  expect(await text(ui, /^RM-0012$/)).toBe('RM-0012')
+  expect(await text(ui, /FARO/)).toBeUndefined()
+  await ui.unmount()
+})
+
+test('el logo del proyecto reemplaza al faro', async ($, on) => {
+  engine(on, FILES, true)
+  await $.session.start({ cwd: ROOT, surface: 'desktop', isInteractive: true })
+
+  const ui = await $.ui.mount({ ...BAND, surface: 'desktop', props: PROPS })
+  expect(await ui.find({ type: 'Image', key: 'logo-proyecto' })).toBeDefined()
+  expect(await ui.find({ type: 'Image', key: 'faro' })).toBeUndefined()
+  await ui.unmount()
+})
+
+test('sin logo del proyecto muestra el faro', async ($, on) => {
+  engine(on, FILES)
+  await $.session.start({ cwd: ROOT, surface: 'desktop', isInteractive: true })
+
+  const ui = await $.ui.mount({ ...BAND, surface: 'desktop', props: PROPS })
+  expect(await ui.find({ type: 'Image', key: 'faro' })).toBeDefined()
+  expect(await ui.find({ type: 'Image', key: 'logo-proyecto' })).toBeUndefined()
+  await ui.unmount()
+})
+
+test('los botones despliegan las listas y un ítem pide abrirse en el panel', async ($, on) => {
+  engine(on, FILES)
+  const filled: string[] = []
+  on('prompt.fill', (_, e) => {
+    filled.push(e.text)
+    return { isFilled: true, text: e.text, cursor: e.text.length }
+  })
+  await $.session.start({ cwd: ROOT, surface: 'desktop', isInteractive: true })
+
+  const ui = await $.ui.mount({ ...BAND, surface: 'desktop', props: PROPS })
+  await ui.press({ key: 'lista-workItems' })
+  expect(await ui.find({ type: 'Button', key: 'item-context/requirements/work-items/RM-0012/RM-0012.md' })).toBeDefined()
+  expect(await ui.find({ type: 'Button', key: 'item-context/requirements/work-items/BUG-0003/BUG-0003.md' })).toBeDefined()
+  expect(await ui.find({ type: 'Button', key: 'item-context/requirements/work-items/TEC-0004/' })).toBeDefined()
+
+  await ui.press({ key: 'lista-entregables' })
+  expect(await ui.find({ type: 'Button', key: 'item-context/requirements/work-items/RM-0012/RM-0012.md' })).toBeUndefined()
+  await ui.press({ key: 'item-context/entregables/2026-12-01_DF-001_alta-clientes.pdf' })
+  expect(filled).toEqual(['Abrí @context/entregables/2026-12-01_DF-001_alta-clientes.pdf en el panel'])
+
+  await ui.press({ key: 'lista-media' })
+  expect(await text(ui, /sin media/)).toBe('sin media en este workspace')
+
+  await ui.press({ key: 'lista-media' })
+  expect(await text(ui, /sin media/)).toBeUndefined()
   await ui.unmount()
 })
