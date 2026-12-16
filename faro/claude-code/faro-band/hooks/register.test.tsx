@@ -141,7 +141,7 @@ test('si FARO espera algo lo resalta', async ($, on) => {
   await $.session.start({ cwd: ROOT, surface: 'desktop', isInteractive: true })
 
   const ui = await $.ui.mount({ ...BAND, surface: 'desktop', props: PROPS })
-  expect(await text(ui, /espera/)).toBe('⏳ espera: autorización del plan')
+  expect(await text(ui, /Esperando/)).toBe('⏳ Esperando: autorización del plan')
   await ui.unmount()
 })
 

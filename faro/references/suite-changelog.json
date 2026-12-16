@@ -2,6 +2,13 @@
   "schemaVersion": 1,
   "releases": [
     {
+      "version": "2.4.3",
+      "changes": [
+        "La barra de Claude Code ordena por importancia: el RM o BUG en curso arriba y destacado, debajo la espera, el recorrido y una línea tenue con proyecto, versión y estado; Actualizar y Ocultar van en la misma fila que los botones de listas. Conserva el contrato de workspace 2.0.0 y no exige migración."
+      ],
+      "renamedSkills": {}
+    },
+    {
       "version": "2.4.2",
       "changes": [
         "En la app de escritorio, VS Code y el celular, el faro de la barra es un SVG animado según el estado: el haz amarillo barre con un RM, rojo y rápido con un BUG, la lámpara ámbar late si FARO espera algo, apagado con olas sin trabajo y con niebla fuera de un workspace. La terminal sigue con el PNG.",

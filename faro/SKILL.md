@@ -1,7 +1,7 @@
 ---
 name: faro
-description: Use when the user invokes FARO or works in a FARO workspace - initialize, resume, diagnose, requirements, bugs, incidents, analysis, development, QA, validation, delivery, closure or retro. [FARO v2.4.2]
-version: 2.4.2
+description: Use when the user invokes FARO or works in a FARO workspace - initialize, resume, diagnose, requirements, bugs, incidents, analysis, development, QA, validation, delivery, closure or retro. [FARO v2.4.3]
+version: 2.4.3
 author: Hermes Agent
 license: MIT
 metadata:

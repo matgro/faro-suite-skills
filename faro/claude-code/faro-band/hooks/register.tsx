@@ -375,6 +375,8 @@ export const register: Register = on => {
           ⏳ espera: {data.waitingOn}
         </Text>
       ) : null
+    const waitingLine =
+      data.waitingOn !== null ? <Text color={MOOD_COLOR.espera}>⏳ Esperando: {data.waitingOn}</Text> : null
     const buttons = [
       <Button key="refresh" label="Actualizar" onPress={() => refresh($)} />,
       <Button key="hide" label="Ocultar" onPress={() => update($, isHidden, () => true)} />,
@@ -394,17 +396,20 @@ export const register: Register = on => {
     }
 
     const shown = await read($, openList)
-    const listButtons = data.hasWorkspace ? (
+    // Una sola fila de botones: las listas y después Actualizar y Ocultar.
+    const actions = (
       <Box flexDirection="row" gap={1}>
-        {LISTS.map(list => (
-          <Button
-            key={`lista-${list.name}`}
-            label={`${list.label} ${shown === list.name ? '▴' : '▾'}`}
-            onPress={() => update($, openList, open => (open === list.name ? null : list.name))}
-          />
-        ))}
+        {data.hasWorkspace &&
+          LISTS.map(list => (
+            <Button
+              key={`lista-${list.name}`}
+              label={`${list.label} ${shown === list.name ? '▴' : '▾'}`}
+              onPress={() => update($, openList, open => (open === list.name ? null : list.name))}
+            />
+          ))}
+        {buttons}
       </Box>
-    ) : null
+    )
 
     let listBody = null
     if (data.hasWorkspace && shown !== null) {
@@ -435,28 +440,27 @@ export const register: Register = on => {
             </Text>
           ))}
         </Box>
-      ) : (
-        <Text dimColor>{data.phase !== null ? `fase: ${data.phase}` : ' '}</Text>
-      )
+      ) : data.phase !== null ? (
+        <Text dimColor>fase: {data.phase}</Text>
+      ) : null
 
+    // Jerarquía: lo que está abierto arriba y destacado; debajo lo que espera,
+    // el recorrido y el proyecto en tono menor; al final, los botones.
     return (
       <Box flexDirection="row" gap={2}>
         {drawFace(false)}
         <Box flexDirection="column">
+          <Text color={data.workItemId !== null ? color : undefined} bold={data.workItemId !== null} dimColor={data.workItemId === null}>
+            {work}
+          </Text>
+          {waitingLine}
+          {track}
           <Box flexDirection="row" gap={1}>
-            <Text bold>{title}</Text>
+            <Text dimColor>{title}</Text>
             <Text dimColor>· {version}</Text>
             {state}
           </Box>
-          <Box flexDirection="row" gap={1}>
-            <Text color={color} bold={data.workItemId !== null}>
-              {work}
-            </Text>
-            {waiting}
-            {buttons}
-          </Box>
-          {track}
-          {listButtons}
+          {actions}
           {listBody}
         </Box>
       </Box>
