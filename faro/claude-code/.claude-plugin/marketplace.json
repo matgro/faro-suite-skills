@@ -1,0 +1,14 @@
+{
+  "name": "faro",
+  "description": "Extensiones de FARO Suite para Claude Code.",
+  "owner": {
+    "name": "FARO Suite"
+  },
+  "plugins": [
+    {
+      "name": "faro-band",
+      "source": "./faro-band",
+      "description": "Barra de FARO en Claude Code: proyecto, código, versión y el RM o BUG en curso."
+    }
+  ]
+}

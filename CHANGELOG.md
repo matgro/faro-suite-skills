@@ -2,6 +2,19 @@
 
 Este historial registra cambios de la suite distribuida, no aprobaciones de proyectos. La versión del paquete es independiente de la versión del contrato de workspace.
 
+## 2.4.0 — 2026-12-15
+
+- **Barra FARO en Claude Code.** Un mod opcional, `faro/claude-code/faro-band`, muestra encima del prompt el código del proyecto en el gestor (clave de Jira, identificador de Plane o proyecto de Azure DevOps), el nombre, la versión de FARO y el RM o BUG en curso con su título y fase. Sólo lee el workspace: no consulta el gestor ni muestra estado, prioridad o conteos, que siguen perteneciendo al gestor.
+- **Se ofrece, no se impone.** `faro-inicializacion` pregunta al terminar si se instala; `faro-doctor` informa si está instalada, desactivada o con otra versión, sin que eso sea un bloqueo; el router la menciona una vez por sesión si falta. Nada se instala sin un sí explícito, y en otros agentes no se menciona.
+- Se instala sin red desde la suite instalada, como marketplace local `faro`. La guía está en `references/claude-code-band.md`.
+- Actualiza `faro`, `faro-doctor` y `faro-inicializacion` a `2.4.0`; las demás skills no cambian.
+
+### Actualización desde 2.3.2
+
+1. Obtener `v2.4.0`, verificar procedencia, inventario y checksums; comparar y confirmar el reemplazo completo de `faro/`.
+2. No requiere migrar ni reinicializar workspaces; conserva el contrato `2.0.0`.
+3. Instalar la barra es opcional y se hace aparte, con los comandos de la guía.
+
 ## 2.3.2 — 2026-12-15
 
 - **Nombre libre en `context/fuentes/`.** El material recibido conserva el nombre con el que llegó. Su fila en `context/archivos.md` sigue siendo obligatoria y lleva la fecha de recepción, el ID y quién lo mandó. `entregables/` y `media/` mantienen el formato fijo.

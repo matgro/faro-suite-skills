@@ -1,7 +1,7 @@
 ---
 name: faro
-description: Use when the user invokes FARO or works in a FARO workspace - initialize, resume, diagnose, requirements, bugs, incidents, analysis, development, QA, validation, delivery, closure or retro. [FARO v2.2.0]
-version: 2.3.2
+description: Use when the user invokes FARO or works in a FARO workspace - initialize, resume, diagnose, requirements, bugs, incidents, analysis, development, QA, validation, delivery, closure or retro. [FARO v2.4.0]
+version: 2.4.0
 author: Hermes Agent
 license: MIT
 metadata:
@@ -121,6 +121,8 @@ Durante inicialización se formula una sola consulta agrupada para identidad/tip
 | Consulta, definición o corrección de vocabulario sin cambio funcional en `available` | Aplicar política transversal de glosario | Consultar o mantener `context/glossary.md` según evidencia y permiso de escritura; sin RM, workflow ni seguimiento remoto artificial. |
 
 ## Continuidad e invariantes
+
+En Claude Code, la [Barra FARO](references/claude-code-band.md) muestra encima del prompt el código, el nombre, la versión de FARO y el RM o BUG en curso. Si al reanudar un workspace `current` no está instalada, mencionarlo una sola vez por sesión con la oferta de instalarla; no instalar sin un sí explícito ni repetir la oferta después de un no. En otro agente no se menciona.
 
 El versionado del producto se rige por [Versionado de aplicaciones](references/application-versioning.md): arquitectura identifica el mecanismo y propone la política por componente, desarrollo implementa adaptaciones autorizadas y entrega actualiza una sola versión en la fuente real y verifica sus derivados. La política confirmada vive en el perfil; no se instala un proceso automático, no se incrementa por cada commit ni se presupone autorización de despliegue.
 

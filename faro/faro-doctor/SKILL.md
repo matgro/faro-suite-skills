@@ -1,7 +1,7 @@
 ---
 name: faro-doctor
 description: Use when diagnosing an existing FARO workspace.
-version: 2.3.2
+version: 2.4.0
 author: Hermes Agent
 license: MIT
 metadata:
@@ -52,6 +52,7 @@ La salida clasifica exactamente el workspace como `absent`, `current`, `legacy-m
    Para `current`, informar también los avisos `archivos:` conforme a [Archivos del proyecto](../references/project-files.md): archivos sin fila, filas sin archivo, nombres fuera de formato en `entregables/` y `media/`, duplicados exactos, archivos fuera de lugar dentro de `context/`, documentos dentro de un expediente y versiones anteriores fuera de `versiones-anteriores/`. Son advertencias: no cambian la clasificación, no hacen fallar `--strict` y no autorizan mover, renombrar ni borrar.
 6. Resolver sin escribir: `absent` → `faro-inicializacion`; `legacy-migratable` → revisar dry-run del migrador y pedir autorización separada para `--apply`; `mixed-ambiguous` → reconciliación humana antes de migrar; `future-unsupported` → suite compatible sin downgrade; `corrupt` → reparación evidenciada sin recreación ciega; `disabled` → detener; `current` íntegro → integración, arquitectura o ruta del pedido. **Completo:** una recomendación, ninguna acción automática.
 7. Con `--check-external-skills`, leer `references/laravel-external-skills.json` y ejecutar solamente `hermes skills check <name>` para las capabilities declaradas. Informar instalada/actualizable/no verificable; no ejecutar `update`, `install` ni `--force`. Si hay actualización, recomendar el bootstrap FARO con autorización explícita para que la actualice y la audite. **Completo:** el estado externo se reporta sin modificar skills ni workspace.
+8. Si el agente es Claude Code, comprobar la [Barra FARO para Claude Code](../references/claude-code-band.md) con `claude plugin list --json`: instalada y activa, desactivada, ausente o con versión distinta de la suite. Informarlo como dato de entorno, nunca como bloqueo ni fallo de `--strict`. Si falta o está desactualizada, ofrecer instalarla o actualizarla con una pregunta cerrada; la ejecución ocurre sólo con un sí explícito, después del diagnóstico, y no toca el workspace. En otro agente, omitir. **Completo:** el informe dice el estado de la barra o que no aplica.
 
 ## Formato mínimo del informe
 
@@ -65,6 +66,7 @@ La salida clasifica exactamente el workspace como `absent`, `current`, `legacy-m
 - Repositorio, tag y commit de origen de la suite, más el resultado de checksums remotos.
 - Lista de archivos requeridos: presente, ausente o inválido.
 - Estado, proyecto, arquitectura, configuraciones de seguimiento/proveedor/DF y workflow.
+- En Claude Code, estado de la barra FARO (`faro-band@faro`): instalada, desactivada, ausente o con otra versión; en otro agente, «no aplica».
 - Faltantes, bloqueos y siguiente ruta recomendada.
 - Para legacy migrable, comando de migración dry-run explícitamente marcado “no escribe”; nunca ejecutar `--apply` desde doctor.
 
@@ -87,4 +89,5 @@ La salida clasifica exactamente el workspace como `absent`, `current`, `legacy-m
 - [ ] La suite fue cotejada contra el tag remoto y sus checksums publicados.
 - [ ] Se informó configuración de seguimiento/proveedor/DF y arquitectura sin inventar valores.
 - [ ] .NET se detectó/enrutó por evidencia y no por preferencia.
+- [ ] En Claude Code se informó el estado de la barra FARO sin instalarla por iniciativa propia.
 - [ ] La recomendación no ejecuta una reparación ni una ruta posterior.

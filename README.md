@@ -60,6 +60,17 @@ The glossary is created only when useful, sourced knowledge is available and doc
 
 Generated PDFs and documents, material received from third parties and generated media live in three folders, `context/entregables/`, `context/fuentes/` and `context/media/`, with one row per file in `context/archivos.md`. Deliverable and media file names carry the date, the originating FARO ID and a version, while received sources keep their original name; modifying a deliverable creates the next version and moves the previous one to `context/entregables/versiones-anteriores/`. Folders and index are created with the first file, so existing workspaces adopt them without a migration. No PDF or office document is stored inside a work-item dossier. Doctor reports unindexed, misnamed, misplaced or duplicated files, documents inside dossiers and stale versions as warnings and never moves them. The policy is in `faro/references/project-files.md`.
 
+### FARO band for Claude Code
+
+In Claude Code, an optional band above the prompt shows the project code in the work tracker (Jira key, Plane identifier or Azure DevOps project), the project name, the FARO version and the RM or BUG being worked on. It only reads the workspace: it never queries the tracker or shows status, priority or counts. Initialization offers to install it, doctor reports whether it is installed, disabled or outdated, and nothing is installed without an explicit yes. It installs offline from the installed suite:
+
+```bash
+claude plugin marketplace add <skills-root>/faro/claude-code
+claude plugin install faro-band@faro
+```
+
+Other agents ignore it. Details are in `faro/references/claude-code-band.md`.
+
 ### Complete refactoring, not unused extractions
 
 Analysis, development and validation share `faro/references/refactoring-completion.md`. A refactor is not complete until its real callers use the new implementation, replaced logic is retired or delegates for justified compatibility, and behavior is verified through actual entry points. A green test suite that still exercises only the old path is insufficient. Independent review and findings are recorded in the existing task and validation artifacts.
@@ -138,7 +149,8 @@ faro/                         Runtime suite
 ├── faro-int-plane/           Optional governed Plane integration (official MCP server, external)
 ├── faro-cambio-seguimiento/  Switch a project between Jira, Azure DevOps and Plane
 ├── faro-migracion-jira-plane/ Verified Jira Cloud to Plane copy
-└── azure-devops-rest-v7/     Azure DevOps REST v7.1 capability
+├── azure-devops-rest-v7/     Azure DevOps REST v7.1 capability
+└── claude-code/faro-band/    Optional Claude Code band (project, version, work item)
 
 bootstrap/SKILL.md            Agent-guided installation and safe update
 manifest.json                 Suite contract and complete skill inventory
