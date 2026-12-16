@@ -6,15 +6,38 @@
 
 | Dato | Fuente |
 | --- | --- |
-| Logo | `faro/claude-code/faro-band/assets/logo-ancho.png`, una tira 4:1 con el faro y su haz, cuando la barra tiene 100 columnas o más; si no, `assets/logo.png`, cuadrado |
+| Faro mascota | `faro/claude-code/faro-band/assets/faro-<estado>.png`, el faro de la suite con la luz según el estado (tabla siguiente) |
+| Logo del proyecto | `.claude/faro-logo.png` en la raíz del proyecto, si existe; reemplaza al faro mascota, y sin él se muestra el faro. Está fuera de `context/`, así que no forma parte del contrato ni lo revisa el doctor |
 | Código del proyecto | `project-profile.md`: `jira.project_key`, `plane.project_identifier` o `azure_devops.project`, según `work_tracking.provider` |
 | Nombre del proyecto | `context/stats.json` → `project.name`; si falta, `project` del perfil; si falta, la carpeta |
 | Versión de FARO | `version` del frontmatter de `faro/SKILL.md`: la copia del proyecto (`.claude/skills/faro/`) si existe, si no la del usuario |
-| RM o BUG en curso | `context/workflow.json` → `workItemRef.id`, con el título del documento principal y `phase` |
+| Estado del proyecto | `context/stats.json` → `state`, con color: `available` verde, `new` e `initializing` ámbar, `disabled` gris |
+| RM o BUG en curso | `context/workflow.json` → `workItemRef.id`, con el título del documento principal |
+| Recorrido | `context/workflow.json` → `nextRoute`, ubicado en ingeniería, análisis, desarrollo, QA, validación y cierre; si la ruta no es de ese ciclo, se muestra `phase` |
+| Espera | `context/workflow.json` → `waitingOn`, resaltado en ámbar |
 
-Sin `workflow.json` o con `workItemRef: null`, la barra dice que no hay RM ni BUG en curso. Fuera de un workspace FARO lo dice y muestra sólo la versión.
+| Estado | Faro |
+| --- | --- |
+| RM o TEC en curso | Haz encendido, amarillo |
+| BUG o INC en curso | Haz rojo |
+| `waitingOn` con valor | Haz ámbar que titila |
+| Workspace sin trabajo en curso | Apagado |
+| Carpeta sin workspace FARO | Entre niebla, en gris |
 
-La barra sólo lee. No escribe en el workspace, no consulta el gestor externo, no usa credenciales y no muestra estado, prioridad, asignación ni conteos: esos datos pertenecen al gestor configurado. Se actualiza al iniciar la sesión, al terminar cada turno y con su botón **Actualizar**; **Ocultar** la esconde hasta la próxima sesión.
+Debajo, cuatro botones despliegan una lista por vez:
+
+| Botón | Lista |
+| --- | --- |
+| Work items | Carpetas `RM-`, `BUG-`, `TEC-` e `INC-` de `context/requirements/work-items/`, con el título del documento principal |
+| DF | Carpetas `DF-` de `context/requirements/functional/`, con su título |
+| Entregables | Archivos de `context/entregables/`, sin `versiones-anteriores/` |
+| Media | Archivos de `context/media/` |
+
+Cada lista va del más nuevo al más viejo y muestra hasta 30 ítems. Un work item o un DF apunta a su documento principal `<ID>.md`, o a su carpeta si no lo tiene. Tocar un ítem escribe en el cuadro de mensaje `Abrí @<ruta> en el panel`: al enviarlo, el agente abre ese archivo en el panel de archivos de la app de escritorio; se puede editar antes para pedir otra cosa sobre el archivo. La barra no abre archivos ni los modifica.
+
+Con menos de 70 columnas la barra usa un solo renglón y sin listas: faro chico, nombre, RM o BUG y la espera si la hay. Fuera de un workspace FARO lo dice y muestra sólo la versión.
+
+La barra sólo lee. No escribe en el workspace, no consulta el gestor externo, no usa credenciales y no muestra estado operativo, prioridad, asignación ni conteos: esos datos pertenecen al gestor configurado. Se actualiza al iniciar la sesión, al terminar cada turno y con su botón **Actualizar**; **Ocultar** la esconde hasta la próxima sesión.
 
 ## Instalación
 

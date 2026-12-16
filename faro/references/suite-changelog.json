@@ -2,6 +2,14 @@
   "schemaVersion": 1,
   "releases": [
     {
+      "version": "2.4.1",
+      "changes": [
+        "La barra de Claude Code suma un faro mascota que cambia de luz según el estado: amarillo con un RM, rojo con un BUG, ámbar titilando si FARO espera algo, apagado sin trabajo y entre niebla fuera de un workspace.",
+        "Si el proyecto tiene .claude/faro-logo.png, la barra muestra ese logo en lugar del faro. Muestra además el estado del proyecto, la espera de workflow.waitingOn y el recorrido del RM o BUG por el ciclo según nextRoute. Cuatro botones despliegan work items, DF, entregables y media; tocar un ítem escribe en el prompt el pedido de abrirlo en el panel de archivos. Sigue siendo de sólo lectura; conserva el contrato de workspace 2.0.0 y no exige migración."
+      ],
+      "renamedSkills": {}
+    },
+    {
       "version": "2.4.0",
       "changes": [
         "Incorpora faro/claude-code/faro-band, una barra opcional para Claude Code que muestra encima del prompt el código del proyecto en el gestor, su nombre, la versión de FARO y el RM o BUG en curso. Sólo lee el workspace; no consulta el gestor ni muestra estado o conteos.",
