@@ -15,7 +15,7 @@ REQUIRED = {
     "faro", "faro-inicializacion", "faro-doctor", "faro-bootstrap-laravel", "faro-bootstrap-dotnet", "faro-arq-laravel", "faro-arq-dotnet", "faro-arq-mobile",
     "faro-arq-generica", "faro-arq-adr", "faro-arq-rfc", "faro-documentacion-funcional", "faro-req-ingenieria",
     "faro-req-analisis-tecnico", "faro-req-desarrollo", "faro-qa-ejecucion",
-    "faro-req-validacion", "faro-ux", "faro-entrega", "faro-incidentes", "faro-int-jira", "faro-int-azure-devops", "faro-int-plane",
+    "faro-req-validacion", "faro-ux", "faro-entrega", "faro-incidentes", "faro-int-jira", "faro-int-azure-devops", "faro-int-plane", "faro-int-local",
     "faro-cambio-seguimiento", "faro-migracion-jira-plane",
     "faro-cierre", "faro-retro", "azure-devops-rest-v7",
 }
@@ -180,6 +180,10 @@ def main() -> int:
     } if isinstance(conditional_files, list) else set()
     if "context/glossary.md" not in conditional_paths:
         failures.append("glosario debe ser condicional, no obligatorio")
+    if "context/seguimiento" not in conditional_paths:
+        failures.append("gestor local context/seguimiento debe ser condicional, no obligatorio")
+    if config.get("workspace", {}).get("localTrackerRoot") != "context/seguimiento":
+        failures.append("configuración FARO no declara localTrackerRoot canónico")
     if "context/faro-migration-v2.json" not in conditional_paths:
         failures.append("registro de migración v2 debe ser condicional, no obligatorio")
     if template_sources.get("glossary") != "faro/templates/glossary.md" or not (ROOT / "templates/glossary.md").is_file():
@@ -192,7 +196,7 @@ def main() -> int:
             failures.append(f"{name}: falta política transversal de glosario")
     if initialization.get("workTrackingModes") != ["OFF", "REQUIRED"]:
         failures.append("configuración FARO no declara modos de seguimiento válidos")
-    if initialization.get("workTrackingProviders") != ["JIRA", "AZURE_DEVOPS", "PLANE"]:
+    if initialization.get("workTrackingProviders") != ["JIRA", "AZURE_DEVOPS", "PLANE", "LOCAL"]:
         failures.append("configuración FARO no declara proveedores de seguimiento válidos")
     compatibility = config.get("compatibility", {})
     if not isinstance(compatibility, dict):

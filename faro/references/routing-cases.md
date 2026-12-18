@@ -22,9 +22,11 @@ Cada caso valida una única ruta especialista. No prueba la carga automática de
 | Solicitud funcional con DF habilitada | `available`; perfil DF `HABILITADA` | «agrega una regla de negocio» | `faro-documentacion-funcional` | Crear RM o código antes de identificar DF/impacto |
 | Solicitud funcional sin DF habilitada | `available`; perfil DF no habilitada; seguimiento `REQUIRED` verificado | «agrega una regla de negocio» | `faro-req-ingenieria` | Código directo, catálogo con estado o expediente fuera de `work-items/` |
 | Plane requerido inicial | `initializing`, seguimiento `REQUIRED`, proveedor `PLANE` | «continúa la inicialización» | `faro-int-plane` | Pedir la API key en el chat, guardarla en el proyecto o instalar la capability sin autorización |
+| Local requerido inicial | `initializing`, seguimiento `REQUIRED`, proveedor `LOCAL` | «continúa la inicialización» | `faro-int-local` | Pedir URL o credenciales, o editar a mano `context/seguimiento/` |
+| Activar seguimiento local | `available`, seguimiento `OFF` | «quiero seguir el trabajo local, sin Jira ni Plane» | `faro-int-local` | Crear expedientes con `OFF` o inventar un gestor fuera del script |
 | Cambio de gestor | `available`, proveedor `JIRA` | «pasemos este proyecto a Plane» | `faro-cambio-seguimiento` | Editar `provider` a mano, migrar sin preguntar o alterar expedientes congelados |
 | Copia sin cambio de gestor | Proyecto Jira y proyecto Plane existentes | «copiá las tareas de Jira a Plane» | `faro-migracion-jira-plane` | Cambiar el perfil FARO o modificar Jira |
-| Solicitud con seguimiento OFF | `available`; el pedido requiere RM/BUG/TEC y el perfil declara `OFF` | «agrega una regla de negocio» | Confirmar activación y configurar `faro-int-jira`, `faro-int-azure-devops` o `faro-int-plane` | Usar Markdown como gestor local implícito |
+| Solicitud con seguimiento OFF | `available`; el pedido requiere RM/BUG/TEC y el perfil declara `OFF` | «agrega una regla de negocio» | Confirmar activación y configurar `faro-int-jira`, `faro-int-azure-devops`, `faro-int-plane` o `faro-int-local` | Usar Markdown como gestor local implícito |
 | RM pendiente | RM con PD | «haz RM-0003» | `faro-req-ingenieria` | Planificar o implementar |
 | Plan técnico | RM autorizado | «analiza impacto» | `faro-req-analisis-tecnico` | Implementar |
 | Desarrollo autorizado | Plan `LISTO_PARA_DESARROLLO`, versión coincide | «desarrolla RM-0003» | `faro-req-desarrollo` | Commit/deploy implícito |

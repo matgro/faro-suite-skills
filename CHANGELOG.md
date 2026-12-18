@@ -2,6 +2,21 @@
 
 Este historial registra cambios de la suite distribuida, no aprobaciones de proyectos. La versión del paquete es independiente de la versión del contrato de workspace.
 
+## 2.5.0 — 2026-12-18
+
+- **Seguimiento local, sin Jira, Azure DevOps ni Plane.** Nuevo proveedor `LOCAL` y skill `faro-int-local`. El seguimiento vive dentro del workspace, en `context/seguimiento/`: sin servicio, sin cuenta, sin credenciales. Se puede trabajar con RM, BUG, TEC e INC igual que con un gestor remoto.
+- **Un archivo por item.** Cada item es `context/seguimiento/LOCAL-NNNN.md`, con estado (`PENDING`, `DOING`, `DONE`, `CANCELLED`) e historial de cambios y comentarios. Se maneja con `faro/scripts/local_tracker.py`: `create`, `transition`, `comment`, `show` y `list`, que muestra el tablero agrupado por estado.
+- **Cierre sin red.** `freeze` lee el item local en lugar de hacer un GET remoto, exige `DONE` y guarda en el cierre una copia del item con su hash.
+- **Cambiar de gestor en las dos direcciones.** `faro-cambio-seguimiento` pasa de Jira, Azure DevOps o Plane a local y de local a cualquiera de ellos.
+- Inicialización ofrece `LOCAL` cuando no hay gestor, y `faro-doctor` lo recomienda durante la inicialización.
+- Actualiza `faro`, `faro-doctor` y `faro-inicializacion` a `2.5.0`, `faro-cambio-seguimiento` a `1.2.0`, `faro-cierre` a `1.3.0` y `faro-req-ingenieria` a `2.3.0`; `faro-qa-ejecucion`, `faro-incidentes` y `faro-req-analisis-tecnico` sólo suman la skill nueva a sus relacionadas. El mod `faro-band` pasa a `2.5.0` sólo para seguir la versión del paquete; con `LOCAL` no muestra código de proyecto.
+
+### Actualización desde 2.4.5
+
+1. Obtener `v2.5.0`, verificar procedencia, inventario y checksums; comparar y confirmar el reemplazo completo de `faro/`.
+2. No requiere migrar ni reinicializar workspaces; conserva el contrato `2.0.0`.
+3. Para pasar un proyecto a seguimiento local: «/faro cambiar gestor a local». Con seguimiento `OFF`: «/faro quiero seguir el trabajo local». Todos los agentes del proyecto necesitan `2.5.0` o posterior antes de usar `LOCAL`.
+
 ## 2.4.5 — 2026-12-16
 
 - **Mascota nueva en la barra.** La barra estrena un pez con farol, dibujado sobre el isotipo de Mefiboset. Con un RM nada y el farol amarillo barre el camino; con un BUG persigue con la mirada a un bicho rojo y el farol late; si FARO espera algo, mira hacia el texto, parpadea y saltan tres puntos ámbar; sin trabajo duerme; fuera de un workspace anda gris entre la niebla.

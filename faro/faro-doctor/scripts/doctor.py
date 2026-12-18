@@ -1156,6 +1156,8 @@ def main() -> int:
             recommendation = "faro-int-azure-devops"
         elif mode == "REQUIRED" and provider == "PLANE":
             recommendation = "faro-int-plane"
+        elif mode == "REQUIRED" and provider == "LOCAL":
+            recommendation = "faro-int-local"
         elif stack["dotnet"]:
             recommendation = "faro-arq-dotnet"
         elif stack["laravel"]:

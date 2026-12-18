@@ -1,13 +1,13 @@
 ---
 name: faro-req-analisis-tecnico
 description: Use when FARO plans an approved RM against real code.
-version: 2.2.1
+version: 2.2.2
 author: Hermes Agent
 license: MIT
 metadata:
   hermes:
     tags: [faro, requirements, technical-analysis, planning, tasks]
-    related_skills: [faro, faro-arq-adr, faro-arq-rfc, faro-req-ingenieria, faro-req-desarrollo, faro-req-validacion, faro-cierre, faro-int-jira, faro-int-azure-devops, faro-int-plane]
+    related_skills: [faro, faro-arq-adr, faro-arq-rfc, faro-req-ingenieria, faro-req-desarrollo, faro-req-validacion, faro-cierre, faro-int-jira, faro-int-azure-devops, faro-int-plane, faro-int-local]
 ---
 
 # FARO — Análisis técnico de requerimientos

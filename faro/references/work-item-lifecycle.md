@@ -6,7 +6,7 @@ FARO separa el trabajo que cambia el producto del conocimiento vigente del produ
 
 | Información | Fuente canónica |
 | --- | --- |
-| Estado operativo, prioridad, asignación, iteración y cola global | Jira, Azure DevOps o Plane configurado en el perfil; se cambia sólo con `faro-cambio-seguimiento` |
+| Estado operativo, prioridad, asignación, iteración y cola global | Jira, Azure DevOps, Plane o el gestor local (`context/seguimiento/`) configurado en el perfil; se cambia sólo con `faro-cambio-seguimiento` |
 | Solicitud, diagnóstico y alcance autorizado | Documento principal del expediente |
 | Plan, tareas y evidencia de ejecución | Archivos del mismo expediente |
 | Resultado de QA y validación | Reportes del mismo expediente |

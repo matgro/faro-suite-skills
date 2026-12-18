@@ -147,6 +147,7 @@ faro/                         Runtime suite
 ├── faro-int-jira/            Optional governed Jira integration
 ├── faro-int-azure-devops/    Optional governed Azure DevOps integration
 ├── faro-int-plane/           Optional governed Plane integration (official MCP server, external)
+├── faro-int-local/           Local work tracking inside the workspace (no external service)
 ├── faro-cambio-seguimiento/  Switch a project between Jira, Azure DevOps and Plane
 ├── faro-migracion-jira-plane/ Verified Jira Cloud to Plane copy
 ├── azure-devops-rest-v7/     Azure DevOps REST v7.1 capability
