@@ -22,6 +22,7 @@
     "workflowPath": "context/workflow.json",
     "glossaryPath": "context/glossary.md",
     "filesIndexPath": "context/archivos.md",
+    "localTrackerRoot": "context/seguimiento",
     "migrationRecordPath": "context/faro-migration-v2.json",
     "agentsPath": "AGENTS.md"
   },
@@ -52,6 +53,10 @@
     {
       "path": "context/archivos.md",
       "when": "Hay al menos un archivo que conservar en context/entregables, context/fuentes o context/media; las carpetas y el índice se crean juntos bajo demanda y su ausencia no invalida el workspace."
+    },
+    {
+      "path": "context/seguimiento",
+      "when": "El perfil declara work_tracking.provider LOCAL; guarda un Markdown LOCAL-NNNN.md por item y es la autoridad de su estado operativo. Se crea con el primer item."
     },
     {
       "path": "context/faro-migration-v2.json",
@@ -106,7 +111,7 @@
     "requiresWorkTrackingMode": true,
     "requiresFunctionalDocumentationMode": true,
     "workTrackingModes": ["OFF", "REQUIRED"],
-    "workTrackingProviders": ["JIRA", "AZURE_DEVOPS", "PLANE"],
+    "workTrackingProviders": ["JIRA", "AZURE_DEVOPS", "PLANE", "LOCAL"],
     "functionalDocumentationModes": ["HABILITADA", "DESHABILITADA"]
   }
 }

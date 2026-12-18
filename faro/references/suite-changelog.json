@@ -2,6 +2,15 @@
   "schemaVersion": 1,
   "releases": [
     {
+      "version": "2.5.0",
+      "changes": [
+        "Incorpora el proveedor de seguimiento LOCAL y la skill faro-int-local: quien no usa Jira, Azure DevOps ni Plane puede trabajar con RM, BUG, TEC e INC y llevar su seguimiento dentro del workspace, en context/seguimiento/, sin servicio, cuenta ni credenciales. Cada item es un Markdown LOCAL-NNNN.md con estado e historial, y se maneja con faro/scripts/local_tracker.py (create, transition, comment, show, list).",
+        "El item local cumple el papel del item remoto: se enlaza en el catálogo con --external-provider LOCAL y freeze lo lee en lugar de hacer un GET, exige DONE y conserva una copia con su hash en el cierre.",
+        "faro-cambio-seguimiento pasa también de un gestor remoto a LOCAL y de LOCAL a uno remoto. Inicialización ofrece LOCAL y faro-doctor lo recomienda durante la inicialización. Conserva el contrato de workspace 2.0.0 y no exige migración."
+      ],
+      "renamedSkills": {}
+    },
+    {
       "version": "2.4.5",
       "changes": [
         "La barra de Claude Code suma una mascota nueva, que queda como predeterminada: un pez con farol, dibujado sobre el isotipo de Mefiboset: nada con un RM, persigue un bicho con un BUG, espera mirando al texto, duerme sin trabajo y anda entre niebla fuera de un workspace. Un botón cambia entre el pez y el faro y la elección se recuerda entre sesiones. Los íconos propios de .faro-band/ siguen teniendo prioridad. Conserva el contrato de workspace 2.0.0 y no exige migración."

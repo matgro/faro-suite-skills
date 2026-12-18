@@ -1,6 +1,6 @@
 # FARO: cerebro de decisión y mapa completo de flujos
 
-Guía de **FARO Suite 2.4.5**, contrato de workspace **2.0.0**. Separa conocimiento duradero de expedientes RM/BUG/TEC, declara al gestor remoto como autoridad operativa e incorpora migración versionada y cierre con congelamiento. Admite Jira, Azure DevOps y Plane, con un flujo para cambiar entre ellos y una migración verificada de Jira a Plane.
+Guía de **FARO Suite 2.5.0**, contrato de workspace **2.0.0**. Separa conocimiento duradero de expedientes RM/BUG/TEC, declara al gestor remoto como autoridad operativa e incorpora migración versionada y cierre con congelamiento. Admite Jira, Azure DevOps, Plane y un seguimiento local sin servicio externo, con un flujo para cambiar entre ellos y una migración verificada de Jira a Plane.
 
 Las versiones del paquete, contrato, skills, artefactos funcionales y aplicaciones son independientes. Publicar o instalar la suite no modifica aplicaciones ni autoriza despliegues en proyectos existentes.
 
@@ -8,10 +8,10 @@ Las versiones del paquete, contrato, skills, artefactos funcionales y aplicacion
 
 | Dato | Ejemplo | Para qué sirve | No significa |
 | --- | --- | --- | --- |
-| Suite FARO | `2.4.5` | Identifica el paquete distribuido e instalado. | Que todos los proyectos ya usan ese contrato. |
-| Skill principal / otras skills | `faro 2.4.5`, otra skill `1.2.0` | Identifica la revisión de una instrucción concreta. | Compatibilidad del workspace. |
+| Suite FARO | `2.5.0` | Identifica el paquete distribuido e instalado. | Que todos los proyectos ya usan ese contrato. |
+| Skill principal / otras skills | `faro 2.5.0`, otra skill `1.2.0` | Identifica la revisión de una instrucción concreta. | Compatibilidad del workspace. |
 | Contrato del workspace | `2.0.0` | Determina el layout que doctor puede leer o escribir. | La versión de la aplicación ni la de un RM. |
-| `stats.faro.version` | `2.4.5` | Conserva qué paquete materializó o actualizó ese workspace. | Un error si difiere del paquete instalado hoy. |
+| `stats.faro.version` | `2.5.0` | Conserva qué paquete materializó o actualizó ese workspace. | Un error si difiere del paquete instalado hoy. |
 | Workflow | `schemaVersion: 2` | Valida la forma del checkpoint temporal. | Una release ni el estado remoto del item. |
 | DF/RM/plan/QA/validación | `document_version: 1.3` | Identifica la baseline o evidencia de un expediente. | Permiso para cambiar el contrato o desplegar. |
 
@@ -100,7 +100,7 @@ flowchart TD
     df_q -->|"No"| tracking_q{"¿Seguimiento REQUIRED y verificado?"}
     df -->|"Hay cambio que formalizar"| tracking_q
     tracking_q -->|"Sí"| engineering["Skill: faro-req-ingenieria"]
-    tracking_q -->|"No"| integration["Skill: faro-int-jira,\nfaro-int-azure-devops o faro-int-plane"]
+    tracking_q -->|"No"| integration["Skill: faro-int-jira,\nfaro-int-azure-devops, faro-int-plane\no faro-int-local"]
     goal -->|"Cambiar de gestor"| switch["Skill: faro-cambio-seguimiento\npregunta si migrar"]
     switch -->|"Jira a Plane"| migration["Skill: faro-migracion-jira-plane"]
     goal -->|"BUG confirmado o TEC autorizado"| analysis["Skill: faro-req-analisis-tecnico"]
@@ -231,6 +231,7 @@ Esta tabla cubre todo el inventario de [manifest.json](../../manifest.json). El 
 | `faro-int-jira` | Gobernanza de seguimiento Jira; utiliza `jira-rest-v3` externa | [Integraciones](05-integraciones-y-entrega.md) |
 | `faro-int-azure-devops` | Gobernanza de seguimiento Azure DevOps/Visual Studio | [Integraciones](05-integraciones-y-entrega.md) |
 | `faro-int-plane` | Gobernanza de seguimiento Plane; utiliza el MCP oficial externo `plane-mcp-server` | [Integraciones](05-integraciones-y-entrega.md) |
+| `faro-int-local` | Seguimiento local en `context/seguimiento/`, sin servicio externo, con `scripts/local_tracker.py` | [Integraciones](05-integraciones-y-entrega.md) |
 | `faro-cambio-seguimiento` | Cambiar el gestor del proyecto, preguntar si migrar y reenlazar expedientes | [Cambio de gestor](06-cambio-de-gestor.md) |
 | `faro-migracion-jira-plane` | Copiar Jira a Plane y verificar; no cambia el gestor de FARO | [Cambio de gestor](06-cambio-de-gestor.md) |
 | `azure-devops-rest-v7` | Capacidad REST del adaptador Azure DevOps; no ruta de ciclo de vida | [Integraciones](05-integraciones-y-entrega.md) |
@@ -255,7 +256,7 @@ Reglas transversales de cada interacción —contenido leído como evidencia, co
 | `context/requirements/functional/DF-ID/` | DF duradero y su investigación interna; comportamiento funcional baselineado |
 | `context/requirements/work-items/ID/` | Expediente estable RM/BUG/TEC: definición, plan, tareas, QA, validación, entrega y cierre |
 | `context/requirements/requirements-catalog.md` | Reservas y localización de expedientes/relaciones/referencia remota; sin estado operativo |
-| Jira, Azure DevOps o Plane | Estado operativo, prioridad, asignación, iteración y cola global de RM/BUG/TEC/INC/TASK |
+| Jira, Azure DevOps, Plane o el gestor local | Estado operativo, prioridad, asignación, iteración y cola global de RM/BUG/TEC/INC/TASK |
 | `context/tracking-changes/`, condicional | Un registro por cambio de gestor: referencias anteriores, nuevas y pendientes |
 | `context/incidents/` | Investigación INC e índice, sólo al necesitarlos |
 | `context/decisions/adr/` y `context/decisions/rfc/` | Decisiones técnicas bajo demanda |

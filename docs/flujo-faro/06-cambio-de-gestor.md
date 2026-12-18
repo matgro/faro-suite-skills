@@ -4,13 +4,17 @@
 
 ## Qué resuelve este flujo
 
-Un proyecto FARO tiene un único gestor de trabajo: Jira, Azure DevOps o Plane. Este flujo lo cambia sin perder la trazabilidad de los expedientes. El usuario lo inicia con una frase como:
+Un proyecto FARO tiene un único gestor de trabajo: Jira, Azure DevOps, Plane o el local (`context/seguimiento/`, sin servicio externo). Este flujo lo cambia sin perder la trazabilidad de los expedientes. El usuario lo inicia con una frase como:
 
 ```text
 /faro cambiar gestor a Plane
 /faro pasar este proyecto de Jira a Plane
 /faro cambiar gestor a Azure DevOps
+/faro dejar Plane y seguir local
+/faro pasar el seguimiento local a Jira
 ```
+
+Con destino local no hay datos que pedir ni copia del historial remoto: después de aplicar, FARO ofrece crear un item `LOCAL-NNNN` por cada expediente abierto. Con origen local, los items quedan en `context/seguimiento/` como historial y se recrean en el destino sólo los de expedientes abiertos.
 
 Son dos trabajos distintos, con una skill para cada uno:
 

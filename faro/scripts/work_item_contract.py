@@ -11,11 +11,13 @@ import argparse
 import base64
 import binascii
 import hashlib
+import importlib.util
 import json
 import os
 import re
 import sys
 import tempfile
+import types
 import unicodedata
 from contextlib import contextmanager
 from dataclasses import asdict, dataclass, field
@@ -75,7 +77,10 @@ PLACEHOLDER_VALUES = {
     "TBD", "TODO", "NULL", "NONE",
 }
 
-PROVIDER_PROFILE_BLOCKS = {"JIRA": "jira", "AZURE_DEVOPS": "azure_devops", "PLANE": "plane"}
+PROVIDER_PROFILE_BLOCKS = {"JIRA": "jira", "AZURE_DEVOPS": "azure_devops", "PLANE": "plane", "LOCAL": "local"}
+# Optional provider blocks: added to the profile only when that provider is chosen.
+OPTIONAL_PROVIDER_BLOCKS = {"plane": "PLANE", "local": "LOCAL"}
+LOCAL_PROVIDER = "LOCAL"
 PLANE_CLOUD_API = "https://api.plane.so"
 # Canonical type for projects whose plan or settings do not expose work item types.
 PLANE_UNTYPED = "WORK_ITEM"
@@ -311,8 +316,52 @@ def validated_external_url(value: str) -> str:
     return value
 
 
+_LOCAL_TRACKER = None
+
+
+def _local_tracker():
+    """Load local_tracker bound to this very module, so both share ContractError.
+
+    The contract may run as __main__ or be loaded under another name; a plain
+    import would bind local_tracker to a second copy of the contract.
+    """
+    global _LOCAL_TRACKER
+    if _LOCAL_TRACKER is None:
+        path = Path(__file__).resolve().with_name("local_tracker.py")
+        spec = importlib.util.spec_from_file_location(f"{__name__}_local_tracker", path)
+        if spec is None or spec.loader is None:
+            raise ContractError(f"no se pudo cargar el gestor local: {path}")
+        module = importlib.util.module_from_spec(spec)
+        # Expose exactly this module's objects, even if another copy shares __name__.
+        this = types.ModuleType("work_item_contract")
+        this.__dict__.update(globals())
+        previous = sys.modules.get("work_item_contract")
+        sys.modules["work_item_contract"] = this
+        try:
+            spec.loader.exec_module(module)
+        finally:
+            if previous is None:
+                sys.modules.pop("work_item_contract", None)
+            else:
+                sys.modules["work_item_contract"] = previous
+        _LOCAL_TRACKER = module
+    return _LOCAL_TRACKER
+
+
+def validated_item_url(provider: str, value: str) -> str:
+    """LOCAL items live in the workspace; every other provider needs an http(s) URL."""
+    if provider == LOCAL_PROVIDER:
+        value = catalog_value(value, "external-url")
+        if not safe_relative(value) or "://" in value:
+            raise ContractError("URL de item LOCAL debe ser una ruta relativa del workspace")
+        return value
+    return validated_external_url(value)
+
+
 def remote_url_identity(value: str) -> str:
     """Return a stable comparison key without changing the persisted URL."""
+    if "://" not in value and safe_relative(value.strip()):
+        return value.strip().casefold()
     parsed = urlparse(validated_external_url(value))
     host = (parsed.hostname or "").lower()
     port = parsed.port
@@ -363,6 +412,9 @@ def _path_segments(value: str) -> list[str]:
 
 def _validate_provider_item_url(provider: str, value: str, identifier: str) -> None:
     """Bind an item URL to the provider's canonical path slot, never a decoy query."""
+    if provider == LOCAL_PROVIDER:
+        _local_tracker().validate_item_path(validated_item_url(provider, value), identifier)
+        return
     parsed = urlparse(validated_external_url(value))
     if parsed.fragment:
         raise ContractError("URL remota de item no admite fragment")
@@ -542,6 +594,8 @@ def canonical_remote_id(provider: str, external_id: str) -> str:
             raise ContractError(
                 "ID remoto Plane debe ser un identificador canónico PROJECT-N en mayúsculas"
             )
+    elif provider == LOCAL_PROVIDER:
+        _local_tracker().canonical_local_id(external_id)
     else:
         raise ContractError(f"proveedor externo no permitido: {provider}")
     return external_id
@@ -1975,6 +2029,8 @@ def _profile_tracking(root: Path, entry: WorkItemEntry, *, frozen: bool = False)
         result.update(_plane_project_location(provider_scalar("project_url")))
         result["projectIdentifier"] = provider_scalar("project_identifier")
         result["apiVersion"] = provider_scalar("api_version")
+    elif provider == LOCAL_PROVIDER:
+        result["project"] = _local_tracker().PROJECT
     else:
         result["organizationUrl"] = provider_scalar("organization_url")
         result["project"] = provider_scalar("project")
@@ -2073,6 +2129,14 @@ def _derive_remote_observation(
             raise ContractError("readback Plane no contiene un tipo coherente con type_id")
         observed_state = state.get("name")
         remote_project = payload.get("project_id", payload.get("project"))
+    elif provider == LOCAL_PROVIDER:
+        if payload.get("id") != external_id:
+            raise ContractError("readback LOCAL no corresponde al item catalogado")
+        if payload.get("state") != "DONE":
+            raise ContractError(f"readback LOCAL no confirmó estado DONE: {payload.get('state')!r}")
+        remote_type = payload.get("type")
+        observed_state = payload.get("state")
+        remote_project = payload.get("project")
     else:
         raise ContractError(f"proveedor sin readback soportado: {provider}")
     if not all(isinstance(value, str) and value for value in (
@@ -2099,9 +2163,9 @@ def _validate_remote_readback_snapshot(
         or readback.get("canonicalState") != "DONE"
     ):
         raise ContractError("readback remoto no coincide con la referencia catalogada")
-    external_url = validated_external_url(str(readback.get("externalUrl", "")))
     external_id = str(readback.get("externalId", ""))
     provider = str(readback.get("provider"))
+    external_url = validated_item_url(provider, str(readback.get("externalUrl", "")))
     _validate_provider_item_url(provider, external_url, external_id)
     try:
         raw = base64.b64decode(str(readback.get("responseBodyBase64", "")), validate=True)
@@ -2134,6 +2198,11 @@ def _validate_remote_readback_snapshot(
         or remote_project.casefold() != tracking["project"].casefold()
     ):
         raise ContractError("tipo/estado/proyecto derivados no coinciden con perfil y respuesta remota")
+    if provider == LOCAL_PROVIDER:
+        # The local tracker is read from the workspace file the catalog points to.
+        if readback.get("requestUrl") != external_url:
+            raise ContractError("requestUrl del readback LOCAL debe ser la ruta del item")
+        return parse_timestamp(str(readback.get("observedAt", "")), "observedAt")
     request_url = validated_external_url(str(readback.get("requestUrl", "")))
     request_parsed = urlparse(request_url)
     external_parsed = urlparse(external_url)
@@ -2167,13 +2236,15 @@ def perform_provider_readback(root: Path, entry: WorkItemEntry) -> dict:
     if not all((entry.provider, entry.external_id, entry.external_url)):
         raise ContractError("readback remoto exige referencia externa completa")
     tracking = _profile_tracking(root, entry)
-    external_url = validated_external_url(entry.external_url or "")
-    external_id = entry.external_id or ""
-
     provider = tracking["provider"]
+    external_url = validated_item_url(provider, entry.external_url or "")
+    external_id = entry.external_id or ""
     canonical_remote_id(provider, external_id)
     _validate_provider_item_url(provider, external_url, external_id)
-    if provider == "JIRA":
+    if provider == LOCAL_PROVIDER:
+        endpoint = external_url
+        raw, payload = _local_tracker().readback_payload(root, external_id)
+    elif provider == "JIRA":
         email = os.environ.get("JIRA_EMAIL", "").strip()
         token = os.environ.get("JIRA_API_TOKEN", "").strip()
         authorized_base = os.environ.get("JIRA_BASE_URL", "").strip()
@@ -2402,16 +2473,21 @@ def validate_profile(root: Path, config: dict, issues: list[Issue]) -> None:
         issues.append(Issue("error", "profile-v2-missing", f"perfil sin front matter delimitado: {profile}"))
         return
     metadata = header.group(1)
-    # The plane block is added only when that provider is chosen; older v2 profiles lack it.
+    # Optional blocks (plane, local) are added only when that provider is chosen;
+    # older v2 profiles lack them.
     provider_blocks = ["jira", "azure_devops"]
-    plane_blocks = len(re.findall(r"^\s{2}plane:\s*$", metadata, flags=re.MULTILINE))
-    if plane_blocks or re.search(r"^\s{2}provider:\s*PLANE\s*$", metadata, flags=re.MULTILINE):
-        provider_blocks.append("plane")
-        if plane_blocks != 1:
-            issues.append(Issue(
-                "error", "profile-v2-missing",
-                f"perfil requiere bloque Plane exactamente 1 vez; encontradas {plane_blocks}",
-            ))
+    for block_name, block_provider in OPTIONAL_PROVIDER_BLOCKS.items():
+        found = len(re.findall(rf"^\s{{2}}{block_name}:\s*$", metadata, flags=re.MULTILINE))
+        chosen = re.search(
+            rf"^\s{{2}}provider:\s*{block_provider}\s*$", metadata, flags=re.MULTILINE,
+        )
+        if found or chosen:
+            provider_blocks.append(block_name)
+            if found != 1:
+                issues.append(Issue(
+                    "error", "profile-v2-missing",
+                    f"perfil requiere bloque {block_name} exactamente 1 vez; encontradas {found}",
+                ))
     expected_counts = {
         r"^work_tracking:\s*$": (1, "bloque work_tracking"),
         r"^\s{2}mode:\s*[^\s#]+\s*$": (1, "work_tracking.mode"),
@@ -3296,7 +3372,7 @@ def _register_locked(
             raise ContractError("register de RM/BUG/TEC exige proveedor, ID y URL remotos")
         provider_value = catalog_value(provider or "", "provider")
         external_id_value = catalog_value(external_id or "", "external-id")
-        external_url_value = validated_external_url(external_url or "")
+        external_url_value = validated_item_url(provider_value, external_url or "")
         if provider_value not in allowed_providers(config):
             raise ContractError(f"proveedor externo no permitido: {provider_value}")
         canonical_remote_id(provider_value, external_id_value)
@@ -3455,7 +3531,7 @@ def link_external(
         raise ContractError(f"ID de expediente inválido/no canónico: {identifier}")
     provider = catalog_value(provider, "provider")
     external_id = catalog_value(external_id, "external-id")
-    external_url = validated_external_url(external_url)
+    external_url = validated_item_url(provider, external_url)
     if provider not in allowed_providers(config):
         raise ContractError(f"proveedor externo no permitido: {provider}")
     canonical_remote_id(provider, external_id)
@@ -3470,6 +3546,10 @@ def link_external(
 def _switch_target(metadata: str, provider: str) -> dict[str, str]:
     """Read the non-secret location already configured for the destination."""
     block = PROVIDER_PROFILE_BLOCKS[provider]
+    if provider == LOCAL_PROVIDER:
+        if not re.search(rf"^  {block}:[ \t]*$", metadata, flags=re.MULTILINE):
+            raise ContractError(f"configurar primero el bloque {block} en el perfil")
+        return {"project": _local_tracker().PROJECT}
     match = re.search(rf"^  {block}:[ \t]*\n((?:    .*(?:\n|\Z))+)", metadata, flags=re.MULTILINE)
     if not match:
         raise ContractError(f"configurar primero el bloque {block} en el perfil")
@@ -3493,6 +3573,8 @@ def _switch_target(metadata: str, provider: str) -> dict[str, str]:
 def _assert_item_in_target(provider: str, target: dict[str, str], external_id: str, url: str) -> None:
     canonical_remote_id(provider, external_id)
     _validate_provider_item_url(provider, url, external_id)
+    if provider == LOCAL_PROVIDER:
+        return
     if provider == "PLANE":
         _plane_item_endpoint(target, url, external_id)
         return
