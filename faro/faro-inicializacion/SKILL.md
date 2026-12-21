@@ -1,7 +1,7 @@
 ---
 name: faro-inicializacion
 description: Use when initializing a FARO workspace contract.
-version: 2.5.0
+version: 2.6.0
 author: Hermes Agent
 license: MIT
 metadata:

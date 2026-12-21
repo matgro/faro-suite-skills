@@ -2,6 +2,18 @@
 
 Este historial registra cambios de la suite distribuida, no aprobaciones de proyectos. La versión del paquete es independiente de la versión del contrato de workspace.
 
+## 2.6.0 — 2026-12-21
+
+- **Alta ordenada en Plane.** Al crear un RM, BUG, TEC o INC, `faro-int-plane` lo ubica en un único proyecto según el componente que cambia, sugiere las iniciativas que ya existen en el workspace y pide prioridad y fechas sólo si el item queda para después. Una iniciativa es un módulo con el mismo nombre en cada proyecto que participa.
+- **Más de un proyecto por cuenta.** El bloque `plane` del perfil admite `additional_projects`, por ejemplo web y móvil. `work_item_contract.py` vincula y cierra cada item contra su propio proyecto y sigue rechazando los que no están configurados.
+- Actualiza `faro`, `faro-doctor` y `faro-inicializacion` a `2.6.0` y `faro-int-plane` a `1.2.0`; las demás skills no cambian. El mod `faro-band` pasa a `2.6.0` sólo para seguir la versión del paquete.
+
+### Actualización desde 2.5.0
+
+1. Obtener `v2.6.0`, verificar procedencia, inventario y checksums; comparar y confirmar el reemplazo completo de `faro/`.
+2. No requiere migrar ni reinicializar workspaces; conserva el contrato `2.0.0`.
+3. En cuentas con varios proyectos de desarrollo, agregar los otros en `plane.additional_projects`. Todos los agentes de ese proyecto necesitan `2.6.0` o posterior para cerrar sus items.
+
 ## 2.5.0 — 2026-12-18
 
 - **Seguimiento local, sin Jira, Azure DevOps ni Plane.** Nuevo proveedor `LOCAL` y skill `faro-int-local`. El seguimiento vive dentro del workspace, en `context/seguimiento/`: sin servicio, sin cuenta, sin credenciales. Se puede trabajar con RM, BUG, TEC e INC igual que con un gestor remoto.

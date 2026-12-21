@@ -126,6 +126,61 @@ class PlaneTests(unittest.TestCase):
         with self.assertRaisesRegex(CONTRACT.ContractError, "api_version"):
             self.read(payload, entry, PLANE_BASE_URL=base)
 
+    def add_projects(self, *lines: str) -> None:
+        text = self.profile.read_text(encoding="utf-8")
+        block = "    additional_projects:\n" + "".join(f"      {line}\n" for line in lines)
+        self.profile.write_text(text.replace("    additional_projects: {}\n", block, 1), encoding="utf-8")
+
+    def test_item_closes_against_its_own_configured_project(self) -> None:
+        other = "11111111-2222-4333-8444-555555555555"
+        entry = self.entry("https://app.plane.so/acme/browse/SHOPAPP-7/", "SHOPAPP-7")
+        payload = self.payload(identifier="SHOPAPP-7", project_id=other)
+        with self.assertRaisesRegex(CONTRACT.ContractError, "proyecto configurado"):
+            self.read(payload, entry)
+        self.http.assert_not_called()
+        self.add_projects(f"SHOPAPP: https://app.plane.so/acme/projects/{other}/issues/  # móvil")
+        readback = self.read(payload, entry)
+        self.assertIn(f"/projects/{other}/work-items/SHOPAPP-7/", readback["requestUrl"])
+        self.assertEqual(readback["mappedProject"], other)
+        CONTRACT._validate_remote_readback_snapshot(self.root, entry, readback)
+        self.assertEqual(self.read()["mappedProject"], PROJECT)
+        with self.assertRaises(CONTRACT.ContractError):
+            self.read(payload | {"project_id": PROJECT}, entry)
+        with self.assertRaisesRegex(CONTRACT.ContractError, "proyecto configurado"):
+            self.read(entry=self.entry("https://app.plane.so/acme/browse/OTHER-42/", "OTHER-42"))
+        metadata = self.profile.read_text(encoding="utf-8").split("---\n")[1]
+        target = CONTRACT._switch_target(metadata, "PLANE")
+        CONTRACT._assert_item_in_target("PLANE", target, "SHOPAPP-7", entry.external_url)
+        CONTRACT._assert_item_in_target("PLANE", target, "SHOP-42", ITEM)
+        with self.assertRaises(CONTRACT.ContractError):
+            CONTRACT._assert_item_in_target("PLANE", target, "OTHER-1", "https://app.plane.so/acme/browse/OTHER-1/")
+
+    def test_additional_projects_reject_ambiguous_or_foreign_entries(self) -> None:
+        other = "11111111-2222-4333-8444-555555555555"
+        url = f"https://app.plane.so/acme/projects/{other}/"
+        for lines in (
+            (f"APP: https://app.plane.so/other/projects/{other}/",),
+            (f"APP: https://evil.invalid/acme/projects/{other}/",),
+            (f"SHOP: {url}",), (f"APP: {CLOUD}",), (f"APP: {url}", f"WEB: {url}"),
+            (f"app: {url}",), ("APP: null",), ("APP:",),
+        ):
+            with self.subTest(lines=lines):
+                self.configure()
+                self.add_projects(*lines)
+                with self.assertRaises(CONTRACT.ContractError):
+                    self.read()
+                self.http.assert_not_called()
+
+    def test_profile_without_additional_projects_keeps_working(self) -> None:
+        text = self.profile.read_text(encoding="utf-8")
+        self.profile.write_text(text.replace("    additional_projects: {}\n", ""), encoding="utf-8")
+        self.assertEqual(self.read()["mappedProject"], PROJECT)
+
+    def test_skill_asks_project_initiative_and_scheduling_on_creation(self) -> None:
+        skill = (ROOT / "faro/faro-int-plane/SKILL.md").read_text(encoding="utf-8")
+        for rule in ("## Alta de un work item", "un único proyecto", "`additional_projects`", "iniciativa", "queda para después"):
+            self.assertIn(rule, skill)
+
     def test_project_url_must_be_canonical(self) -> None:
         for url in (
             "https://app.plane.so/acme/projects/", f"http://app.plane.so/acme/projects/{PROJECT}/",
