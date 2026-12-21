@@ -1,6 +1,6 @@
 {
   "name": "faro-band",
-  "version": "2.5.0",
+  "version": "2.6.0",
   "description": "Barra de FARO en Claude Code: pez con farol animado según el estado, proyecto, código, versión y el recorrido del RM o BUG en curso.",
   "author": { "name": "FARO Suite" },
   "license": "MIT",

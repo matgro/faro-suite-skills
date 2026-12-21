@@ -2,6 +2,14 @@
   "schemaVersion": 1,
   "releases": [
     {
+      "version": "2.6.0",
+      "changes": [
+        "faro-int-plane ordena el alta de cada work item: lo crea en un único proyecto según el componente, sugiere las iniciativas existentes de todo el workspace, que son módulos con el mismo nombre en cada proyecto, para que la persona elija una, cree otra o siga sin ninguna, y pide prioridad y fechas sólo si el item queda para después. Esa elección autoriza el módulo y los campos de ese item.",
+        "El perfil admite additional_projects en el bloque plane para cuentas con más de un proyecto de desarrollo en el mismo workspace. work_item_contract.py vincula y cierra cada item contra su propio proyecto y sigue rechazando los no configurados. Un perfil sin esa clave funciona igual. Conserva el contrato de workspace 2.0.0 y no exige migración."
+      ],
+      "renamedSkills": {}
+    },
+    {
       "version": "2.5.0",
       "changes": [
         "Incorpora el proveedor de seguimiento LOCAL y la skill faro-int-local: quien no usa Jira, Azure DevOps ni Plane puede trabajar con RM, BUG, TEC e INC y llevar su seguimiento dentro del workspace, en context/seguimiento/, sin servicio, cuenta ni credenciales. Cada item es un Markdown LOCAL-NNNN.md con estado e historial, y se maneja con faro/scripts/local_tracker.py (create, transition, comment, show, list).",

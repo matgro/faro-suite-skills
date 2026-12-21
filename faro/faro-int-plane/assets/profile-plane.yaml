@@ -1,6 +1,7 @@
   plane:
     project_url: null
     project_identifier: null
+    additional_projects: {}
     api_version: null
     type_mapping:
       RM: null

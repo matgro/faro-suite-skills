@@ -536,6 +536,43 @@ def _plane_project_location(project_url: str) -> dict[str, str]:
     }
 
 
+def _plane_projects(block: str, project_url: str, identifier: str) -> dict[str, dict[str, str]]:
+    """Map every configured project identifier to its location: the main one and additional_projects."""
+    main = _plane_project_location(project_url)
+    projects = {identifier: main}
+    lines = block.splitlines()
+    starts = [i for i, line in enumerate(lines) if re.match(r"    additional_projects:", line)]
+    if len(starts) > 1:
+        raise ContractError("perfil declara plane.additional_projects más de una vez")
+    if not starts:
+        return projects
+    inline = re.sub(r"\s+#.*$", "", lines[starts[0]].split(":", 1)[1]).strip()
+    if inline not in {"", "{}", "null"}:
+        raise ContractError("plane.additional_projects debe listar un IDENTIFICADOR: URL por línea")
+    for line in lines[starts[0] + 1:]:
+        if not line.strip():
+            continue
+        if len(line) - len(line.lstrip()) <= 4:
+            break
+        found = re.fullmatch(r"      ([A-Z][A-Z0-9]*):\s*([^\s#]+)\s*(?:#.*)?", line)
+        if not found or inline:
+            raise ContractError(f"plane.additional_projects contiene una entrada inválida: {line.strip()}")
+        name, location = found.group(1), _plane_project_location(_yaml_scalar(found.group(2)) or "")
+        if any(location[key] != main[key] for key in ("webRoot", "workspace")):
+            raise ContractError(f"plane.additional_projects.{name} no pertenece al workspace de plane.project_url")
+        if name in projects or location["project"] in {item["project"] for item in projects.values()}:
+            raise ContractError(f"plane.additional_projects.{name} repite un proyecto configurado")
+        projects[name] = location
+    return projects
+
+
+def _plane_tracking(projects: dict[str, dict[str, str]], main: str, external_id: str | None) -> dict[str, str]:
+    """Select the item's own project; an unknown prefix keeps the main one and is rejected later."""
+    prefix = (external_id or "").rsplit("-", 1)[0]
+    identifier = prefix if prefix in projects else main
+    return projects[identifier] | {"projectIdentifier": identifier}
+
+
 def _plane_item_endpoint(tracking: dict[str, str], external_url: str, external_id: str) -> str:
     """Bind the catalogued item to the configured project and return its only valid GET."""
     _url_belongs_to_service(external_url, tracking["webRoot"], "servicio Plane configurado")
@@ -544,7 +581,7 @@ def _plane_item_endpoint(tracking: dict[str, str], external_url: str, external_i
     if _path_segments(external_url) != expected or urlparse(external_url).query:
         raise ContractError("URL remota Plane no pertenece al workspace configurado")
     if external_id.rsplit("-", 1)[0] != tracking["projectIdentifier"]:
-        raise ContractError("ID remoto Plane no pertenece al project_identifier configurado")
+        raise ContractError("ID remoto Plane no pertenece a un proyecto configurado en el perfil")
     if tracking["apiVersion"] == "v1":
         # Community Edition exposes v1 only and resolves PROJECT-N at workspace level.
         return (
@@ -2026,8 +2063,9 @@ def _profile_tracking(root: Path, entry: WorkItemEntry, *, frozen: bool = False)
         result["baseUrl"] = provider_scalar("base_url")
         result["project"] = provider_scalar("project_key")
     elif provider == "PLANE":
-        result.update(_plane_project_location(provider_scalar("project_url")))
-        result["projectIdentifier"] = provider_scalar("project_identifier")
+        identifier = provider_scalar("project_identifier")
+        projects = _plane_projects("\n".join(provider_lines), provider_scalar("project_url"), identifier)
+        result.update(_plane_tracking(projects, identifier, entry.external_id))
         result["apiVersion"] = provider_scalar("api_version")
     elif provider == LOCAL_PROVIDER:
         result["project"] = _local_tracker().PROJECT
@@ -3543,7 +3581,7 @@ def link_external(
     return _link_external_locked(root, config, identifier, provider, external_id, external_url, False)
 
 
-def _switch_target(metadata: str, provider: str) -> dict[str, str]:
+def _switch_target(metadata: str, provider: str) -> dict:
     """Read the non-secret location already configured for the destination."""
     block = PROVIDER_PROFILE_BLOCKS[provider]
     if provider == LOCAL_PROVIDER:
@@ -3562,21 +3600,24 @@ def _switch_target(metadata: str, provider: str) -> dict[str, str]:
         return result
 
     if provider == "PLANE":
-        return _plane_project_location(value("project_url")) | {
-            "projectIdentifier": value("project_identifier"), "apiVersion": value("api_version"),
+        identifier = value("project_identifier")
+        return {
+            "projects": _plane_projects(match.group(1), value("project_url"), identifier),
+            "projectIdentifier": identifier, "apiVersion": value("api_version"),
         }
     if provider == "JIRA":
         return {"baseUrl": value("base_url"), "project": value("project_key")}
     return {"organizationUrl": value("organization_url"), "project": value("project")}
 
 
-def _assert_item_in_target(provider: str, target: dict[str, str], external_id: str, url: str) -> None:
+def _assert_item_in_target(provider: str, target: dict, external_id: str, url: str) -> None:
     canonical_remote_id(provider, external_id)
     _validate_provider_item_url(provider, url, external_id)
     if provider == LOCAL_PROVIDER:
         return
     if provider == "PLANE":
-        _plane_item_endpoint(target, url, external_id)
+        selected = _plane_tracking(target["projects"], target["projectIdentifier"], external_id)
+        _plane_item_endpoint(selected | {"apiVersion": target["apiVersion"]}, url, external_id)
         return
     if provider == "JIRA":
         _url_belongs_to_service(url, target["baseUrl"], "servicio Jira de destino")
