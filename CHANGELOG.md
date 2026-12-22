@@ -2,6 +2,16 @@
 
 Este historial registra cambios de la suite distribuida, no aprobaciones de proyectos. La versión del paquete es independiente de la versión del contrato de workspace.
 
+## 2.6.1 — 2026-12-22
+
+- **Barra de Claude Code en Windows y Linux.** `faro-band` toma la carpeta de configuración de `CLAUDE_CONFIG_DIR` o, si no existe, la carpeta `.claude` del usuario: en Windows dentro de `USERPROFILE` y en macOS y Linux dentro de `HOME`. Si no hay ninguna de esas variables, no busca la suite del usuario en una ruta inventada. Las rutas del proyecto aceptan barras invertidas.
+- Actualiza `faro` y el mod `faro-band` a `2.6.1`; `faro-doctor`, `faro-inicializacion` y las demás skills no cambian. Sin cambios en el contrato de workspace `2.0.0`.
+
+### Actualización desde 2.6.0
+
+1. Obtener `v2.6.1`, verificar procedencia, inventario y checksums; comparar y confirmar el reemplazo completo de `faro/`.
+2. No requiere migrar ni reinicializar workspaces.
+
 ## 2.6.0 — 2026-12-21
 
 - **Alta ordenada en Plane.** Al crear un RM, BUG, TEC o INC, `faro-int-plane` lo ubica en un único proyecto según el componente que cambia, sugiere las iniciativas que ya existen en el workspace y pide prioridad y fechas sólo si el item queda para después. Una iniciativa es un módulo con el mismo nombre en cada proyecto que participa.
