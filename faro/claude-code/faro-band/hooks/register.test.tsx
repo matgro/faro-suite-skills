@@ -36,20 +36,27 @@ const FILES: Record<string, string> = {
   [`${ROOT}/context/requirements/functional/DF-001/DF-001.md`]: '# DF-001 — Alta de clientes\n',
 }
 
-/** Carpetas del workspace para las listas. */
-const DIRS: Record<string, { name: string; kind: 'file' | 'dir' }[]> = {
-  [`${ROOT}/context/requirements/work-items`]: [
-    { name: 'RM-0012', kind: 'dir' },
-    { name: 'BUG-0003', kind: 'dir' },
-    { name: 'TEC-0004', kind: 'dir' },
-    { name: 'README.md', kind: 'file' },
-  ],
-  [`${ROOT}/context/requirements/functional`]: [{ name: 'DF-001', kind: 'dir' }],
-  [`${ROOT}/context/entregables`]: [
-    { name: '2026-11-02_RM-0012_informe.pdf', kind: 'file' },
-    { name: '2026-12-01_DF-001_alta-clientes.pdf', kind: 'file' },
-    { name: 'versiones-anteriores', kind: 'dir' },
-  ],
+/** Carpetas del workspace para las listas, bajo la raíz dada. */
+function dirsFor(root: string): Record<string, { name: string; kind: 'file' | 'dir' }[]> {
+  return {
+    [`${root}/context/requirements/work-items`]: [
+      { name: 'RM-0012', kind: 'dir' },
+      { name: 'BUG-0003', kind: 'dir' },
+      { name: 'TEC-0004', kind: 'dir' },
+      { name: 'README.md', kind: 'file' },
+    ],
+    [`${root}/context/requirements/functional`]: [{ name: 'DF-001', kind: 'dir' }],
+    [`${root}/context/entregables`]: [
+      { name: '2026-11-02_RM-0012_informe.pdf', kind: 'file' },
+      { name: '2026-12-01_DF-001_alta-clientes.pdf', kind: 'file' },
+      { name: 'versiones-anteriores', kind: 'dir' },
+    ],
+  }
+}
+
+/** Los mismos archivos bajo otra raíz (p. ej. una ruta de Windows). */
+function movedTo(root: string, files: Record<string, string>): Record<string, string> {
+  return Object.fromEntries(Object.entries(files).map(([path, text]) => [path.replace(ROOT, root), text]))
 }
 
 const PNG_1X1 =
@@ -73,18 +80,25 @@ type Extra = {
   legacyLogo?: boolean
   /** Lo que el mod guardó en sesiones anteriores. */
   store?: Record<string, unknown>
+  /** Raíz del proyecto; por defecto ROOT. */
+  root?: string
+  /** Variables de entorno visibles al mod; por defecto sólo HOME=/home/u. */
+  env?: Record<string, string>
 }
 
 /** El motor de prueba: archivos del workspace, los del mod y los íconos propios. */
 function engine(on: On, files: Record<string, string>, extra: Extra = {}) {
   const icons = extra.icons ?? {}
+  const root = extra.root ?? ROOT
+  const env = extra.env ?? { HOME: '/home/u' }
+  const dirs = dirsFor(root)
   mock.store(on, extra.store ?? {})
   on('session.start', (_, e) => ({ cwd: e.cwd }))
-  on('session.root', () => ({ value: ROOT }))
-  on('env.get', (_, e) => ({ value: e.name === 'HOME' ? '/home/u' : undefined }))
+  on('session.root', () => ({ value: root }))
+  on('env.get', (_, e) => ({ value: env[e.name] }))
   on('fs.list', (_, e) => {
     const iconDir = Object.keys(icons).map(name => ({ name, kind: 'file' as const }))
-    const list = e.path === `${ROOT}/.faro-band` && iconDir.length > 0 ? iconDir : DIRS[e.path ?? '']
+    const list = e.path === `${root}/.faro-band` && iconDir.length > 0 ? iconDir : dirs[e.path ?? '']
     if (list === undefined) throw Object.assign(new Error('ENOENT'), { code: 'ENOENT' })
     return { value: list.map(entry => ({ ...entry, size: 0, mtimeMs: 0, isLink: false })) }
   })
@@ -92,8 +106,8 @@ function engine(on: On, files: Record<string, string>, extra: Extra = {}) {
     if (/\/assets\/(pez|faro)-[a-z-]+\.png$/.test(e.path)) return { value: { base64: PNG_1X1 } }
     if (/\/assets\/pez-[a-z-]+\.svg$/.test(e.path)) return { value: '<svg>pez de FARO</svg>' }
     if (/\/assets\/faro-[a-z-]+\.svg$/.test(e.path)) return { value: '<svg>faro de FARO</svg>' }
-    if (extra.legacyLogo && e.path === `${ROOT}/.claude/faro-logo.png`) return { value: { base64: PNG_1X1 } }
-    const icon = icons[e.path.replace(`${ROOT}/.faro-band/`, '')]
+    if (extra.legacyLogo && e.path === `${root}/.claude/faro-logo.png`) return { value: { base64: PNG_1X1 } }
+    const icon = icons[e.path.replace(`${root}/.faro-band/`, '')]
     if (icon !== undefined) return { value: e.path.endsWith('.png') ? { base64: PNG_1X1 } : icon }
     const text = files[e.path]
     if (text === undefined) throw Object.assign(new Error('ENOENT'), { code: 'ENOENT' })
@@ -292,5 +306,67 @@ test('los botones despliegan las listas y un ítem pide abrirse en el panel', as
 
   await ui.press({ key: 'lista-media' })
   expect(await text(ui, /sin media/)).toBeUndefined()
+  await ui.unmount()
+})
+
+const WIN_ROOT = 'C:\\Proyectos\\demo-faro'
+const WINDOWS = { OS: 'Windows_NT', USERPROFILE: 'C:\\Users\\u' }
+const WIN_SKILL = 'C:\\Users\\u/.claude/skills/faro/SKILL.md'
+
+test('en Windows lee la suite de USERPROFILE y el proyecto con barras invertidas', async ($, on) => {
+  const files = { ...movedTo(WIN_ROOT, FILES), [WIN_SKILL]: FILES[SKILL]! }
+  engine(on, files, { root: WIN_ROOT, env: WINDOWS })
+  await $.session.start({ cwd: WIN_ROOT, surface: 'desktop', isInteractive: true })
+
+  const ui = await $.ui.mount({ ...BAND, surface: 'desktop', props: PROPS })
+  expect(await text(ui, /FARO/)).toBe('· FARO 2.4.1')
+  expect(await text(ui, /RM-0012/)).toBe('RM-0012 Exportar informe mensual')
+  await ui.unmount()
+})
+
+test('en Windows sin stats.json el nombre sale de la carpeta con barras invertidas', async ($, on) => {
+  const files = movedTo(WIN_ROOT, FILES)
+  delete files[`${WIN_ROOT}/context/stats.json`]
+  engine(on, files, { root: WIN_ROOT, env: WINDOWS })
+  await $.session.start({ cwd: WIN_ROOT, surface: 'desktop', isInteractive: true })
+
+  const ui = await $.ui.mount({ ...BAND, surface: 'desktop', props: PROPS })
+  expect(await text(ui, /demo-faro/)).toBe('DEMO · demo-faro')
+  await ui.unmount()
+})
+
+test('CLAUDE_CONFIG_DIR manda en Windows, aunque USERPROFILE tenga otra suite', async ($, on) => {
+  const custom = 'D:\\Config\\claude'
+  const files = {
+    ...movedTo(WIN_ROOT, FILES),
+    [WIN_SKILL]: FILES[SKILL]!,
+    [`${custom}/skills/faro/SKILL.md`]: '---\nname: faro\nversion: 2.5.0\n---\n# FARO\n',
+  }
+  engine(on, files, { root: WIN_ROOT, env: { ...WINDOWS, CLAUDE_CONFIG_DIR: custom } })
+  await $.session.start({ cwd: WIN_ROOT, surface: 'desktop', isInteractive: true })
+
+  const ui = await $.ui.mount({ ...BAND, surface: 'desktop', props: PROPS })
+  expect(await text(ui, /FARO/)).toBe('· FARO 2.5.0')
+  await ui.unmount()
+})
+
+test('en Linux CLAUDE_CONFIG_DIR manda sobre HOME/.claude', async ($, on) => {
+  const files = { ...FILES, '/opt/claude/skills/faro/SKILL.md': '---\nname: faro\nversion: 2.5.0\n---\n# FARO\n' }
+  engine(on, files, { env: { HOME: '/home/u', CLAUDE_CONFIG_DIR: '/opt/claude' } })
+  await $.session.start({ cwd: ROOT, surface: 'desktop', isInteractive: true })
+
+  const ui = await $.ui.mount({ ...BAND, surface: 'desktop', props: PROPS })
+  expect(await text(ui, /FARO/)).toBe('· FARO 2.5.0')
+  await ui.unmount()
+})
+
+test('sin HOME ni USERPROFILE no busca la suite en una ruta inventada', async ($, on) => {
+  const files = { ...FILES }
+  delete files[SKILL]
+  engine(on, files, { env: {} })
+  await $.session.start({ cwd: ROOT, surface: 'desktop', isInteractive: true })
+
+  const ui = await $.ui.mount({ ...BAND, surface: 'desktop', props: PROPS })
+  expect(await text(ui, /FARO/)).toBe('· FARO sin instalar')
   await ui.unmount()
 })

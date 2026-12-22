@@ -115,6 +115,11 @@ function str(value: unknown): string | null {
   return typeof value === 'string' && value.trim() !== '' ? value.trim() : null
 }
 
+/** Variable de entorno con valor no vacío; null si falta. */
+async function envValue($: EngineInterface, name: string): Promise<string | null> {
+  return str(await $.env.get(name))
+}
+
 /** Etiqueta corta de un valor de workflow (texto u objeto). */
 function label(value: unknown): string | null {
   const text = str(value)
@@ -218,14 +223,31 @@ function stepOf(route: string | null): number | null {
   return index === -1 ? null : index
 }
 
+/** Carpeta de configuración de Claude Code: CLAUDE_CONFIG_DIR, o la carpeta .claude del usuario.
+ * Como os.homedir: en Windows el usuario está en USERPROFILE, en los demás sistemas en HOME. */
+async function claudeConfigDir($: EngineInterface): Promise<string | null> {
+  const custom = await envValue($, 'CLAUDE_CONFIG_DIR')
+  if (custom !== null) return custom.replace(/[\\/]+$/, '')
+  const isWindows = (await envValue($, 'OS')) === 'Windows_NT'
+  const home = isWindows
+    ? ((await envValue($, 'USERPROFILE')) ?? (await envValue($, 'HOME')))
+    : ((await envValue($, 'HOME')) ?? (await envValue($, 'USERPROFILE')))
+  return home === null ? null : `${home.replace(/[\\/]+$/, '')}/.claude`
+}
+
+/** Última parte de la ruta del proyecto; acepta barras normales e invertidas (Windows). */
+function folderName(root: string): string {
+  return root.split(/[\\/]/).filter(Boolean).pop() ?? root
+}
+
 async function load($: EngineInterface): Promise<FaroBand> {
   const root = await $.session.root()
-  const home = (await $.env.get('HOME')) ?? ''
-  const configDir = (await $.env.get('CLAUDE_CONFIG_DIR')) ?? `${home}/.claude`
-  const folder = root.split('/').filter(Boolean).pop() ?? root
+  const configDir = await claudeConfigDir($)
+  const folder = folderName(root)
 
   const projectSuite = await suiteVersion($, `${root}/.claude/skills/faro/SKILL.md`)
-  const version = projectSuite ?? (await suiteVersion($, `${configDir}/skills/faro/SKILL.md`))
+  const userSuite = configDir === null ? null : await suiteVersion($, `${configDir}/skills/faro/SKILL.md`)
+  const version = projectSuite ?? userSuite
   const icons = await projectIcons($, root)
 
   const empty: FaroBand = {
