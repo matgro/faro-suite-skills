@@ -2,6 +2,13 @@
   "schemaVersion": 1,
   "releases": [
     {
+      "version": "2.6.1",
+      "changes": [
+        "faro-band corrige la carpeta de configuración de Claude Code en Windows y Linux: CLAUDE_CONFIG_DIR manda; sin él, la carpeta .claude del usuario sale de USERPROFILE en Windows y de HOME en los demás sistemas, como hace Claude Code. Sin esas variables ya no busca la suite en una ruta inventada, y las rutas del proyecto aceptan barras invertidas. Sin cambios en el workspace ni en el contrato 2.0.0; no exige migración."
+      ],
+      "renamedSkills": {}
+    },
+    {
       "version": "2.6.0",
       "changes": [
         "faro-int-plane ordena el alta de cada work item: lo crea en un único proyecto según el componente, sugiere las iniciativas existentes de todo el workspace, que son módulos con el mismo nombre en cada proyecto, para que la persona elija una, cree otra o siga sin ninguna, y pide prioridad y fechas sólo si el item queda para después. Esa elección autoriza el módulo y los campos de ese item.",

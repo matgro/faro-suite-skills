@@ -56,6 +56,16 @@ Con menos de 70 columnas la barra usa un solo renglón y sin listas: mascota chi
 
 La barra sólo lee el workspace y no escribe en él. Lo único que guarda es el logo elegido, en el almacén propio del mod en Claude Code. Además, no consulta el gestor externo, no usa credenciales y no muestra estado operativo, prioridad, asignación ni conteos: esos datos pertenecen al gestor configurado. Se actualiza al iniciar la sesión, al terminar cada turno y con su botón **Actualizar**; **Ocultar** la esconde hasta la próxima sesión.
 
+## Plataformas
+
+La barra es la misma en macOS, Linux y Windows. Lee la carpeta de configuración así:
+
+- `CLAUDE_CONFIG_DIR`, si está definida.
+- Si no, la carpeta `.claude` del usuario: en Windows, dentro de `USERPROFILE`; en macOS y Linux, dentro de `HOME`. Es la misma regla que usa Claude Code.
+- Si no hay ninguna de esas variables, no busca la suite del usuario y muestra «FARO sin instalar» cuando el proyecto tampoco la tiene.
+
+Las rutas del proyecto se aceptan con barras normales o invertidas, y el nombre de la carpeta se toma de la última parte de cualquiera de las dos. Las pruebas cubren Windows y Linux en `hooks/register.test.tsx`.
+
 ## Instalación
 
 Se instala desde la copia instalada de la suite, sin red, como marketplace local `faro`:
