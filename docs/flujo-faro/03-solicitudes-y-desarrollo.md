@@ -45,6 +45,29 @@ El orden es significativo: «investiga este error» va primero a incidentes aunq
 
 **Fuentes:** [Router](../../faro/SKILL.md), [casos de ruteo](../../faro/references/routing-cases.md), [contrato de requerimientos](../../faro/faro-req-ingenieria/references/process-contract.md), [ingeniería](../../faro/faro-req-ingenieria/SKILL.md), [incidentes](../../faro/faro-incidentes/SKILL.md).
 
+### ¿Funcionalidad nueva, cambio o módulo?
+
+Cuando la persona dice feature, funcionalidad o módulo, o el pedido parece agregar algo que el producto no hace, FARO busca primero si ya existe. Si la evidencia alcanza, dice qué clase es y sigue; si hay duda, pregunta antes de reservar un ID o escribir.
+
+```mermaid
+flowchart TD
+    pedido["Pedido de feature, funcionalidad o módulo"] --> buscar["Buscar en DF, catálogo, glosario y código"]
+    buscar --> clara{"¿La evidencia alcanza para clasificar?"}
+    clara -->|"No"| preguntar["Preguntar con lo encontrado y las opciones"]
+    preguntar --> clase_f{"¿Qué clase es?"}
+    clara -->|"Sí"| clase_f
+    clase_f -->|"Funcionalidad nueva"| definir["Definir alcance, reglas, casos que salen mal y conexiones"]
+    clase_f -->|"Cambio"| delta["RM con el delta"]
+    clase_f -->|"Módulo"| partir["Proponer la lista y definir una por vez"]
+    clase_f -->|"Existe sin documentar"| levantar["Levantamiento desde código, con DF habilitada"]
+    partir --> definir
+    definir --> rm["Resumen acordado, propuesto y pendiente; después RM"]
+```
+
+Tanto la funcionalidad nueva como el cambio se formalizan como RM. La definición vive en el RM y llega al DF al cerrarlo validado.
+
+**Fuente:** [funcionalidad, módulo o cambio](../../faro/references/definicion-funcionalidad.md).
+
 ## 2. Preguntar decisiones, no lo que ya puede observarse
 
 Antes de redactar o formular preguntas funcionales, leer índice, perfil, catálogo, documentos y fuentes pertinentes; inspeccionar repositorios aplicables, arquitectura, rutas/contratos, pantallas y pruebas indexadas. Buscar términos del dominio en cada repositorio disponible y registrar fuentes inaccesibles. La observación técnica no reemplaza la decisión de negocio.
@@ -80,6 +103,25 @@ Con `functional_documentation: HABILITADA`, las solicitudes funcionales pasan pr
 3. Ante duplicidad, IDs incoherentes o nota huérfana: **detenerse sin crear, actualizar, consumir ni renumerar automáticamente**. Pedir decisión humana sobre quién conserva ID y quién recibe otro.
 4. Tras esa decisión, actualizar conjuntamente nombre, front matter, título, catálogo, referencias cruzadas y nota interna. Sólo entonces reservar mediante entrada serializada en `Reservas`; nunca máximo+1 concurrente.
 5. Crear desde las plantillas y conservar identidad estable. Si no hay DF aplicable, hacer el mínimo que identifique el alcance; el resto queda `NO DEFINIDO` o `PD`.
+
+### Levantamiento desde código existente
+
+Cuando el comportamiento sólo existe en el producto, el DF no se escribe leyendo código y dándolo por regla. Se trabaja una capacidad por vez: cada comportamiento queda como hallazgo `HC-NNN` en la nota interna y una persona autorizada dictamina.
+
+```mermaid
+flowchart TD
+    capacidad["Elegir una capacidad del producto"] --> seguir["Seguir el comportamiento en el código"]
+    seguir --> hallazgo["Registrar HC-NNN y zonas sin revisar o indeterminadas"]
+    hallazgo --> dictamen{"¿Regla, defecto o accidente?"}
+    dictamen -->|"REGLA"| df_rn["RN en el DF; origen HC-NNN en la nota interna"]
+    dictamen -->|"DEFECTO"| bug["Registrar esperado y ofrecer formalizar un BUG"]
+    dictamen -->|"ACCIDENTE"| registro["Queda registrado; no entra al DF"]
+    dictamen -->|"Sin respuesta"| pendiente["Sigue OBSERVADA; nunca pasa a regla"]
+```
+
+La nota interna guarda además el origen de cada regla: `PERSONA`, `DOCUMENTO`, `HC-NNN` o el expediente que la incorporó. Documentar una regla ya vigente no exige RM.
+
+**Fuente:** [levantamiento desde código](../../faro/faro-documentacion-funcional/references/levantamiento-desde-codigo.md).
 
 ### Baseline y relación con el cambio
 

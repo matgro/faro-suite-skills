@@ -2,6 +2,19 @@
 
 Este historial registra cambios de la suite distribuida, no aprobaciones de proyectos. La versión del paquete es independiente de la versión del contrato de workspace.
 
+## 2.7.0 — 2026-12-24
+
+- **Levantamiento desde código existente.** `faro-documentacion-funcional` documenta comportamiento que sólo existe en el código: recorre una capacidad por vez, registra cada comportamiento como hallazgo `HC-NNN` en la investigación interna y pide a una persona que dictamine si es regla, defecto o accidente. Sólo las reglas confirmadas pasan al DF. También informa las zonas sin decisiones, no revisadas e indeterminadas. Adaptado de NZT 6.0.0.
+- **Funcionalidad, módulo o cambio.** Cuando la persona dice feature, funcionalidad o módulo, o el pedido parece agregar algo nuevo, FARO busca si ya existe y dice qué clase de pedido es; si hay duda, lo pregunta antes de reservar un ID. Una funcionalidad nueva se define antes del RM con alcance, reglas, casos que salen mal y conexiones. Un módulo se parte y se define una funcionalidad por vez. Adaptado de NZT 6.0.0.
+- **Origen de cada regla.** La investigación interna registra de dónde sale cada RN del DF: una persona, un documento, un hallazgo o el expediente que la incorporó. El DF entregable no lo muestra.
+- **Evals aisladas.** `run_behavior_evals.py` carga sólo la suite del repositorio y marca `ERROR` si se usa otra: antes, un FARO instalado en `~/.claude/skills` tapaba el que se probaba. No forma parte del paquete distribuido.
+- Actualiza `faro` a `2.7.0`, `faro-documentacion-funcional` a `2.4.0` y `faro-req-ingenieria` a `2.4.0`. El mod `faro-band` pasa a `2.7.0` sólo para seguir la versión del paquete. Sin cambios en el contrato de workspace `2.0.0`.
+
+### Actualización desde 2.6.2
+
+1. Obtener `v2.7.0`, verificar procedencia, inventario y checksums; comparar y confirmar el reemplazo completo de `faro/`.
+2. No requiere migrar ni reinicializar workspaces. Los DF existentes siguen siendo válidos; la tabla de origen se completa al modificar sus reglas.
+
 ## 2.6.2 — 2026-12-24
 
 - **Sin copias del repositorio por cuenta del agente.** Ninguna fase crea clones, copias ni worktrees, cualquiera sea el motivo, sin una autorización dada en una pregunta exclusiva con la operación, la ruta y el motivo. Antes la regla sólo estaba en desarrollo y limitada a dos motivos, así que un plan podía dar la copia por decidida y un «empezá» se tomaba como permiso.

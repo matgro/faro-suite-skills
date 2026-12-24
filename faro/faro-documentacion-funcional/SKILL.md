@@ -1,7 +1,7 @@
 ---
 name: faro-documentacion-funcional
 description: Use when FARO creates or maintains a functional document.
-version: 2.3.1
+version: 2.4.0
 author: Hermes Agent
 license: MIT
 metadata:
@@ -28,6 +28,7 @@ El DF no sustituye al RM: el DF documenta el comportamiento consolidado; el RM p
 
 - El perfil del proyecto declara documentación funcional `HABILITADA` y se recibe una solicitud funcional, de datos, permisos, integración o interfaz.
 - Se pide investigar, analizar, crear, completar o mantener un documento funcional de un proceso, módulo o dominio.
+- Se pide documentar cómo funciona hoy algo que sólo existe en el código, o un cambio toca comportamiento vigente que ningún DF describe: aplicar además [Levantamiento desde código existente](references/levantamiento-desde-codigo.md).
 - Se necesita localizar la sección de referencia que una solicitud cambiaría antes de crear o actualizar un RM.
 
 No usar para una consulta de estado sin cambio documental, un plan técnico, implementación, QA o entrega. No usar para inventar comportamiento a partir del código: el comportamiento observado se etiqueta como tal y no equivale a decisión funcional aprobada.
@@ -61,8 +62,9 @@ Los visuales funcionales viven dentro del DF, RM o plan que explican; no se crea
 ## Procedimiento
 
 1. Antes de redactar contenido o formular preguntas funcionales, leer `context/README.md`, `project-profile.md`, el catálogo DF, los DF relacionados, el contrato de requerimientos y las fuentes aportadas. Inspeccionar además los repositorios, arquitectura, documentación, rutas/contratos, pantallas y pruebas indexados que correspondan al dominio; buscar por los términos del dominio en cada repositorio disponible. Registrar sólo los hallazgos pertinentes como `OBSERVADA`, con ruta y localizador, y registrar las fuentes no accesibles. Confirmar que el perfil está `HABILITADA`; si está deshabilitado, seguir el ruteo normal de FARO. **Completo:** antes de responder funcionalmente existen fuentes revisadas de cada repositorio aplicable o una limitación explícita; se conoce la habilitación y si existe un DF aplicable.
-2. Clasificar el pedido: investigación/creación de DF, mantenimiento de DF o solicitud de cambio. Para investigación o creación, no crear RM por defecto. Para una solicitud de cambio, localizar o crear primero la referencia DF mínima y registrar el impacto; después entregar la ruta a `faro-req-ingenieria` para formalizar el RM. **Completo:** el propósito y la siguiente ruta no son ambiguos.
+2. Clasificar el pedido: investigación/creación de DF, mantenimiento de DF o solicitud de cambio. Si es o puede ser una funcionalidad nueva o un módulo, aplicar [Funcionalidad, módulo o cambio](../references/definicion-funcionalidad.md) y preguntar la clase si hay duda. Para investigación o creación, no crear RM por defecto. Para una solicitud de cambio, localizar o crear primero la referencia DF mínima y registrar el impacto; después entregar la ruta a `faro-req-ingenieria` para formalizar el RM. **Completo:** el propósito y la siguiente ruta no son ambiguos.
 3. Antes de editar un DF existente, validar el contrato con `python -B <skills-root>/faro/scripts/work_item_contract.py validate --root <root>` y exigir código 0; los errores estructurales bloquean, mientras una advertencia de referencia remota faltante en otro expediente migrado no impide documentación permitida bajo `OFF`. Combinar únicamente la carpeta canónica con el basename `Documento principal`; ID, `df_id` del front matter y catálogo deben coincidir. Para uno nuevo, reservar de forma serializada con `python -B <skills-root>/faro/scripts/work_item_contract.py reserve --root <root> --kind DF --source <evidencia> --apply --json`; conservar exactamente el ID y la fuente devueltos, crear los archivos canónicos desde los assets y previsualizar `register` sin `--apply`. Publicar luego con `python -B <skills-root>/faro/scripts/work_item_contract.py register --root <root> --id <DF-ID> --primary context/requirements/functional/<DF-ID>/<DF-ID>.md --reservation-source <misma-evidencia> --apply --json`, agregando `--domain`, `--baseline` o `--related` sólo cuando correspondan. `--primary` recibe la ruta completa relativa al root para validarla, pero el catálogo guarda sólo su basename. El helper consume la reserva únicamente si carpeta, primario y front matter concuerdan. Ante duplicidad, ruta fuera de raíz, basename ambiguo, ID incoherente, symlink o nota huérfana, detenerse: no renombrar ni renumerar automáticamente. Una unidad migrada conserva los basenames resueltos. **Completo:** catálogo, directorio, documento principal y metadatos resuelven un único DF estable.
+   Cuando el comportamiento sólo existe en el producto, aplicar aquí [Levantamiento desde código existente](references/levantamiento-desde-codigo.md): hallazgos `HC-NNN` por capacidad en la investigación interna y dictamen humano `REGLA`, `DEFECTO` o `ACCIDENTE`. **Completo:** sólo lo dictaminado `REGLA` pasa al DF; el resto queda registrado sin presentarse como regla.
 4. Redactar el DF para el usuario: propósito, alcance/exclusiones, participantes, proceso operativo, reglas de negocio, información a registrar, casos especiales, criterios de aceptación y pendientes. Cuando el proceso, sus estados o una interacción requieran claridad adicional, añadir el visual Markdown/Mermaid proporcional y su trazabilidad; usar lenguaje del negocio; no incluir rutas de archivos, endpoints, clases, tablas, estados internos ni identificadores de fuentes. Mantener evidencia, observaciones y vocabulario técnico exclusivamente en la nota interna. **Completo:** una persona usuaria puede entender y revisar el DF sin conocer la implementación, incluso sin renderizar Mermaid.
 5. Para un RM relacionado, resolver su ruta exclusivamente por `context/requirements/requirements-catalog.md` y mantener trazabilidad bidireccional: el RM incluye una matriz `DF-ID#elemento → tipo de impacto → delta`; el DF incluye el RM, su versión, su ruta estable, las secciones afectadas y el resultado de incorporación. Tipos válidos: `AGREGA`, `MODIFICA`, `ELIMINA`, `SIN_IMPACTO`. **Completo:** un revisor navega entre conocimiento durable y expediente sin depender de rutas inferidas.
 6. Si el RM aún no está validado, conservar el DF vigente sin alterar su baseline; el delta, incluido diseño visible propuesto, vive en el expediente del RM. Tras un resultado `VERIFIED`, `faro-cierre` solicita esta ruta para incorporar únicamente los elementos conformes, crear una nueva baseline del mismo DF y registrar evidencia `INCORPORADO`. No congelar el expediente ni cerrar el item remoto mientras esta promoción requerida esté pendiente. **Completo:** el DF no presenta comportamiento futuro como vigente y el cierre puede comprobar la promoción.
@@ -94,6 +96,7 @@ El vocabulario de negocio se consulta en `context/glossary.md` y puede explicars
 - Un RM aprobado no altera el comportamiento vigente del DF hasta su validación e incorporación explícita.
 - El catálogo nunca conserva estado, prioridad o asignación del trabajo; una promoción registra evidencia y versión, no una copia del estado remoto.
 - El DF conserva una ruta estable. Madurez o supersesión se registran dentro del documento; nunca se mueve entre carpetas `active`/`completed`.
+- Un hallazgo `HC-NNN` sin dictamen humano `REGLA` nunca se escribe como regla del DF.
 - No inferir reglas, roles, permisos, límites, mensajes, contratos o decisiones de negocio desde el código.
 - Si no existe DF del dominio, crear el mínimo que permita identificar el alcance y conservar el resto como `NO DEFINIDO` o `PD`.
 
@@ -104,6 +107,8 @@ El vocabulario de negocio se consulta en `context/glossary.md` y puede explicars
 - [ ] Perfil leído y estado `HABILITADA` comprobado antes de ejecutar esta ruta obligatoria.
 - [ ] Catálogo, reserva, directorio, ID, primario y nota interna son únicos y coherentes.
 - [ ] Cada elemento normativo identifica evidencia, derivación o PD; lo observado no se presenta como confirmado.
+- [ ] Si hubo levantamiento desde código, cada `HC-NNN` tiene ubicación y dictamen o sigue `PENDIENTE`, y constan las zonas sin decisiones, no revisadas e indeterminadas.
+- [ ] Cada RN agregada o modificada tiene su origen en la investigación interna.
 - [ ] Cada visual Mermaid aplicable usa sólo elementos existentes, identifica RF/RN/CA/PD y conserva explicación legible sin renderizado.
 - [ ] Cada RM relacionado tiene vínculos bidireccionales por sección y tipo de impacto.
 - [ ] El comportamiento vigente del DF no contiene cambios no validados.
