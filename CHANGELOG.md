@@ -2,6 +2,17 @@
 
 Este historial registra cambios de la suite distribuida, no aprobaciones de proyectos. La versión del paquete es independiente de la versión del contrato de workspace.
 
+## 2.6.2 — 2026-12-24
+
+- **Sin copias del repositorio por cuenta del agente.** Ninguna fase crea clones, copias ni worktrees, cualquiera sea el motivo, sin una autorización dada en una pregunta exclusiva con la operación, la ruta y el motivo. Antes la regla sólo estaba en desarrollo y limitada a dos motivos, así que un plan podía dar la copia por decidida y un «empezá» se tomaba como permiso.
+- Con el directorio limpio y sin otra sesión usándolo, la rama se crea ahí aunque existan otros worktrees.
+- Actualiza `faro` a `2.6.2`, `faro-req-desarrollo` a `2.2.2` y `faro-req-analisis-tecnico` a `2.2.3`; la regla completa está en `agent-conduct.md`, que leen todas las skills. El mod `faro-band` pasa a `2.6.2` sólo para seguir la versión del paquete. Sin cambios en el contrato de workspace `2.0.0`.
+
+### Actualización desde 2.6.1
+
+1. Obtener `v2.6.2`, verificar procedencia, inventario y checksums; comparar y confirmar el reemplazo completo de `faro/`.
+2. No requiere migrar ni reinicializar workspaces.
+
 ## 2.6.1 — 2026-12-22
 
 - **Barra de Claude Code en Windows y Linux.** `faro-band` toma la carpeta de configuración de `CLAUDE_CONFIG_DIR` o, si no existe, la carpeta `.claude` del usuario: en Windows dentro de `USERPROFILE` y en macOS y Linux dentro de `HOME`. Si no hay ninguna de esas variables, no busca la suite del usuario en una ruta inventada. Las rutas del proyecto aceptan barras invertidas.

@@ -2,6 +2,13 @@
   "schemaVersion": 1,
   "releases": [
     {
+      "version": "2.6.2",
+      "changes": [
+        "Ninguna fase crea clones, copias ni worktrees del repositorio, cualquiera sea el motivo, sin una autorización dada en una pregunta exclusiva que nombre la operación, la ruta de destino y el motivo. Empezar el desarrollo, aprobar un plan o que el plan mencione la copia no la autorizan. Con el directorio limpio y sin otra sesión usándolo, la rama se crea ahí aunque existan otros worktrees. La regla completa está en agent-conduct.md y la aplican análisis técnico y desarrollo. Sin cambios en el contrato 2.0.0; no exige migración."
+      ],
+      "renamedSkills": {}
+    },
+    {
       "version": "2.6.1",
       "changes": [
         "faro-band corrige la carpeta de configuración de Claude Code en Windows y Linux: CLAUDE_CONFIG_DIR manda; sin él, la carpeta .claude del usuario sale de USERPROFILE en Windows y de HOME en los demás sistemas, como hace Claude Code. Sin esas variables ya no busca la suite en una ruta inventada, y las rutas del proyecto aceptan barras invertidas. Sin cambios en el workspace ni en el contrato 2.0.0; no exige migración."
