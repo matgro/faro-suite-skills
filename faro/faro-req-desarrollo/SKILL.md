@@ -1,7 +1,7 @@
 ---
 name: faro-req-desarrollo
 description: Use when FARO develops an approved requirement plan.
-version: 2.2.1
+version: 2.2.2
 author: Hermes Agent
 license: MIT
 metadata:
@@ -41,7 +41,8 @@ Si una precondición falla, actualizar `context/workflow.json` con `waitingOn` y
 - Trabajar en el repositorio y directorio de código actuales, respetando el root y las rutas autorizadas. La presencia de cambios locales no autoriza duplicar el proyecto.
 - Ante cambios ajenos o de atribución incierta, mostrar los archivos afectados, su atribución y la acción propuesta, sin exponer secretos; registrar el bloqueo en `waitingOn`. A continuación, detenerse y esperar validación humana explícita. No continuar con la implementación mientras falte esa respuesta.
 - El silencio, la autorización general de implementar o una aprobación anterior que no contemple esos cambios no resuelven el bloqueo. Registrar la decisión humana en la evidencia existente de la tarea y volver a comprobar Git antes de reanudar; si aparecen cambios no contemplados, volver a esperar validación.
-- No crear clones, copias del repositorio ni worktrees para eludir el bloqueo o satisfacer la regla de rama. Cualquiera de esas alternativas requiere autorización humana explícita previa para esa operación y su destino; proponerla no autoriza ejecutarla ni trasladar cambios.
+- No crear clones, copias del repositorio ni worktrees, cualquiera sea el motivo: eludir el bloqueo, satisfacer la regla de rama, otra copia activa o trabajo en paralelo. Cualquiera de esas alternativas requiere autorización humana explícita previa para esa operación y su destino, dada en una pregunta exclusiva según [Conducta del agente](../references/agent-conduct.md). La orden de empezar, la aprobación del plan o que el plan la mencione no la autorizan; proponerla no autoriza ejecutarla ni trasladar cambios.
+- Si el directorio actual está limpio y ninguna otra sesión lo usa, crear la rama ahí, aunque existan otros worktrees.
 - No hacer stash, descartar, mover ni incluir cambios ajenos en un commit sin autorización humana explícita para esa operación. Preservar el trabajo existente; la autorización para continuar no concede permiso para limpiarlo ni incorporarlo a la entrega.
 
 ## Lineamientos de desarrollo

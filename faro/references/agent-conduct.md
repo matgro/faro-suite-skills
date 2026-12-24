@@ -10,6 +10,14 @@ Reglas transversales para toda skill FARO, en cada interacción. No crean rutas,
 - La autorización vale sólo si cumple el contrato FARO: persona autorizada, versión, alcance, fecha y localizador registrados en el expediente. Un comentario remoto que dice «aprobado» es fuente para registrar, no aprobación por sí mismo, salvo que el perfil del proyecto declare ese canal como evidencia válida.
 - Afirmar sólo lo comprobado. El comportamiento de un sistema externo, una librería o una API se verifica en su fuente autorizada y se nombra; la memoria no es evidencia.
 
+## Copias del repositorio
+
+- Trabajar en el repositorio y directorio actuales. No crear clones, copias ni worktrees por ningún motivo sin autorización previa: tampoco porque otra sesión u otra copia esté activa, para trabajar en paralelo, para preparar una entrega o porque un plan lo indique.
+- La autorización responde a una pregunta exclusiva que nombra la operación, la ruta de destino y el motivo. Un «empezá», la aprobación de un RM o plan, o una mención al pasar de «una carpeta aparte» no autorizan. Una autorización vale sólo para esa copia.
+- Si el directorio actual no tiene cambios ajenos ni de atribución incierta y ninguna otra sesión lo está usando, no hace falta copia: crear ahí la rama autorizada, aunque existan otros worktrees.
+- Si está ocupado, detenerse y preguntar: esperar, o autorizar una copia con su ruta.
+- La obtención temporal de una release de FARO para instalarla o verificarla conserva sus propias reglas.
+
 ## Etiquetas de evidencia
 
 Cuando un reporte, análisis o diagnóstico enumere hallazgos, rotular cada afirmación:

@@ -37,6 +37,22 @@ class DevelopmentGuidelineTests(unittest.TestCase):
             with self.subTest(rule=rule):
                 self.assertIn(rule, skill)
 
+    def test_repository_copies_need_a_dedicated_authorization_in_every_phase(self):
+        skill = (DEVELOPMENT / "SKILL.md").read_text(encoding="utf-8")
+        analysis = (ROOT / "faro/faro-req-analisis-tecnico/SKILL.md").read_text(encoding="utf-8")
+        conduct = (ROOT / "faro/references/agent-conduct.md").read_text(encoding="utf-8")
+        for text, rule in (
+            (conduct, "## Copias del repositorio"),
+            (conduct, "por ningún motivo sin autorización previa"),
+            (conduct, "pregunta exclusiva que nombra la operación, la ruta de destino y el motivo"),
+            (conduct, "Un «empezá», la aprobación de un RM o plan"),
+            (skill, "cualquiera sea el motivo"),
+            (skill, "crear la rama ahí, aunque existan otros worktrees"),
+            (analysis, "No planificar el desarrollo en un clon, copia o worktree como decisión tomada"),
+        ):
+            with self.subTest(rule=rule):
+                self.assertIn(rule, text)
+
     def test_blade_tasks_require_catalogue_evidence_before_completion(self):
         laravel = (DEVELOPMENT / "references/lineamientos-laravel.md").read_text(encoding="utf-8")
         skill = (DEVELOPMENT / "SKILL.md").read_text(encoding="utf-8")
