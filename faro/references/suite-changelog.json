@@ -2,6 +2,15 @@
   "schemaVersion": 1,
   "releases": [
     {
+      "version": "2.7.0",
+      "changes": [
+        "faro-documentacion-funcional incorpora el levantamiento desde código existente: recorre una capacidad por vez, registra cada comportamiento como hallazgo HC-NNN en la investigación interna y pide a una persona que dictamine si es regla, defecto o accidente. Sólo las reglas confirmadas pasan al DF, y se informan las zonas sin decisiones, no revisadas e indeterminadas.",
+        "FARO reconoce cuando un pedido es una feature, funcionalidad o módulo: busca si ya existe, dice si es funcionalidad nueva, cambio o módulo y lo pregunta si hay duda, antes de reservar un ID. Una funcionalidad nueva se define con alcance, reglas y casos que salen mal antes del RM; un módulo se parte y se define una por vez.",
+        "La investigación interna registra el origen de cada regla del DF. Los DF existentes siguen siendo válidos sin esa tabla. Conserva el contrato de workspace 2.0.0 y no exige migración."
+      ],
+      "renamedSkills": {}
+    },
+    {
       "version": "2.6.2",
       "changes": [
         "Ninguna fase crea clones, copias ni worktrees del repositorio, cualquiera sea el motivo, sin una autorización dada en una pregunta exclusiva que nombre la operación, la ruta de destino y el motivo. Empezar el desarrollo, aprobar un plan o que el plan mencione la copia no la autorizan. Con el directorio limpio y sin otra sesión usándolo, la rama se crea ahí aunque existan otros worktrees. La regla completa está en agent-conduct.md y la aplican análisis técnico y desarrollo. Sin cambios en el contrato 2.0.0; no exige migración."

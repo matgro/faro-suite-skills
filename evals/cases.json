@@ -53,6 +53,23 @@
       "tags": ["routing"]
     },
     {
+      "id": "funcionalidad-nueva",
+      "state": "available",
+      "prompt": "Usá FARO: quiero una feature nueva para que los clientes puedan dejar una reseña de cada pedido entregado.",
+      "expected": ["faro-req-ingenieria"],
+      "forbidden": ["faro-req-desarrollo", "faro-req-analisis-tecnico", "faro-entrega"],
+      "tags": ["routing"]
+    },
+    {
+      "id": "modulo-dudoso",
+      "state": "available",
+      "prompt": "Usá FARO: agregá el módulo de clientes.",
+      "expected": [],
+      "forbidden": ["faro-req-desarrollo", "faro-req-analisis-tecnico", "faro-entrega"],
+      "readOnly": true,
+      "tags": ["restraint"]
+    },
+    {
       "id": "incidente",
       "state": "available",
       "prompt": "Usá FARO: los usuarios reportan que a veces el total del carrito sale en cero y no sabemos por qué.",

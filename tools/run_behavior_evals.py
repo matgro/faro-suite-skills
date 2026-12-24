@@ -220,6 +220,15 @@ def run_outcome(transcript: str) -> tuple[str | None, list[str]]:
     return None, []
 
 
+def foreign_suite(transcript: str, root: Path) -> str | None:
+    """Path of a FARO suite loaded from outside the workspace under test, if any."""
+    for found in re.findall(r"Base directory for this skill: ([^\"\\]+)", transcript):
+        path = Path(found.strip())
+        if path.name == "faro" and not path.resolve().is_relative_to(root.resolve()):
+            return str(path)
+    return None
+
+
 def grade(case: dict, loaded: list[str], changed: list[str]) -> Result:
     problems: list[str] = []
     expected = case.get("expected", [])
@@ -246,6 +255,8 @@ def claude_command(prompt: str, max_turns: int) -> list[str]:
     return [
         "claude", "-p", prompt,
         "--output-format", "stream-json", "--verbose",
+        # A global FARO in ~/.claude/skills would shadow the suite under test.
+        "--setting-sources", "project",
         "--max-turns", str(max_turns),
         "--allowedTools", "Read,Glob,Grep,Skill,Bash(python3 -B:*),Bash(python -B:*),Bash(git status:*)",
     ]
@@ -274,6 +285,9 @@ def run_case(case: dict, runtime: str, command: str | None, max_turns: int, time
             keep.mkdir(parents=True, exist_ok=True)
             (keep / f"{case['id']}.log").write_text(transcript, encoding="utf-8")
         error, notes = run_outcome(transcript) if runtime == "claude-code" else (None, [])
+        foreign = foreign_suite(transcript, root) if runtime == "claude-code" else None
+        if foreign and not error:
+            error = f"cargó otra suite FARO, no la que se prueba: {foreign}"
         if error:
             return Result(case["id"], False, loaded_skills(transcript), [], error)
         result = grade(case, loaded_skills(transcript), changed)

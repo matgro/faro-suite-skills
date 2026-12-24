@@ -5,6 +5,7 @@ import json
 from pathlib import Path
 import subprocess
 import sys
+import tempfile
 import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -160,6 +161,15 @@ class BehaviorEvalTests(unittest.TestCase):
         self.assertIn("Credit balance is too low", error)
         turns = json.dumps({"type": "result", "subtype": "error_max_turns", "num_turns": 20})
         self.assertEqual(evals.run_outcome(turns), (None, ["llegó al límite de turnos antes de terminar"]))
+
+    def test_evals_isolate_and_detect_a_global_suite(self):
+        command = evals.claude_command("hola", 3)
+        self.assertEqual(command[command.index("--setting-sources") + 1], "project")
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            line = '{"text":"Base directory for this skill: %s\\n\\n# FARO"}'
+            self.assertIsNone(evals.foreign_suite(line % (root / ".claude/skills/faro").as_posix(), root))
+            self.assertEqual(evals.foreign_suite(line % "/home/x/.claude/skills/faro", root), "/home/x/.claude/skills/faro")
 
 
 if __name__ == "__main__":

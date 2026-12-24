@@ -1,7 +1,7 @@
 ---
 name: faro-req-ingenieria
 description: Use when FARO formalizes a functional software request.
-version: 2.3.0
+version: 2.4.0
 author: Hermes Agent
 license: MIT
 metadata:
@@ -44,7 +44,7 @@ Un pedido de investigar un síntoma o causa desconocida se deriva primero a `far
 ## Procedimiento
 
 1. Leer `context/requirements/project-profile.md`, `references/process-contract.md`, `context/requirements/requirements-catalog.md` y fuentes pertinentes. Exigir `work_tracking.mode: REQUIRED`, proveedor configurado y credenciales/capacidad verificadas antes de reservar o materializar RM/BUG/TEC. Para un ID existente, resolverlo con el CLI central y detenerse si no coincide catálogo, directorio, primario o hashes de cierre. **Completo:** autoridad remota, configuración, ruta canónica y condición mutable/congelada son conocidas.
-2. Preservar la solicitud y clasificar: consulta, RM, BUG, TEC o mixto. **Completo:** ninguna parte funcional se oculta como mantenimiento.
+2. Preservar la solicitud y clasificar: consulta, RM, BUG, TEC o mixto. Si es o puede ser una funcionalidad nueva o un módulo, aplicar [Funcionalidad, módulo o cambio](../references/definicion-funcionalidad.md): preguntar la clase si hay duda y acordar la definición antes de reservar. **Completo:** ninguna parte funcional se oculta como mantenimiento y se sabe si es funcionalidad nueva, cambio o módulo.
 3. Para un RM nuevo, reservar de forma serializada con `python -B <skills-root>/faro/scripts/work_item_contract.py reserve --root <root> --kind RM --source <evidencia> --apply --json`. Con ese ID, usar el adaptador configurado `faro-int-jira`, `faro-int-azure-devops`, `faro-int-plane` o `faro-int-local` para importar o crear el item y releer proveedor, ID y URL; no inventar una API propia. Si falla, conservar la reserva y registrar `waitingOn`, sin materializar un expediente sin autoridad externa. **Completo:** reserva e identidad remota son únicas y reconciliables.
 4. Crear `context/requirements/work-items/<RM-ID>/<RM-ID>.md` desde el asset elegido y previsualizar `register` sin `--apply`. Publicar con `python -B <skills-root>/faro/scripts/work_item_contract.py register --root <root> --id <RM-ID> --primary context/requirements/work-items/<RM-ID>/<RM-ID>.md --reservation-source <misma-evidencia> --external-provider <proveedor> --external-id <id-remoto> --external-url <url-remota> --apply --json`; agregar `--related` cuando corresponda. `--primary` recibe la ruta completa relativa al root; el catálogo guarda sólo `<RM-ID>.md`. El helper consume la reserva sólo si carpeta, primario y front matter concuerdan. Si el remoto ya fue creado y la publicación falla, reconciliar ese mismo item; nunca crear otro. Para un expediente existente, usar exclusivamente `resolve` y sus campos `primaryDocument`/`primaryPath`, aunque el primario conserve un slug migrado. **Completo:** ID, directorio, primario, catálogo y remoto son únicos y estables.
 5. Registrar SOL, SRC, RF, RN, RNF, RES, ACT, DAT, INT, VAL, CA y PD sólo cuando tengan evidencia o derivación necesaria. Para flujos, estados, decisiones o integraciones que ganarían claridad, incorporar un bloque Markdown/Mermaid en el mismo RM: debe ser legible sin renderizado, enlazar RF/RN/CA/PD existentes y no inventar comportamiento. Registrar además la matriz de impacto sobre conocimiento durable: DF/producto, arquitectura/ADR, operaciones y referencia. **Completo:** propuestas, bloqueos y promociones previstas quedan separados y trazables.
@@ -69,6 +69,7 @@ Si el pedido es un cambio chico que cumple todas las condiciones de [Trayecto ab
 ## Verification Checklist
 
 - [ ] El RM y su nivel son proporcionales al alcance.
+- [ ] Una funcionalidad nueva tiene alcance en los dos sentidos, casos que salen mal y separado lo acordado, lo propuesto y lo pendiente.
 - [ ] Cada elemento normativo tiene fuente, derivación o PD.
 - [ ] CA verificables no agregan comportamiento.
 - [ ] PD bloqueantes están resueltos antes de READY_FOR_REVIEW.
