@@ -86,6 +86,11 @@ type Extra = {
   env?: Record<string, string>
 }
 
+/** Fuera de Windows el motor toma `C:\\…` como relativa y le antepone la carpeta actual: se la quita. */
+function asGiven(path: string): string {
+  return path.replace(/^.*[\\/](?=[A-Z]:\\)/, '')
+}
+
 /** El motor de prueba: archivos del workspace, los del mod y los íconos propios. */
 function engine(on: On, files: Record<string, string>, extra: Extra = {}) {
   const icons = extra.icons ?? {}
@@ -97,19 +102,21 @@ function engine(on: On, files: Record<string, string>, extra: Extra = {}) {
   on('session.root', () => ({ value: root }))
   on('env.get', (_, e) => ({ value: env[e.name] }))
   on('fs.list', (_, e) => {
+    const path = asGiven(e.path ?? '')
     const iconDir = Object.keys(icons).map(name => ({ name, kind: 'file' as const }))
-    const list = e.path === `${root}/.faro-band` && iconDir.length > 0 ? iconDir : dirs[e.path ?? '']
+    const list = path === `${root}/.faro-band` && iconDir.length > 0 ? iconDir : dirs[path]
     if (list === undefined) throw Object.assign(new Error('ENOENT'), { code: 'ENOENT' })
     return { value: list.map(entry => ({ ...entry, size: 0, mtimeMs: 0, isLink: false })) }
   })
   on('fs.read', (_, e) => {
-    if (/\/assets\/(pez|faro)-[a-z-]+\.png$/.test(e.path)) return { value: { base64: PNG_1X1 } }
-    if (/\/assets\/pez-[a-z-]+\.svg$/.test(e.path)) return { value: '<svg>pez de FARO</svg>' }
-    if (/\/assets\/faro-[a-z-]+\.svg$/.test(e.path)) return { value: '<svg>faro de FARO</svg>' }
-    if (extra.legacyLogo && e.path === `${root}/.claude/faro-logo.png`) return { value: { base64: PNG_1X1 } }
-    const icon = icons[e.path.replace(`${root}/.faro-band/`, '')]
-    if (icon !== undefined) return { value: e.path.endsWith('.png') ? { base64: PNG_1X1 } : icon }
-    const text = files[e.path]
+    const path = asGiven(e.path)
+    if (/\/assets\/(pez|faro)-[a-z-]+\.png$/.test(path)) return { value: { base64: PNG_1X1 } }
+    if (/\/assets\/pez-[a-z-]+\.svg$/.test(path)) return { value: '<svg>pez de FARO</svg>' }
+    if (/\/assets\/faro-[a-z-]+\.svg$/.test(path)) return { value: '<svg>faro de FARO</svg>' }
+    if (extra.legacyLogo && path === `${root}/.claude/faro-logo.png`) return { value: { base64: PNG_1X1 } }
+    const icon = icons[path.replace(`${root}/.faro-band/`, '')]
+    if (icon !== undefined) return { value: path.endsWith('.png') ? { base64: PNG_1X1 } : icon }
+    const text = files[path]
     if (text === undefined) throw Object.assign(new Error('ENOENT'), { code: 'ENOENT' })
     return { value: text }
   })
@@ -324,9 +331,10 @@ test('en Windows lee la suite de USERPROFILE y el proyecto con barras invertidas
   await ui.unmount()
 })
 
-test('en Windows sin stats.json el nombre sale de la carpeta con barras invertidas', async ($, on) => {
+test('en Windows sin stats.json ni nombre en el perfil, el nombre sale de la carpeta con barras invertidas', async ($, on) => {
   const files = movedTo(WIN_ROOT, FILES)
   delete files[`${WIN_ROOT}/context/stats.json`]
+  files[`${WIN_ROOT}/context/requirements/project-profile.md`] = PROFILE.replace('project: Proyecto Demo\n', '')
   engine(on, files, { root: WIN_ROOT, env: WINDOWS })
   await $.session.start({ cwd: WIN_ROOT, surface: 'desktop', isInteractive: true })
 
@@ -368,5 +376,46 @@ test('sin HOME ni USERPROFILE no busca la suite en una ruta inventada', async ($
 
   const ui = await $.ui.mount({ ...BAND, surface: 'desktop', props: PROPS })
   expect(await text(ui, /FARO/)).toBe('· FARO sin instalar')
+  await ui.unmount()
+})
+
+const CATALOG = `# Catálogo
+
+## Reservas
+
+| ID | Tipo | Fuente |
+| --- | --- | --- |
+| RM-0012 | RM | conversacion |
+
+## Expedientes
+
+| ID | Tipo | Ruta canónica | Documento principal | Proveedor |
+| --- | --- | --- | --- | --- |
+| RM-0012 | RM | context/requirements/work-items/RM-0012 | RM-0012-informe-mensual.md | JIRA |
+`
+const WORK_ITEM = `${ROOT}/context/requirements/work-items/RM-0012`
+
+/** El workspace con el documento principal de RM-0012 en un nombre largo. */
+function longNamed(catalog: string): Record<string, string> {
+  const files: Record<string, string> = { ...FILES, [`${WORK_ITEM}/RM-0012-informe-mensual.md`]: FILES[`${WORK_ITEM}/RM-0012.md`]! }
+  delete files[`${WORK_ITEM}/RM-0012.md`]
+  return { ...files, [`${ROOT}/context/requirements/requirements-catalog.md`]: catalog }
+}
+
+test('toma el nombre del documento principal del catálogo', async ($, on) => {
+  engine(on, longNamed(CATALOG))
+  await $.session.start({ cwd: ROOT, surface: 'desktop', isInteractive: true })
+
+  const ui = await $.ui.mount({ ...BAND, surface: 'desktop', props: PROPS })
+  expect(await text(ui, /RM-0012/)).toBe('RM-0012 Exportar informe mensual')
+  await ui.unmount()
+})
+
+test('un nombre del catálogo con ruta se ignora', async ($, on) => {
+  engine(on, longNamed(CATALOG.replace('RM-0012-informe-mensual.md', '../RM-0012/RM-0012-informe-mensual.md')))
+  await $.session.start({ cwd: ROOT, surface: 'desktop', isInteractive: true })
+
+  const ui = await $.ui.mount({ ...BAND, surface: 'desktop', props: PROPS })
+  expect(await text(ui, /RM-0012/)).toBe('RM-0012')
   await ui.unmount()
 })

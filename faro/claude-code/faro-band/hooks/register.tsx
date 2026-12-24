@@ -57,6 +57,9 @@ const LISTS: readonly { name: ListName; label: string }[] = [
   { name: 'media', label: 'Media' },
 ]
 
+/** Tope de lectura de un catálogo. */
+const CATALOG_MAX = 262144
+
 const NO_LISTS: Record<ListName, ListItem[]> = { workItems: [], df: [], entregables: [], media: [] }
 
 const MOOD_COLOR: Record<Mood, string> = {
@@ -115,11 +118,6 @@ function str(value: unknown): string | null {
   return typeof value === 'string' && value.trim() !== '' ? value.trim() : null
 }
 
-/** Variable de entorno con valor no vacío; null si falta. */
-async function envValue($: EngineInterface, name: string): Promise<string | null> {
-  return str(await $.env.get(name))
-}
-
 /** Etiqueta corta de un valor de workflow (texto u objeto). */
 function label(value: unknown): string | null {
   const text = str(value)
@@ -158,9 +156,33 @@ function projectCode(profile: string): string | null {
   return jira ?? plane ?? azure
 }
 
+/** Documento principal de cada ID según un catálogo FARO: la columna «Documento principal». */
+async function mainDocuments($: EngineInterface, path: string): Promise<Map<string, string>> {
+  const names = new Map<string, string>()
+  let idColumn = -1
+  let nameColumn = -1
+  for (const line of ((await readText($, path, CATALOG_MAX)) ?? '').split(/\r?\n/)) {
+    if (!line.startsWith('|')) {
+      nameColumn = -1
+      continue
+    }
+    const cells = line.split('|').map(cell => cell.trim().replace(/^`|`$/g, ''))
+    if (cells.includes('Documento principal')) {
+      idColumn = cells.indexOf('ID')
+      nameColumn = cells.indexOf('Documento principal')
+      continue
+    }
+    const id = cells[idColumn]
+    const name = nameColumn < 0 ? undefined : cells[nameColumn]
+    // Sólo un nombre de archivo: el catálogo no puede apuntar fuera del expediente.
+    if (id && name && /^[^\\/]+\.md$/.test(name)) names.set(id, name)
+  }
+  return names
+}
+
 /** Título del expediente: `title:` del front matter o el primer encabezado, sin el ID. */
-async function workItemTitle($: EngineInterface, root: string, id: string, path: string): Promise<string | null> {
-  const text = await readText($, `${root}/${path}/${id}.md`, 16384)
+async function workItemTitle($: EngineInterface, root: string, id: string, main: string): Promise<string | null> {
+  const text = await readText($, `${root}/${main}`, 16384)
   if (text === null) return null
   const front = text.match(/^---\n([\s\S]*?)\n---/)?.[1]
   const title = (front && yamlValue(front, 'title', '')) ?? text.match(/^#\s+(.+)$/m)?.[1]?.trim() ?? null
@@ -178,15 +200,21 @@ async function entries($: EngineInterface, path: string, kind: 'file' | 'dir') {
 }
 
 /** Expedientes (RM/BUG/TEC/INC o DF): una carpeta por ID, con su título.
- * El ítem apunta al documento principal `<ID>.md`; si no está, a la carpeta. */
-async function dossiers($: EngineInterface, root: string, folder: string, pattern: RegExp): Promise<ListItem[]> {
+ * El ítem apunta al documento principal del catálogo, o `<ID>.md` si no figura; si no está, a la carpeta. */
+async function dossiers(
+  $: EngineInterface,
+  root: string,
+  folder: string,
+  pattern: RegExp,
+  mains: Map<string, string>,
+): Promise<ListItem[]> {
   const dirs = (await entries($, `${root}/${folder}`, 'dir')).filter(dir => pattern.test(dir.name))
   const ids = dirs.map(dir => dir.name).sort((a, b) => b.localeCompare(a)).slice(0, LIST_MAX + 1)
   const items: ListItem[] = []
   for (const id of ids) {
-    const main = `${folder}/${id}/${id}.md`
+    const main = `${folder}/${id}/${mains.get(id) ?? `${id}.md`}`
     const hasMain = items.length < LIST_MAX && (await readText($, `${root}/${main}`, 1)) !== null
-    const title = hasMain ? await workItemTitle($, root, id, `${folder}/${id}`) : null
+    const title = hasMain ? await workItemTitle($, root, id, main) : null
     items.push({ label: title ? `${id} ${title}` : id, path: hasMain ? main : `${folder}/${id}/` })
   }
   return items
@@ -226,12 +254,12 @@ function stepOf(route: string | null): number | null {
 /** Carpeta de configuración de Claude Code: CLAUDE_CONFIG_DIR, o la carpeta .claude del usuario.
  * Como os.homedir: en Windows el usuario está en USERPROFILE, en los demás sistemas en HOME. */
 async function claudeConfigDir($: EngineInterface): Promise<string | null> {
-  const custom = await envValue($, 'CLAUDE_CONFIG_DIR')
+  const custom = str(await $.env.get('CLAUDE_CONFIG_DIR'))
   if (custom !== null) return custom.replace(/[\\/]+$/, '')
-  const isWindows = (await envValue($, 'OS')) === 'Windows_NT'
+  const isWindows = (str(await $.env.get('OS'))) === 'Windows_NT'
   const home = isWindows
-    ? ((await envValue($, 'USERPROFILE')) ?? (await envValue($, 'HOME')))
-    : ((await envValue($, 'HOME')) ?? (await envValue($, 'USERPROFILE')))
+    ? ((str(await $.env.get('USERPROFILE'))) ?? (str(await $.env.get('HOME'))))
+    : ((str(await $.env.get('HOME'))) ?? (str(await $.env.get('USERPROFILE'))))
   return home === null ? null : `${home.replace(/[\\/]+$/, '')}/.claude`
 }
 
@@ -273,6 +301,8 @@ async function load($: EngineInterface): Promise<FaroBand> {
   const stats = await readJson($, `${root}/context/stats.json`)
   const profile = (await readText($, `${root}/context/requirements/project-profile.md`)) ?? ''
   const workflow = await readJson($, `${root}/context/workflow.json`)
+  const workItemDocs = await mainDocuments($, `${root}/context/requirements/requirements-catalog.md`)
+  const functionalDocs = await mainDocuments($, `${root}/context/requirements/functional-documents-catalog.md`)
   const ref = pick(workflow, 'workItemRef')
   const id = str(pick(ref, 'id'))
   const path = str(pick(ref, 'path'))
@@ -292,13 +322,13 @@ async function load($: EngineInterface): Promise<FaroBand> {
     projectCode: projectCode(profile),
     projectState: str(pick(stats, 'state')),
     workItemId: id,
-    workItemTitle: id && path ? await workItemTitle($, root, id, path) : null,
+    workItemTitle: id && path ? await workItemTitle($, root, id, `${path}/${workItemDocs.get(id) ?? `${id}.md`}`) : null,
     phase: str(pick(workflow, 'phase')),
     step: id !== null ? stepOf(str(pick(workflow, 'nextRoute'))) : null,
     waitingOn,
     lists: {
-      workItems: await dossiers($, root, 'context/requirements/work-items', /^(RM|BUG|TEC|INC)-\d+$/),
-      df: await dossiers($, root, 'context/requirements/functional', /^DF-\d+$/),
+      workItems: await dossiers($, root, 'context/requirements/work-items', /^(RM|BUG|TEC|INC)-\d+$/, workItemDocs),
+      df: await dossiers($, root, 'context/requirements/functional', /^DF-\d+$/, functionalDocs),
       entregables: await files($, root, 'context/entregables'),
       media: await files($, root, 'context/media'),
     },

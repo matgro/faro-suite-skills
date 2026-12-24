@@ -2,6 +2,14 @@
   "schemaVersion": 1,
   "releases": [
     {
+      "version": "2.7.1",
+      "changes": [
+        "faro-band vuelve a cargar en Claude Code: nombra de forma literal cada variable de entorno que lee, como exige el motor de mods.",
+        "faro-band toma el nombre del documento principal de los catálogos de expedientes y de documentos funcionales, y usa <ID>.md si no figura. Los RM, BUG y DF con nombre largo ya muestran su título y las listas apuntan a su documento. Sin cambios en el workspace ni en el contrato 2.0.0; no exige migración."
+      ],
+      "renamedSkills": {}
+    },
+    {
       "version": "2.7.0",
       "changes": [
         "faro-documentacion-funcional incorpora el levantamiento desde código existente: recorre una capacidad por vez, registra cada comportamiento como hallazgo HC-NNN en la investigación interna y pide a una persona que dictamine si es regla, defecto o accidente. Sólo las reglas confirmadas pasan al DF, y se informan las zonas sin decisiones, no revisadas e indeterminadas.",
