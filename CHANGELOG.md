@@ -2,6 +2,17 @@
 
 Este historial registra cambios de la suite distribuida, no aprobaciones de proyectos. La versión del paquete es independiente de la versión del contrato de workspace.
 
+## 2.7.1 — 2026-12-24
+
+- **La barra vuelve a cargar.** Claude Code exige que un mod nombre de forma literal cada variable de entorno que lee; desde `2.6.1` `faro-band` pasaba el nombre en una variable y Claude Code 2.1.355 no la cargaba, así que no aparecía.
+- **Título de los expedientes en la barra de Claude Code.** `faro-band` toma el nombre del documento principal de `requirements-catalog.md` y `functional-documents-catalog.md`, y usa `<ID>.md` si el expediente no figura. Antes sólo buscaba `<ID>.md`: los RM, BUG y DF con nombre largo aparecían sin título y sus listas apuntaban a la carpeta.
+- Actualiza `faro` y el mod `faro-band` a `2.7.1`; las demás skills no cambian. Sin cambios en el contrato de workspace `2.0.0`.
+
+### Actualización desde 2.7.0
+
+1. Obtener `v2.7.1`, verificar procedencia, inventario y checksums; comparar y confirmar el reemplazo completo de `faro/`.
+2. No requiere migrar ni reinicializar workspaces.
+
 ## 2.7.0 — 2026-12-24
 
 - **Levantamiento desde código existente.** `faro-documentacion-funcional` documenta comportamiento que sólo existe en el código: recorre una capacidad por vez, registra cada comportamiento como hallazgo `HC-NNN` en la investigación interna y pide a una persona que dictamine si es regla, defecto o accidente. Sólo las reglas confirmadas pasan al DF. También informa las zonas sin decisiones, no revisadas e indeterminadas. Adaptado de NZT 6.0.0.

@@ -12,7 +12,7 @@
 | Nombre del proyecto | `context/stats.json` → `project.name`; si falta, `project` del perfil; si falta, la carpeta |
 | Versión de FARO | `version` del frontmatter de `faro/SKILL.md`: la copia del proyecto (`.claude/skills/faro/`) si existe, si no la del usuario |
 | Estado del proyecto | `context/stats.json` → `state`, con color: `available` verde, `new` e `initializing` ámbar, `disabled` gris |
-| RM o BUG en curso | `context/workflow.json` → `workItemRef.id`, con el título del documento principal |
+| RM o BUG en curso | `context/workflow.json` → `workItemRef.id`, con el título del documento principal que indica `requirements-catalog.md` |
 | Recorrido | `context/workflow.json` → `nextRoute`, ubicado en ingeniería, análisis, desarrollo, QA, validación y cierre; si la ruta no es de ese ciclo, se muestra `phase` |
 | Espera | `context/workflow.json` → `waitingOn`, en ámbar apagado y letra más chica, para no competir con el título |
 
@@ -50,7 +50,7 @@ En esa fila, cuatro botones despliegan una lista por vez, seguidos del cambio de
 | Entregables | Archivos de `context/entregables/`, sin `versiones-anteriores/` |
 | Media | Archivos de `context/media/` |
 
-Cada lista va del más nuevo al más viejo y muestra hasta 30 ítems. Un work item o un DF apunta a su documento principal `<ID>.md`, o a su carpeta si no lo tiene. Tocar un ítem escribe en el cuadro de mensaje `Abrí @<ruta> en el panel`: al enviarlo, el agente abre ese archivo en el panel de archivos de la app de escritorio; se puede editar antes para pedir otra cosa sobre el archivo. La barra no abre archivos ni los modifica.
+Cada lista va del más nuevo al más viejo y muestra hasta 30 ítems. Un work item o un DF apunta al documento principal que indica su catálogo (`requirements-catalog.md` o `functional-documents-catalog.md`), a `<ID>.md` si no figura ahí, o a su carpeta si no existe ese archivo. Tocar un ítem escribe en el cuadro de mensaje `Abrí @<ruta> en el panel`: al enviarlo, el agente abre ese archivo en el panel de archivos de la app de escritorio; se puede editar antes para pedir otra cosa sobre el archivo. La barra no abre archivos ni los modifica.
 
 Con menos de 70 columnas la barra usa un solo renglón y sin listas: mascota chica, nombre, RM o BUG y la espera si la hay. Fuera de un workspace FARO lo dice y muestra sólo la versión.
 
