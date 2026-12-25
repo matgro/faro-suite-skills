@@ -56,7 +56,7 @@
     },
     {
       "path": "context/seguimiento",
-      "when": "El perfil declara work_tracking.provider LOCAL; guarda un Markdown LOCAL-NNNN.md por item y es la autoridad de su estado operativo. Se crea con el primer item."
+      "when": "El perfil declara work_tracking.provider LOCAL; guarda un Markdown LOCAL-NNNN.md por item, o con el prefijo de local.item_prefix, y es la autoridad de su estado operativo. Se crea con el primer item."
     },
     {
       "path": "context/faro-migration-v2.json",

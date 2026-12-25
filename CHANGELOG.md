@@ -2,6 +2,10 @@
 
 Este historial registra cambios de la suite distribuida, no aprobaciones de proyectos. La versión del paquete es independiente de la versión del contrato de workspace.
 
+## Sin publicar
+
+- **Prefijo propio para los items locales.** Con el proveedor `LOCAL`, `item_prefix` en el bloque `local` del perfil reemplaza a `LOCAL-` en los items nuevos. Sin esa línea nada cambia. Los items con otro prefijo siguen siendo válidos y la numeración continúa.
+
 ## 2.7.1 — 2026-12-24
 
 - **La barra vuelve a cargar.** Claude Code exige que un mod nombre de forma literal cada variable de entorno que lee; desde `2.6.1` `faro-band` pasaba el nombre en una variable y Claude Code 2.1.355 no la cargaba, así que no aparecía.

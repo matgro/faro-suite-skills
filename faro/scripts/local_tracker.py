@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Gestor de trabajo local de FARO: items en context/seguimiento/, sin servicios externos.
 
-Cada item es un Markdown `LOCAL-NNNN.md` con su estado en el encabezado y un historial
+Cada item es un Markdown `<PREFIJO>-NNNN.md` (`LOCAL` si el perfil no declara
+`local.item_prefix`) con su estado en el encabezado y un historial
 que sólo crece. Es la autoridad del estado operativo cuando el perfil declara
 `work_tracking.provider: LOCAL`; el expediente y el catálogo no copian ese estado.
 """
@@ -30,7 +31,11 @@ PROJECT = "LOCAL"
 KINDS = ("RM", "BUG", "TEC", "INC", "TASK")
 STATES = ("PENDING", "DOING", "DONE", "CANCELLED")
 STATE_LABELS = {"PENDING": "Pendiente", "DOING": "En curso", "DONE": "Hecho", "CANCELLED": "Cancelado"}
-ID_PATTERN = re.compile(r"LOCAL-[0-9]{4,}")
+DEFAULT_PREFIX = "LOCAL"
+# FARO identifiers: an item sharing them would be mistaken for a dossier.
+RESERVED_PREFIXES = {*KINDS, "DF", "SOL", "ADR", "RFC"}
+PREFIX_PATTERN = re.compile(r"[A-Z][A-Z0-9]{1,9}")
+ID_PATTERN = re.compile(r"([A-Z][A-Z0-9]{1,9})-[0-9]{4,}")
 FARO_REF = re.compile(r"(RM|BUG|TEC|INC)-[0-9]{3,4}")
 FIELDS = ("id", "tipo", "estado", "titulo", "expediente", "padre", "creado", "actualizado")
 HEADER = re.compile(r"\A---\n(.*?)\n---\n", re.DOTALL)
@@ -47,9 +52,34 @@ def item_path_value(identifier: str, config: dict | None = None) -> str:
 
 
 def canonical_local_id(value: str) -> str:
-    if not ID_PATTERN.fullmatch(value or ""):
-        raise ContractError("ID local debe tener la forma LOCAL-NNNN en mayúsculas")
+    """Accept any valid prefix: items created before a prefix change stay readable."""
+    match = ID_PATTERN.fullmatch(value or "")
+    if not match or match.group(1) in RESERVED_PREFIXES:
+        raise ContractError("ID local debe tener la forma PREFIJO-NNNN en mayúsculas, por ejemplo LOCAL-0001")
     return value
+
+
+def item_prefix(metadata: str) -> str:
+    """Prefix for new items, from the profile front matter; LOCAL when not declared."""
+    block = re.search(r"^  local:[ \t]*\n((?:(?:    .*)?(?:\n|\Z))+)", metadata, flags=re.MULTILINE)
+    found = re.findall(r"^    item_prefix:[ \t]*([^#\n]*)", block.group(1), flags=re.MULTILINE) if block else []
+    if not found:
+        return DEFAULT_PREFIX
+    value = found[0].strip().strip("\"'")
+    if len(found) != 1 or not PREFIX_PATTERN.fullmatch(value) or value in RESERVED_PREFIXES:
+        raise ContractError(
+            "local.item_prefix debe declararse una vez, con 2 a 10 letras mayúsculas o números, "
+            f"empezar con letra y no ser un prefijo de FARO: {value!r}"
+        )
+    return value
+
+
+def _configured_prefix(root: Path, config: dict) -> str:
+    profile = relative_target(root, config["workspace"]["profilePath"], label="perfil")
+    if not profile.is_file() or profile.is_symlink():
+        return DEFAULT_PREFIX
+    header = HEADER.match(profile.read_text(encoding="utf-8"))
+    return item_prefix(header.group(1)) if header else DEFAULT_PREFIX
 
 
 def validate_item_path(value: str, identifier: str, config: dict | None = None) -> str:
@@ -142,8 +172,8 @@ def _existing_ids(root: Path, config: dict) -> list[str]:
     if not tracker.is_dir():
         return []
     return sorted(
-        (path.stem for path in tracker.glob("LOCAL-*.md") if ID_PATTERN.fullmatch(path.stem)),
-        key=lambda value: int(value.split("-", 1)[1]),
+        (path.stem for path in tracker.glob("*-*.md") if ID_PATTERN.fullmatch(path.stem)),
+        key=lambda value: (int(value.split("-", 1)[1]), value),
     )
 
 
@@ -168,7 +198,7 @@ def create_item(
                 raise ContractError("el padre de una TASK debe ser un item RM, BUG o TEC")
         existing = _existing_ids(root, config)
         number = int(existing[-1].split("-", 1)[1]) + 1 if existing else 1
-        identifier = f"LOCAL-{number:04d}"
+        identifier = f"{_configured_prefix(root, config)}-{number:04d}"
         now = utc_now()
         meta = {
             "id": identifier, "tipo": kind, "estado": "PENDING", "titulo": title,

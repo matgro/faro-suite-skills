@@ -122,6 +122,32 @@ class LocalTrackingTests(unittest.TestCase):
                 CONTRACT.canonical_remote_id("LOCAL", identifier)
                 CONTRACT._validate_provider_item_url("LOCAL", CONTRACT.validated_item_url("LOCAL", url), identifier)
 
+    def test_item_prefix_is_configurable_and_keeps_former_items(self) -> None:
+        profile = self.configure_local()
+        self.register_local()
+        base = profile.read_text(encoding="utf-8")
+
+        def set_prefix(value: str) -> list:
+            profile.write_text(base.replace("  local:\n", f"  local:\n    item_prefix: {value}\n", 1), encoding="utf-8")
+            issues: list = []
+            CONTRACT.validate_profile(self.root, CONTRACT.load_contract_config(), issues)
+            return [issue.code for issue in issues]
+
+        for invalid in ("rpg", "RM", "DF", "R", "RPG-X", ""):
+            with self.subTest(invalid=invalid):
+                self.assertEqual(set_prefix(invalid), ["profile-local-prefix"])
+                self.tracker("create", "--kind", "RM", "--title", "No", "--apply", expect=2)
+        self.assertEqual(set_prefix("RPG"), [])
+        primary, local_id = self.register_local("RM-0002")
+        self.assertEqual(local_id, "RPG-0002")
+        self.assertEqual([item["id"] for item in self.tracker("list", "--json")["items"]], ["LOCAL-0001", "RPG-0002"])
+        self.write_valid_validation(primary)
+        self.tracker("transition", "--id", local_id, "--to", "DONE", "--apply", "--json")
+        CONTRACT.freeze_work_item(self.root, "RM-0002", apply=True)
+        self.assertEqual(CONTRACT.validate_layout(self.root).errors, [])
+        with self.assertRaises(CONTRACT.ContractError):
+            CONTRACT.canonical_remote_id("LOCAL", "RM-0002")
+
     def test_profile_requires_local_block_once(self) -> None:
         profile = self.configure_local()
         issues: list = []

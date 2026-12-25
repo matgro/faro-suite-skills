@@ -2561,6 +2561,11 @@ def validate_profile(root: Path, config: dict, issues: list[Issue]) -> None:
         issues.append(Issue("error", "profile-previous-providers", str(error)))
     if mode == "OFF" and provider not in null_values:
         issues.append(Issue("error", "profile-work-tracking", "OFF exige provider: null"))
+    if "local" in provider_blocks:
+        try:
+            _local_tracker().item_prefix(metadata)
+        except ContractError as error:
+            issues.append(Issue("error", "profile-local-prefix", str(error)))
     lines = metadata.splitlines()
     expected_kinds = {"RM", "BUG", "TEC", "INC", "TASK"}
     for provider_name in provider_blocks:
