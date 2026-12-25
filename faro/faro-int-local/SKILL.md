@@ -33,7 +33,7 @@ Si el proyecto ya usa Jira, Azure DevOps o Plane y quiere pasar a local, o al re
 ## Configuración
 
 1. Leer contrato, `context/stats.json` y perfil. En un proyecto `available`, exigir petición explícita y autorización antes de cambiar la política. **Completo:** proyecto, política y autorización conocidos.
-2. En `context/requirements/project-profile.md`, bajo `work_tracking`, registrar `mode: REQUIRED`, `provider: LOCAL` y la fuente de autorización. Agregar una sola vez el bloque de [assets/profile-local.yaml](assets/profile-local.yaml), al mismo nivel que `jira` y `azure_devops` y sin quitarlos. Sus mapeos son fijos: cada clase usa su propio nombre como tipo y los estados `PENDING`, `DOING`, `DONE` y `CANCELLED`. No hay URL, credencial ni API key que pedir. **Completo:** el bloque está una sola vez y sin cambios en los mapeos.
+2. En `context/requirements/project-profile.md`, bajo `work_tracking`, registrar `mode: REQUIRED`, `provider: LOCAL` y la fuente de autorización. Agregar una sola vez el bloque de [assets/profile-local.yaml](assets/profile-local.yaml), al mismo nivel que `jira` y `azure_devops` y sin quitarlos. Sus mapeos son fijos: cada clase usa su propio nombre como tipo y los estados `PENDING`, `DOING`, `DONE` y `CANCELLED`. No hay URL, credencial ni API key que pedir. Si la persona pide otro prefijo para los items, agregar `item_prefix: <PREFIJO>` dentro del bloque `local`, a la altura de `tracker_root`: de 2 a 10 letras mayúsculas o números, empezando con letra y distinto de los prefijos de FARO (`RM`, `BUG`, `TEC`, `INC`, `TASK`, `DF`, `SOL`, `ADR`, `RFC`). Sin esa línea se usa `LOCAL`. Cambiarlo afecta sólo a los items nuevos: los existentes conservan su ID, siguen siendo válidos y la numeración continúa. **Completo:** el bloque está una sola vez y sin cambios en los mapeos.
 3. Verificar que el gestor responde: `python -B <skills-root>/faro/scripts/local_tracker.py list --root <root>` debe terminar sin error (sin items, informa «Sin items locales»). Recién entonces marcar `credential_status: VERIFICADO`. Ejecutar `python -B <skills-root>/faro/scripts/work_item_contract.py validate --root <root> --strict --json`. **Completo:** el perfil valida y el gestor responde.
 
 Todas las personas y agentes que trabajen con ese workspace necesitan FARO `2.5.0` o posterior: las versiones anteriores no reconocen el proveedor `LOCAL`.
@@ -50,7 +50,7 @@ python -B <skills-root>/faro/scripts/local_tracker.py show --root <root> --id LO
 python -B <skills-root>/faro/scripts/local_tracker.py list --root <root> [--state DOING]
 ```
 
-- `create` reserva el siguiente `LOCAL-NNNN`, crea el item en `PENDING` y lo devuelve con su ruta. Una `TASK` exige `--parent` con el item de su RM, BUG o TEC.
+- `create` reserva el siguiente `LOCAL-NNNN` (o `<PREFIJO>-NNNN` si el perfil declara `item_prefix`), crea el item en `PENDING` y lo devuelve con su ruta. Una `TASK` exige `--parent` con el item de su RM, BUG o TEC.
 - `transition` cambia el estado y deja el paso en el historial; `--note` agrega el motivo.
 - `comment` agrega una entrada al historial, conforme a `../references/comment-format.md`. Usar `--file` para textos de varias líneas.
 - `list` muestra el tablero agrupado por estado. Es la respuesta a «¿qué hay pendiente?» o «¿en qué estado está?».
