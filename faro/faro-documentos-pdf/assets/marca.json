@@ -1,0 +1,19 @@
+{
+  "nombre": "NOMBRE DEL PRODUCTO O CLIENTE",
+  "rubro": "Rubro o descripción corta",
+  "logo": "",
+  "logo_sobre_oscuro": "",
+  "logo_incluye_nombre": false,
+  "colores": {
+    "principal": "#C8371F",
+    "secundario": "#111111",
+    "tinta": "#111111"
+  },
+  "contacto": "",
+  "firma": {
+    "texto": "Desarrollado por",
+    "nombre": "QUIEN FIRMA",
+    "url": "",
+    "logo": ""
+  }
+}

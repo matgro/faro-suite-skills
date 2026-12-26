@@ -102,13 +102,20 @@ def inspect_project_files(root: Path, config: dict) -> list[str]:
     previous = root / previous if previous else None
     deliverables = previous.parent if previous else None
     free_names = [root / relative for relative in policy.get("freeNameDirectories", [])]
+    sources = policy.get("sourcesDirectory")
+    sources = root / sources if sources else None
+
+    def is_source(path: Path) -> bool:
+        """Files a PDF is rebuilt from: kept beside the deliverables, never indexed."""
+        return sources is not None and path.is_relative_to(sources)
+
     warnings: list[str] = []
     stored: list[Path] = []
     for folder in folders:
         if folder.is_symlink() or (folder.exists() and not folder.is_dir()):
             warnings.append(f"{folder.relative_to(root).as_posix()}: debe ser un directorio regular")
         elif folder.is_dir():
-            stored.extend(_walk(folder))
+            stored.extend(path for path in _walk(folder) if not is_source(path))
     misplaced = [
         path for path in _walk(context)
         if path.suffix.lower() in DOCUMENT_SUFFIXES

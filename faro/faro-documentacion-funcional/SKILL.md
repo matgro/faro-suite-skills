@@ -7,7 +7,7 @@ license: MIT
 metadata:
   hermes:
     tags: [faro, functional-documentation, requirements, traceability]
-    related_skills: [faro, faro-req-ingenieria, faro-req-analisis-tecnico, faro-req-validacion, faro-ux, faro-cierre]
+    related_skills: [faro, faro-req-ingenieria, faro-req-analisis-tecnico, faro-req-validacion, faro-ux, faro-cierre, faro-documentos-pdf]
 ---
 
 # FARO — Documentación funcional
@@ -72,7 +72,7 @@ Los visuales funcionales viven dentro del DF, RM o plan que explican; no se crea
 
 ## PDF de un DF
 
-Cuando la persona pide un DF en PDF, aplicar [Archivos del proyecto](../references/project-files.md). Generar el PDF desde el DF vigente, guardarlo en `context/entregables/` como `<AAAA-MM-DD>_<DF-ID>_<descripcion>_v<NN>.pdf` y agregar en la misma operación su fila en `context/archivos.md`, con la baseline del DF en la descripción. Si ya existe un PDF de ese DF, generar la versión siguiente y pasar la anterior a `versiones-anteriores/`, como indica la política. El DF sigue siendo el original: no corregir el PDF a mano ni agregar su ruta al DF. Guardar el PDF no autoriza enviarlo.
+Cuando la persona pide un DF en PDF, aplicar [Archivos del proyecto](../references/project-files.md) y armarlo con `faro-documentos-pdf`, tipo `funcional`: esta skill fija qué contenido del DF vigente se imprime y aquella arma, verifica y guarda el archivo. Generar el PDF desde el DF vigente, guardarlo en `context/entregables/` como `<AAAA-MM-DD>_<DF-ID>_<descripcion>_v<NN>.pdf` y agregar en la misma operación su fila en `context/archivos.md`, con la baseline del DF en la descripción. Si ya existe un PDF de ese DF, generar la versión siguiente y pasar la anterior a `versiones-anteriores/`, como indica la política. El DF sigue siendo el original: no corregir el PDF a mano ni agregar su ruta al DF. Guardar el PDF no autoriza enviarlo.
 
 ## Contenido mínimo de un DF
 

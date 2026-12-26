@@ -1,0 +1,24 @@
+{
+  "tipo": "tecnico",
+  "titulo": "Título del documento",
+  "titulo_corto": "",
+  "bajada": "Una línea que dice qué cubre el documento",
+  "version": "0.1",
+  "fecha": "2000-01-01",
+  "dato": {
+    "etiqueta": "Estado",
+    "valor": "Qué describe y a qué versión del producto corresponde"
+  },
+  "proposito": "Para qué sirve este documento y qué deja resuelto a quien lo lee.",
+  "audiencia": "quiénes lo van a leer",
+  "confidencialidad": "Uso interno",
+  "contenido": "contenido.html",
+  "fuentes": [],
+  "historial": [
+    {
+      "version": "0.1",
+      "fecha": "2000-01-01",
+      "cambios": "Primera versión."
+    }
+  ]
+}

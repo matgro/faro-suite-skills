@@ -394,6 +394,12 @@ flowchart LR
 
 [`faro-retro`](../../faro/faro-retro/SKILL.md) se ejecuta sólo cuando la persona la pide. Revisa la sesión, encuentra los momentos en que el trabajo se trabó y escribe propuestas para el proyecto y para FARO en un archivo cuya ruta elige la persona, fuera del workspace. No cambia skills, expedientes, documentos ni el gestor remoto.
 
+### Documentos PDF, fuera del ciclo
+
+[`faro-documentos-pdf`](../../faro/faro-documentos-pdf/SKILL.md) arma cualquier PDF que el proyecto entrega: documento técnico, funcional o de negocio, tutorial, informe o manual de marca. La persona pide el documento; el agente escribe el contenido y un generador arma siempre la misma estructura, con portada, cabecera, índice, capítulos numerados, historial de versiones, firma y pie. La marca se define una vez por workspace. Antes de guardarlo en `context/entregables/` se verifica el archivo y se mira cada página. No abre un RM ni un workflow, y generar no autoriza enviar.
+
+**Fuente:** [Estructura y piezas](../../faro/faro-documentos-pdf/references/estructura-y-piezas.md) · [Archivos del proyecto](../../faro/references/project-files.md).
+
 ## 8. Validación: conformidad de la versión, no aceptación productiva
 
 Validación compara entrega con entrada aprobada/autorizada, baseline, plan, tareas, código, revisión y entorno de **la misma versión**. Recorre RF/RN/RNF/RES/CA, no sólo la pantalla principal; registra cobertura incompleta y comportamientos agregados sin origen. Si el alcance cita ADR/RFC, verifica ADR aceptado enlazado y ausencia de dependencia abierta. Ejecuta sólo verificaciones pertinentes con comandos comprobados y permisos de entorno.

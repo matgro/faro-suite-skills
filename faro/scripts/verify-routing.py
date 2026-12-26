@@ -17,7 +17,7 @@ REQUIRED = {
     "faro-req-analisis-tecnico", "faro-req-desarrollo", "faro-qa-ejecucion",
     "faro-req-validacion", "faro-ux", "faro-entrega", "faro-incidentes", "faro-int-jira", "faro-int-azure-devops", "faro-int-plane", "faro-int-local",
     "faro-cambio-seguimiento", "faro-migracion-jira-plane",
-    "faro-cierre", "faro-retro", "azure-devops-rest-v7",
+    "faro-cierre", "faro-retro", "faro-documentos-pdf", "azure-devops-rest-v7",
 }
 CONFIG_PATH = ROOT / "templates" / "faro-workspace-config.json"
 MANIFEST_PATH = ROOT / "templates" / "faro-workspace-manifest.json"

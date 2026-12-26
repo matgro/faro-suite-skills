@@ -4,6 +4,8 @@ Este historial registra cambios de la suite distribuida, no aprobaciones de proy
 
 ## Sin publicar
 
+- **PDF con una sola estructura.** `faro-documentos-pdf` arma todo PDF del proyecto: documentos técnicos, funcionales y de negocio, tutoriales, informes y manuales de marca. Portada, cabecera, índice, capítulos numerados, historial de versiones, firma y pie los arma un generador a partir de los datos del documento; el agente escribe sólo el contenido, con un juego cerrado de tablas, pasos, avisos, pills, tarjetas, cifras y figuras. La marca (logo, colores, firma) se define una vez por workspace en `context/entregables/origen/marca.json`. Antes de entregar verifica que el texto se pueda buscar, los marcadores, el índice, las propiedades y el cierre. Usa Chrome, Chromium o Edge para imprimir y la skill `pdf` de Anthropic para verificar; si falta, pide instalarla y no declara el PDF verificado.
+- **Carpeta de origen de los PDF.** `context/entregables/origen/` guarda lo necesario para rehacer cada PDF. No lleva nombre canónico ni fila en `context/archivos.md`, y `faro-doctor` ya no avisa por sus archivos.
 - **Prefijo propio para los items locales.** Con el proveedor `LOCAL`, `item_prefix` en el bloque `local` del perfil reemplaza a `LOCAL-` en los items nuevos. Sin esa línea nada cambia. Los items con otro prefijo siguen siendo válidos y la numeración continúa.
 
 ## 2.7.1 — 2026-12-24
