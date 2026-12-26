@@ -195,6 +195,17 @@ class ProjectFilesTests(unittest.TestCase):
         self.store("fuentes/sin-fila.xlsx", b"otra")
         self.assertIn("sin fila en el índice: fuentes/sin-fila.xlsx", self.diagnose())
 
+    def test_pdf_sources_are_kept_without_index_or_canonical_name(self) -> None:
+        self.materialize_current()
+        self.store(f"entregables/{GOOD}")
+        self.store("entregables/origen/marca.json", b"{}")
+        self.store("entregables/origen/manual-ventas/contenido.html", b"<section></section>")
+        self.store("entregables/origen/assets/logo.png", b"png")
+        self.index(f"| 2026-12-15 | entregables/{GOOD} | DF-003 | Manual | Cliente |")
+        self.assertNotIn("archivos: ", self.diagnose())
+        self.store("entregables/otra/suelto.pdf", b"otro")
+        self.assertIn("archivo en una subcarpeta: entregables/otra/suelto.pdf", self.diagnose())
+
     def test_functional_pdf_rule_versions_the_pdf(self) -> None:
         text = (FARO / "faro-documentacion-funcional/SKILL.md").read_text(encoding="utf-8")
         self.assertIn("context/entregables/", text)

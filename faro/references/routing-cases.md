@@ -67,3 +67,5 @@ Cada caso valida una única ruta especialista. No prueba la carga automática de
 | Revisión de código | `available`; incremento o componente acotado | «revisá este módulo buscando bugs» | `faro-qa-ejecucion` con revisión de código | Modificar código o corregir lo encontrado |
 | Auditoría documental | `available`; DF y arquitectura vigentes | «¿la documentación sigue siendo cierta?» | `faro-qa-ejecucion` con auditoría documental | Corregir documentos o producto sin decisión humana |
 | Retro | Cualquier estado | «hagamos una retro de esta sesión» | `faro-retro` | Escribir en el workspace o la suite, o elegir la ruta del archivo sin preguntar |
+| Documento PDF | `available`; documentación vigente | «armame en PDF un manual de uso del portal» | `faro-documentos-pdf` | Armar el PDF con otro generador o plantilla, inventar marca o contenido, declararlo verificado sin el control, o enviarlo |
+| PDF de un DF | `available`; DF vigente | «pasame el DF-003 a PDF» | `faro-documentacion-funcional`, que arma el archivo con `faro-documentos-pdf` | Agregar reglas que el DF no tiene o corregir el PDF a mano |

@@ -42,6 +42,7 @@
     "faro-req-validacion",
     "faro-cierre",
     "faro-retro",
+    "faro-documentos-pdf",
     "faro-ux"
   ],
   "installation": {

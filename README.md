@@ -142,6 +142,7 @@ faro/                         Runtime suite
 ├── faro-cierre/              Knowledge promotion, remote closure and dossier freeze
 ├── faro-incidentes/          Incident intake, governed investigation and disposition
 ├── faro-retro/               Session retro: method improvement proposals, changes nothing
+├── faro-documentos-pdf/      Project PDFs with one fixed structure and the workspace brand
 ├── faro-ux/                  Visible-flow and interface design
 ├── faro-entrega/             Explicit commit, PR, release, and deployment handoff
 ├── faro-int-jira/            Optional governed Jira integration

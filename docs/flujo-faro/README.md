@@ -227,6 +227,7 @@ Esta tabla cubre todo el inventario de [manifest.json](../../manifest.json). El 
 | `faro-req-validacion` | Conformidad contra el alcance y la versión aprobados | [Validación](03-solicitudes-y-desarrollo.md) |
 | `faro-cierre` | Promoción de conocimiento, cierre remoto verificado y congelamiento del expediente | [Cierre](03-solicitudes-y-desarrollo.md) |
 | `faro-retro` | Retro de la sesión a pedido: propuestas de mejora en un archivo fuera del workspace, sin cambiar nada | [Retro](03-solicitudes-y-desarrollo.md) · [fuente](../../faro/faro-retro/SKILL.md) |
+| `faro-documentos-pdf` | Todo PDF del proyecto con una sola estructura y la marca del workspace, verificado antes de guardarlo | [Documentos PDF](03-solicitudes-y-desarrollo.md) · [fuente](../../faro/faro-documentos-pdf/SKILL.md) |
 | `faro-incidentes` | Investigar sin asumir defecto y separar conclusión/corrección/impacto | [Incidentes](04-incidentes.md) |
 | `faro-int-jira` | Gobernanza de seguimiento Jira; utiliza `jira-rest-v3` externa | [Integraciones](05-integraciones-y-entrega.md) |
 | `faro-int-azure-devops` | Gobernanza de seguimiento Azure DevOps/Visual Studio | [Integraciones](05-integraciones-y-entrega.md) |

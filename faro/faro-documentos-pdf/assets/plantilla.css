@@ -1,0 +1,203 @@
+/* FARO · faro-documentos-pdf · plantilla única.
+   El generador antepone :root{ --marca; --marca-2; --tinta; ... } y las reglas @page.
+   No copiar ni editar este archivo en un proyecto: la marca cambia en marca.json. */
+
+*{ box-sizing:border-box; }
+html{ -webkit-print-color-adjust:exact; print-color-adjust:exact; }
+body{ margin:0; color:var(--tinta); font-family:var(--fuente); font-size:10pt; line-height:1.5; }
+img, svg{ max-width:100%; }
+a{ color:inherit; text-decoration:none; }
+p{ margin:0 0 3mm; orphans:3; widows:3; }
+ul, ol{ margin:0 0 3.5mm; padding-left:5.5mm; }
+li{ margin:0 0 1.2mm; }
+strong, b{ font-weight:700; }
+
+/* ---------- Cabecera repetida y cuerpo (A4) ---------- */
+table.hoja{ width:100%; border-collapse:collapse; }
+table.hoja > thead > tr > td, table.hoja > tbody > tr > td{ padding:0; border:0; }
+.cabecera{ display:flex; justify-content:space-between; align-items:center; margin:11mm 18mm 7mm;
+           padding-bottom:4mm; border-bottom:.5mm solid var(--marca); }
+.cabecera .marca{ display:flex; align-items:center; gap:2.6mm; font-weight:800; font-size:12pt; }
+.cabecera .marca img{ height:9mm; width:auto; display:block; }
+.cabecera .doc{ text-align:right; }
+.cabecera .doc .t{ display:block; font-weight:700; font-size:8.5pt; letter-spacing:.05em; text-transform:uppercase; }
+.cabecera .doc .pill-doc{ display:inline-block; margin-top:1.4mm; background:var(--marca); color:var(--sobre-marca);
+           font-weight:700; font-size:8pt; letter-spacing:.04em; text-transform:uppercase; border-radius:20px; padding:.9mm 7mm; }
+.cuerpo{ padding:0 18mm; }
+
+/* ---------- Títulos ---------- */
+h1{ font-size:21pt; line-height:1.14; font-weight:800; letter-spacing:-.012em; margin:0 0 3mm;
+    break-after:avoid; page-break-after:avoid; }
+h1 .n{ color:var(--marca); }
+h2{ font-size:13.5pt; line-height:1.25; font-weight:700; margin:6mm 0 2.4mm; break-after:avoid; page-break-after:avoid; }
+h3{ font-size:11pt; font-weight:700; margin:4.5mm 0 1.8mm; break-after:avoid; page-break-after:avoid; }
+section.capitulo{ margin:0 0 9mm; }
+section.capitulo + section.capitulo{ padding-top:2mm; }
+section.nueva-pagina{ break-before:page; page-break-before:always; }
+.bajada{ color:var(--gris); margin:0 0 4.5mm; }
+.fino{ font-size:8.5pt; color:var(--gris); }
+
+/* ---------- Tabla ---------- */
+table{ width:100%; border-collapse:collapse; font-size:9pt; line-height:1.4; margin:0 0 4.5mm; }
+.cuerpo table{ border:.25mm solid var(--linea); }
+.cuerpo th{ background:var(--oscuro); color:#fff; text-align:left; font-weight:700; font-size:8.5pt; padding:1.9mm 2.6mm; vertical-align:top; }
+.cuerpo td{ padding:1.9mm 2.6mm; border-top:.25mm solid var(--linea); vertical-align:top; }
+.cuerpo tbody tr:nth-child(even) td{ background:var(--suave); }
+.cuerpo tr{ break-inside:avoid; page-break-inside:avoid; }
+.cuerpo td:first-child{ font-weight:600; }
+table.plana td:first-child{ font-weight:400; }
+
+/* ---------- Pasos ---------- */
+ol.pasos{ list-style:none; padding:0; margin:0 0 4.5mm; display:grid; grid-auto-flow:column; grid-auto-columns:1fr;
+          border:.25mm solid var(--linea); break-inside:avoid; counter-reset:paso; }
+ol.pasos li{ margin:0; padding:2.4mm 2.8mm; font-size:9pt; border-left:.25mm solid var(--linea); counter-increment:paso; }
+ol.pasos li:first-child{ border-left:0; }
+ol.pasos li b:first-child{ display:block; background:var(--marca); color:var(--sobre-marca); margin:-2.4mm -2.8mm 2.2mm; padding:2mm 2.8mm; font-size:8.5pt; }
+ol.pasos li b:first-child::before{ content:counter(paso) ". "; }
+ol.pasos-lista{ list-style:none; padding:0; margin:0 0 4.5mm; counter-reset:paso; }
+ol.pasos-lista > li{ position:relative; padding-left:9mm; margin:0 0 2.6mm; counter-increment:paso; break-inside:avoid; }
+ol.pasos-lista > li::before{ content:counter(paso); position:absolute; left:0; top:-.6mm; width:6mm; height:6mm; border-radius:1mm;
+          background:var(--marca); color:var(--sobre-marca); font-weight:700; font-size:9pt; display:flex; align-items:center; justify-content:center; }
+
+/* ---------- Avisos ---------- */
+.aviso{ display:flex; margin:0 0 4.5mm; font-size:9.5pt; border:.25mm solid var(--linea); background:var(--suave);
+        break-inside:avoid; page-break-inside:avoid; }
+.aviso .etiqueta{ flex:0 0 30mm; background:var(--oscuro); color:#fff; font-weight:700; font-size:8pt; letter-spacing:.05em;
+        text-transform:uppercase; display:flex; align-items:center; padding:2.6mm 3.4mm; }
+.aviso > div{ padding:2.6mm 3.6mm; }
+.aviso > div > :last-child{ margin-bottom:0; }
+.aviso.regla{ background:var(--marca-suave); border-color:var(--marca-linea); }
+.aviso.regla .etiqueta{ background:var(--marca); color:var(--sobre-marca); }
+.aviso.importante{ background:#FBF3E4; border-color:#EBD9B4; }
+.aviso.importante .etiqueta{ background:#A9671B; }
+.aviso.riesgo{ background:#FCEDEA; border-color:#F2C9C1; }
+.aviso.riesgo .etiqueta{ background:#B3261E; }
+
+/* ---------- Pills de estado: juego cerrado ---------- */
+.pill{ display:inline-block; font-size:8pt; font-weight:700; line-height:1.3; padding:.35mm 2.4mm; border-radius:10px;
+       white-space:nowrap; background:#EEF0F2; color:#4A5360; }
+.pill.ok{ background:#E2F4E6; color:#1E6B34; }
+.pill.info{ background:#E3EEFB; color:#1F4E8C; }
+.pill.espera{ background:#FBF0D9; color:#8A5A0B; }
+.pill.no{ background:#FCE4E1; color:#A3261C; }
+.pill.neutro{ background:#EEF0F2; color:#4A5360; }
+
+/* ---------- Tarjetas y cifras ---------- */
+.tarjetas{ display:grid; grid-template-columns:repeat(3, 1fr); gap:3mm; margin:0 0 4.5mm; }
+.tarjetas.dos{ grid-template-columns:repeat(2, 1fr); }
+.tarjetas.cuatro{ grid-template-columns:repeat(4, 1fr); }
+.tarjeta{ border:.25mm solid var(--linea); border-radius:1.6mm; padding:3.2mm 3.6mm; font-size:9pt; break-inside:avoid; }
+.tarjeta h3{ margin:0 0 1.4mm; font-size:10pt; }
+.tarjeta > :last-child{ margin-bottom:0; }
+.tarjeta.destacada{ border-color:var(--marca); border-top-width:1mm; }
+.cifras{ display:grid; grid-auto-flow:column; grid-auto-columns:1fr; gap:3mm; margin:0 0 4.5mm; break-inside:avoid; }
+.cifra{ border:.25mm solid var(--linea); border-radius:1.6mm; padding:3mm 3.6mm; background:var(--suave); }
+.cifra b{ display:block; font-size:19pt; line-height:1.1; font-weight:800; }
+.cifra span{ display:block; font-size:8.5pt; color:var(--gris); margin-top:1mm; }
+.cifra.ok b{ color:#1E6B34; } .cifra.no b{ color:#A3261C; } .cifra.espera b{ color:#8A5A0B; }
+.dos-columnas{ display:grid; grid-template-columns:1fr 1fr; gap:6mm; margin:0 0 4.5mm; }
+
+/* ---------- Código ---------- */
+code{ font-family:var(--mono); font-size:8.5pt; background:var(--suave); padding:.2mm 1.2mm; border-radius:.6mm; }
+pre{ font-family:var(--mono); font-size:8.5pt; line-height:1.45; background:var(--suave); border-left:.8mm solid var(--marca);
+     padding:3mm 3.6mm; margin:0 0 4.5mm; white-space:pre-wrap; overflow-wrap:anywhere; break-inside:avoid; }
+pre code{ background:none; padding:0; }
+
+/* ---------- Figuras, capturas y diagramas ---------- */
+figure{ margin:0 0 4.5mm; break-inside:avoid; page-break-inside:avoid; text-align:center; }
+figure img, figure svg{ display:block; margin:0 auto; max-height:150mm; width:auto; }
+figure.captura img{ border:.25mm solid var(--linea); border-radius:1mm; }
+figure.movil img{ max-height:120mm; }
+figure.ancha img, figure.ancha svg{ width:100%; height:auto; }
+figcaption{ font-size:8.5pt; color:var(--gris); margin-top:1.6mm; }
+.diagrama{ border:.25mm solid var(--linea); border-radius:1.6mm; padding:4mm; background:#fff; }
+
+/* ---------- Portada A4 ---------- */
+.portada{ page:portada; position:relative; height:296mm; overflow:hidden; break-after:page; page-break-after:always; }
+.portada .franja{ height:6mm; background:linear-gradient(90deg, var(--marca-2) 0 62%, var(--marca) 62% 100%); }
+.portada .logo{ margin:42mm 18mm 0; display:flex; align-items:center; justify-content:center; gap:5mm; height:26mm;
+                font-weight:800; font-size:26pt; }
+.portada .logo img{ max-height:26mm; max-width:110mm; }
+.portada .bloque{ margin:26mm 18mm 0; }
+.portada .antetitulo{ color:var(--marca); font-weight:700; font-size:9.5pt; letter-spacing:.07em; text-transform:uppercase; margin:0 0 4mm; }
+.portada .titulo{ font-size:34pt; line-height:1.06; font-weight:800; letter-spacing:-.015em; margin:0 0 5mm; }
+.portada .subtitulo{ font-size:13pt; color:var(--gris); margin:0 0 9mm; }
+.portada .datos{ display:grid; grid-template-columns:1fr 1fr; gap:5mm; background:var(--suave); border:.25mm solid var(--linea);
+                 padding:4mm 5mm; font-size:9.5pt; margin:0 0 7mm; }
+.portada .datos b{ display:block; }
+.portada .pie{ position:absolute; left:18mm; right:18mm; bottom:20mm; padding-top:3mm; border-top:.25mm solid var(--linea);
+               display:flex; justify-content:space-between; gap:8mm; font-size:8.5pt; color:var(--gris); }
+
+/* ---------- Índice ---------- */
+.indice{ margin:0 0 9mm; }
+.indice ol{ list-style:none; padding:0; margin:0; }
+.indice li{ margin:0; border-bottom:.25mm solid var(--linea); }
+.indice li a{ display:flex; align-items:baseline; gap:3mm; padding:2.1mm 0; }
+.indice .n{ color:var(--marca); font-weight:800; flex:0 0 9mm; }
+.indice .t{ flex:1; font-weight:600; }
+.indice .p{ color:var(--gris); font-size:9pt; }
+
+/* ---------- Cierre y firma ---------- */
+.cierre{ break-inside:avoid; page-break-inside:avoid; }
+.firma{ text-align:center; margin:9mm 0 0; padding-top:6mm; border-top:.25mm solid var(--linea); break-inside:avoid; color:var(--gris); font-size:9pt; }
+.firma .t1{ color:var(--tinta); font-size:11pt; font-weight:700; }
+.firma .autor{ display:inline-flex; align-items:center; gap:3mm; margin-top:4mm; font-size:8.5pt; text-align:left; }
+.firma .autor img{ height:8mm; width:auto; }
+.firma .autor b{ color:var(--tinta); }
+.firma .autor .url{ color:var(--marca); display:block; }
+
+/* =====================================================================
+   Formato apaisado 16:9 · manual de marca
+   ===================================================================== */
+body.apaisado{ font-size:11pt; }
+body.apaisado .lamina-pagina{ position:relative; break-after:page; page-break-after:always; }
+body.apaisado .lamina-pagina.contratapa{ break-after:auto; page-break-after:auto; }
+/* Una lámina se lee proyectada o a pantalla completa: todo el contenido va un 30 % más grande. */
+body.apaisado .lamina-pagina:not(.oscura){ zoom:1.3; }
+body.apaisado .lamina-pagina.oscura{ page:portada; height:190mm; padding:15mm 18mm 16mm; overflow:hidden; background:var(--oscuro); color:#fff; }
+body.apaisado .tapa .logo{ height:26mm; display:flex; align-items:center; font-weight:800; font-size:26pt; gap:4mm; }
+body.apaisado .tapa .logo img{ max-height:26mm; max-width:120mm; }
+body.apaisado .tapa .antetitulo{ color:var(--marca); font-weight:700; font-size:9.5pt; letter-spacing:.12em; text-transform:uppercase; margin:38mm 0 4mm; }
+body.apaisado .tapa .titulo{ font-size:44pt; line-height:1.04; font-weight:800; letter-spacing:-.02em; margin:0; max-width:230mm; }
+body.apaisado .tapa .subtitulo{ font-size:14pt; opacity:.78; margin:5mm 0 0; max-width:200mm; }
+body.apaisado .tapa .pie, body.apaisado .contratapa .pie{ position:absolute; left:18mm; right:18mm; bottom:14mm; padding-top:3mm;
+           border-top:.25mm solid rgba(255,255,255,.25); display:flex; justify-content:space-between; font-size:9pt; opacity:.8; }
+body.apaisado .enc{ display:flex; align-items:flex-start; gap:9mm; margin:0 0 7mm; }
+body.apaisado .enc .num{ font-size:34pt; line-height:1; font-weight:800; color:var(--marca-linea); flex:0 0 22mm; }
+body.apaisado .enc .pill-cap{ display:inline-block; font-size:8pt; font-weight:700; letter-spacing:.08em; text-transform:uppercase;
+           color:var(--marca); border:.25mm solid var(--marca); border-radius:20px; padding:.5mm 3mm; margin:0 0 2.5mm; }
+body.apaisado h1{ font-size:24pt; margin:0 0 2mm; }
+body.apaisado .enc .bajada{ max-width:215mm; margin:0; }
+body.apaisado .indice{ display:grid; grid-template-columns:1fr 1.15fr; gap:18mm; margin:0; }
+body.apaisado .indice .lema{ font-size:24pt; line-height:1.14; font-weight:800; letter-spacing:-.012em; margin:0 0 5mm; }
+body.apaisado .contratapa{ display:flex; flex-direction:column; justify-content:center; }
+body.apaisado .contratapa .logo{ font-size:30pt; font-weight:800; display:flex; align-items:center; gap:4mm; }
+body.apaisado .contratapa .logo img{ max-height:32mm; max-width:140mm; }
+body.apaisado .contratapa .contacto{ margin-top:7mm; font-size:11pt; opacity:.8; }
+body.apaisado .firma{ border-top:0; text-align:left; margin:6mm 0 0; padding:0; }
+body.apaisado .cuerpo{ padding:0; }
+
+/* Piezas de marca */
+.muestras{ display:grid; grid-auto-flow:column; grid-auto-columns:1fr; gap:3mm; margin:0 0 5mm; break-inside:avoid; }
+.muestra{ border:.25mm solid var(--linea); border-radius:1.6mm; overflow:hidden; font-size:9pt; }
+.muestra::before{ content:""; display:block; height:30mm; background:var(--c); }
+.muestra > *{ display:block; padding:0 3mm; }
+.muestra b{ padding-top:2.4mm; font-size:10pt; }
+.muestra span{ color:var(--gris); }
+.muestra > :last-child{ padding-bottom:2.6mm; }
+.laminas{ display:grid; grid-template-columns:repeat(3, 1fr); gap:3mm; margin:0 0 5mm; }
+.laminas.cuatro{ grid-template-columns:repeat(4, 1fr); }
+.lamina{ break-inside:avoid; font-size:9pt; color:var(--gris); }
+.lamina .caja{ height:38mm; border:.25mm solid var(--linea); border-radius:1.6mm; display:flex; align-items:center; justify-content:center;
+               padding:6mm; margin:0 0 1.8mm; background:#fff; position:relative; }
+.lamina .caja img{ max-height:100%; max-width:100%; }
+.lamina.oscura .caja{ background:var(--oscuro); border-color:var(--oscuro); }
+.lamina.color .caja{ background:var(--marca); border-color:var(--marca); }
+.lamina b{ display:block; color:var(--tinta); }
+.lamina.si .caja::after, .lamina.no .caja::after{ position:absolute; top:2mm; right:2mm; padding:.3mm 2.2mm; border-radius:10px;
+               color:#fff; font-weight:700; font-size:8pt; display:flex; align-items:center; justify-content:center; }
+.lamina.si .caja::after{ content:"Sí"; background:#1E6B34; }
+.lamina.no .caja::after{ content:"No"; background:#B3261E; }
+.especimen{ border:.25mm solid var(--linea); border-radius:1.6mm; padding:5mm 6mm; margin:0 0 5mm; break-inside:avoid; }
+.especimen .aa{ font-size:44pt; line-height:1; font-weight:800; }
+.especimen .muestra-texto{ font-size:16pt; margin:2mm 0; }
