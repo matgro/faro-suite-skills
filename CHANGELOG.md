@@ -2,7 +2,7 @@
 
 Este historial registra cambios de la suite distribuida, no aprobaciones de proyectos. La versión del paquete es independiente de la versión del contrato de workspace.
 
-## Sin publicar
+## 2.8.0 — 2026-12-27
 
 - **PDF con una sola estructura.** `faro-documentos-pdf` arma todo PDF del proyecto: documentos técnicos, funcionales y de negocio, tutoriales, informes y manuales de marca. Portada, cabecera, índice, capítulos numerados, historial de versiones, firma y pie los arma un generador a partir de los datos del documento; el agente escribe sólo el contenido, con un juego cerrado de tablas, pasos, avisos, pills, tarjetas, cifras y figuras. La marca (logo, colores, firma) se define una vez por workspace en `context/entregables/origen/marca.json`. Antes de entregar verifica que el texto se pueda buscar, los marcadores, el índice, las propiedades y el cierre. Usa Chrome, Chromium o Edge para imprimir y la skill `pdf` de Anthropic para verificar; si falta, pide instalarla y no declara el PDF verificado.
 - **Lo técnico se declara y se dibuja siempre igual.** En `faro-documentos-pdf`, una operación de API, una secuencia, una máquina de estados, un flujo, una arquitectura por capas, los datos sensibles y las tablas de ambientes, catálogo, modelo de datos, configuración, errores, permisos, diagnóstico y pendientes se escriben como datos en `piezas.json`; el generador arma el diagrama, su leyenda, su epígrafe numerado y las tablas que lo acompañan. Rechaza piezas incompletas, diagramas que no entran en una página, credenciales de producción y lo que parece un secreto real. El documento técnico nace con sus capítulos en un orden fijo.
@@ -11,6 +11,13 @@ Este historial registra cambios de la suite distribuida, no aprobaciones de proy
 - **Verificación.** `verificar` falla si el texto del PDF perdió los espacios entre palabras o si una ficha pasa de dos páginas. El historial y la firma ya no quedan en páginas distintas.
 - **Carpeta de origen de los PDF.** `context/entregables/origen/` guarda lo necesario para rehacer cada PDF. No lleva nombre canónico ni fila en `context/archivos.md`, y `faro-doctor` ya no avisa por sus archivos.
 - **Prefijo propio para los items locales.** Con el proveedor `LOCAL`, `item_prefix` en el bloque `local` del perfil reemplaza a `LOCAL-` en los items nuevos. Sin esa línea nada cambia. Los items con otro prefijo siguen siendo válidos y la numeración continúa.
+- Actualiza `faro` y el mod `faro-band` a `2.8.0` y agrega la skill `faro-documentos-pdf` `1.0.0`. Sin cambios en el contrato de workspace `2.0.0`.
+
+### Actualización desde 2.7.1
+
+1. Obtener `v2.8.0`, verificar procedencia, inventario y checksums; comparar y confirmar el reemplazo completo de `faro/`.
+2. No requiere migrar ni reinicializar workspaces. La marca de los PDF se define la primera vez que un workspace pide uno, en `context/entregables/origen/marca.json`.
+3. Los PDF ya entregados siguen siendo válidos; se rehacen con la estructura nueva sólo cuando se modifican.
 
 ## 2.7.1 — 2026-12-24
 

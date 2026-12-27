@@ -2,6 +2,16 @@
   "schemaVersion": 1,
   "releases": [
     {
+      "version": "2.8.0",
+      "changes": [
+        "Nueva skill faro-documentos-pdf: arma todo PDF del proyecto con una sola estructura (portada, cabecera, índice, capítulos numerados, historial, firma y pie) a partir de los datos del documento y de la marca del workspace, y lo verifica antes de entregar. Tipos: técnico (arquitectura o guía de integración), funcional, negocio, tutorial, informe, plan de pruebas, ficha, manual de marca y comparación de opciones.",
+        "Lo que tiene forma fija se declara en piezas.json y el generador lo dibuja siempre igual: API, secuencias, estados, flujos, arquitectura, datos sensibles, casos de prueba, listas de control, permisos, funcionalidades, avisos salientes, comandos, opciones, colores y capturas con marcas.",
+        "context/entregables/origen/ guarda lo necesario para rehacer cada PDF; no lleva nombre canónico ni fila en context/archivos.md y faro-doctor no avisa por sus archivos.",
+        "Con el proveedor LOCAL, item_prefix en el perfil reemplaza a LOCAL- en los items nuevos. Sin esa línea nada cambia. Conserva el contrato de workspace 2.0.0 y no exige migración."
+      ],
+      "renamedSkills": {}
+    },
+    {
       "version": "2.7.1",
       "changes": [
         "faro-band vuelve a cargar en Claude Code: nombra de forma literal cada variable de entorno que lee, como exige el motor de mods.",
