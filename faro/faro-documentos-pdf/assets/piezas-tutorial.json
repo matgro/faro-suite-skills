@@ -1,0 +1,21 @@
+{
+  "antes": {
+    "tipo": "antes-de-empezar",
+    "logras": "Decir en una frase qué queda hecho al terminar.",
+    "necesitas": [
+      "Un usuario con permiso para la tarea.",
+      "Los datos que se van a cargar."
+    ],
+    "tiempo": "5 minutos"
+  },
+  "preguntas": {
+    "tipo": "tabla",
+    "clase": "preguntas",
+    "filas": [
+      {
+        "pregunta": "¿Qué hago si no veo el botón?",
+        "respuesta": "Pedir el permiso a quien administra la cuenta."
+      }
+    ]
+  }
+}

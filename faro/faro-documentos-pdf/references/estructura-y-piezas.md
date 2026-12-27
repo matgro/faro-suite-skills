@@ -10,7 +10,7 @@ Lo que arma el generador, lo que escribe el agente y las piezas que puede usar. 
 | Cabecera | `marca.json` y `documento.json` | Logo, nombre del documento y pill con marca y versión, repetidos en cada página |
 | Índice | Los capítulos | Número, título, página y enlace. Aparece con 3 capítulos o más; `"indice": false` lo quita sólo en documentos de menos de 8 páginas |
 | Capítulos | `contenido.html` | Numerados `01.`, `02.`, con su bajada |
-| Cierre | `documento.json` | Tabla de fuentes, historial de versiones y firma |
+| Cierre | `documento.json` | Tabla de fuentes, historial de versiones y firma; el historial y la firma no se separan entre páginas. En una serie de tutoriales, antes va el enlace al anterior y al siguiente |
 | Pie | `marca.json` y `documento.json` | Marca y documento a la izquierda, «página / total» a la derecha |
 | Archivo | Todo lo anterior | Marcadores de PDF, título, autor y asunto en las propiedades |
 
@@ -36,16 +36,18 @@ Una fuente propia va en **archivos de un solo peso** (regular, negrita). Una fue
 
 | Campo | Obligatorio | Uso |
 | --- | --- | --- |
-| `tipo` | Sí | `tecnico`, `funcional`, `negocio`, `tutorial`, `informe` o `marca` |
+| `tipo` | Sí | `tecnico`, `funcional`, `negocio`, `tutorial`, `informe`, `pruebas`, `ficha`, `marca` o `comparacion` |
 | `titulo`, `bajada` | Sí | Título y la línea que dice qué cubre |
 | `titulo_corto` | No | Nombre para cabecera y pie cuando el título es largo |
 | `version`, `fecha` | Sí | Versión del documento y fecha `AAAA-MM-DD` |
 | `dato` | No | Segundo dato de portada, con `etiqueta` y `valor`: estado del producto, versión descrita, ambiente |
-| `proposito`, `audiencia` | Sí | Para qué sirve y quién lo lee |
+| `proposito`, `audiencia` | Sí | Para qué sirve y quién lo lee. En una `ficha`, `proposito` es opcional |
 | `confidencialidad` | No | `Uso interno` si no se indica |
 | `fuentes` | No | Lista de `fuente` y `alcance`: de dónde sale el contenido |
-| `historial` | Sí | Filas con `version`, `fecha` y `cambios`; la última es la versión del documento |
-| `pill`, `indice`, `contenido`, `marca`, `idioma` | No | Texto de la pill, índice, archivo de contenido, ruta de la marca e idioma |
+| `historial` | Sí | Filas con `version`, `fecha` y `cambios`; la última es la versión del documento. En una `ficha` es opcional |
+| `orientacion` | No | `horizontal` apaisa un documento A4 con portada; no vale en `marca`, `comparacion` ni `ficha` |
+| `serie` | No | Sólo en `tutorial`: `nombre` y `numero`; `total`, `anterior` y `siguiente` opcionales |
+| `pill`, `indice`, `contenido`, `piezas`, `marca`, `idioma` | No | Texto de la pill, índice, archivo de contenido, archivo de piezas declaradas, ruta de la marca e idioma |
 
 ## `contenido.html`
 
@@ -93,12 +95,20 @@ Piezas propias del manual de marca:
 | `regla` | Regla o decisión, con el color de la marca |
 | `importante` | Advertencia |
 | `riesgo` | Riesgo, dato confidencial o acción que no se deshace |
+| `cambio` | Lo que cambió respecto de la versión anterior del producto o del contrato |
+| `listo` | Cómo se sabe que salió bien, al final de un procedimiento |
 
 Cuando un documento usa pills, define cada una en una tabla la primera vez que aparecen.
 
-## Diagramas
+## Piezas declaradas
 
-Un diagrama es un SVG propio o una imagen guardada junto al documento. Usa los colores de la marca mediante las variables de la plantilla (`var(--marca)`, `var(--oscuro)`, `var(--linea)`, `var(--gris)`), con texto de 8 o más al tamaño final. Mermaid no se imprime: un diagrama Mermaid de un DF se exporta antes a SVG o imagen. Un diagrama no reemplaza el texto que explica lo mismo.
+Lo que tiene una forma fija no se escribe como HTML: se declara con datos en `piezas.json` y se ubica con `<div data-pieza="identificador"></div>`. Son las [Piezas técnicas](piezas-tecnicas.md) y las [Piezas de documento](piezas-de-documento.md): listas de control, casos de prueba, casos de uso, aceptación con firma, matriz de permisos, funcionalidades con su avance, avisos salientes, comandos, opciones, colores, combinaciones, voz, bloques de tutorial y tablas de columnas fijas. Una pieza declarada tiene prioridad sobre la misma cosa escrita a mano.
+
+## Diagramas y piezas técnicas
+
+Una API, una secuencia, una máquina de estados, un flujo, una arquitectura por capas, los datos sensibles y las tablas de operación se declaran con datos según [Piezas técnicas](piezas-tecnicas.md): el generador las dibuja siempre igual. Es el camino por defecto.
+
+Para lo que esas piezas no cubren, un diagrama es un SVG propio o una imagen guardada junto al documento. Usa los colores de la marca mediante las variables de la plantilla (`var(--marca)`, `var(--oscuro)`, `var(--linea)`, `var(--gris)`), con texto de 8 o más al tamaño final. Mermaid no se imprime: un diagrama Mermaid de un DF se vuelve a declarar como pieza técnica. Un diagrama no reemplaza el texto que explica lo mismo.
 
 ## Redacción
 

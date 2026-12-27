@@ -1,0 +1,29 @@
+{
+  "ambientes": {
+    "tipo": "tabla",
+    "clase": "ambientes",
+    "filas": [
+      {
+        "ambiente": "Pruebas",
+        "url": "https://api-pruebas.example.com",
+        "uso": "Homologación."
+      },
+      {
+        "ambiente": "Producción",
+        "url": "https://api.example.com",
+        "uso": "Operación real."
+      }
+    ]
+  },
+  "contactos": {
+    "tipo": "tabla",
+    "clase": "contactos",
+    "filas": [
+      {
+        "para_que": "Consultas",
+        "quien": "Responsable",
+        "canal": "Canal acordado"
+      }
+    ]
+  }
+}

@@ -1,0 +1,74 @@
+{
+  "resumen": {
+    "tipo": "resumen-pruebas"
+  },
+  "datos": {
+    "tipo": "tabla",
+    "clase": "datos",
+    "titulo": "Alcance y entorno",
+    "filas": [
+      {
+        "elemento": "Versión revisada",
+        "detalle": "0.1"
+      },
+      {
+        "elemento": "Ambiente",
+        "detalle": "Pruebas"
+      }
+    ]
+  },
+  "casos": {
+    "tipo": "casos-de-prueba",
+    "titulo": "Casos ejecutados",
+    "casos": [
+      {
+        "id": "P-01",
+        "accion": "Crear un pedido con datos válidos.",
+        "esperado": "El pedido queda recibido.",
+        "resultado": "paso"
+      },
+      {
+        "id": "P-02",
+        "accion": "Crear un pedido sin referencia.",
+        "esperado": "El sistema pide la referencia.",
+        "resultado": "fallo",
+        "nota": "Acepta el pedido sin referencia."
+      }
+    ]
+  },
+  "hallazgos": {
+    "tipo": "tabla",
+    "clase": "hallazgos",
+    "filas": [
+      {
+        "gravedad": "alta",
+        "hallazgo": "Se puede crear un pedido sin referencia.",
+        "reproduccion": "Enviar el formulario con la referencia vacía.",
+        "propuesta": "Validar la referencia antes de guardar."
+      }
+    ]
+  },
+  "cambios": {
+    "tipo": "tabla",
+    "clase": "versiones",
+    "titulo": "Cambios por versión",
+    "filas": [
+      {
+        "version": "0.1",
+        "cambio": "Alta de pedidos",
+        "detalle": "Formulario y validación de datos."
+      }
+    ]
+  },
+  "pasos": {
+    "tipo": "tabla",
+    "clase": "proximos-pasos",
+    "filas": [
+      {
+        "prioridad": "alta",
+        "paso": "Corregir la validación de la referencia.",
+        "por_que": "Evita pedidos que después no se pueden ubicar."
+      }
+    ]
+  }
+}

@@ -1,0 +1,75 @@
+{
+  "datos": {
+    "tipo": "tabla",
+    "clase": "datos",
+    "titulo": "Datos y condiciones previas",
+    "filas": [
+      {
+        "elemento": "Ambiente",
+        "detalle": "Pruebas"
+      },
+      {
+        "elemento": "Usuario",
+        "detalle": "Uno con permiso para operar."
+      }
+    ]
+  },
+  "cu-01": {
+    "tipo": "caso-de-uso",
+    "id": "CU-01",
+    "titulo": "Crear un pedido",
+    "actor": "Persona con permiso para operar.",
+    "precondicion": "Sesión iniciada.",
+    "flujo": [
+      "Abre el formulario de alta.",
+      "Completa la referencia.",
+      "Confirma."
+    ],
+    "resultado": "El pedido queda recibido.",
+    "alternativas": [
+      "Si falta la referencia, el sistema la pide y no guarda."
+    ]
+  },
+  "casos-alta": {
+    "tipo": "casos-de-prueba",
+    "titulo": "A. Alta de pedidos",
+    "registro": true,
+    "casos": [
+      {
+        "id": "ALT-001",
+        "accion": "Crear un pedido con datos válidos.",
+        "esperado": "El pedido queda recibido y figura en la lista."
+      },
+      {
+        "id": "ALT-002",
+        "precondicion": "Existe un pedido con la misma referencia.",
+        "accion": "Repetir la referencia.",
+        "esperado": "El sistema avisa que ya existe y no duplica."
+      }
+    ]
+  },
+  "evidencia": {
+    "tipo": "lista-control",
+    "titulo": "Evidencia a entregar",
+    "items": [
+      {
+        "control": "Captura o video breve de cada caso que falló."
+      },
+      {
+        "control": "Identificador de los datos de prueba usados."
+      }
+    ]
+  },
+  "aceptacion": {
+    "tipo": "aceptacion",
+    "texto": "Las partes dejan constancia de la ejecución de este plan y de su resultado.",
+    "firmantes": [
+      {
+        "rol": "Quien ejecutó las pruebas"
+      },
+      {
+        "rol": "Quien acepta el resultado"
+      }
+    ]
+  }
+}

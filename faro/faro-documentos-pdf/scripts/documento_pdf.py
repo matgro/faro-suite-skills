@@ -18,21 +18,28 @@ import subprocess
 import sys
 
 sys.dont_write_bytecode = True
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import piezas_tecnicas  # noqa: E402
+import piezas_documento  # noqa: E402,F401  registra sus piezas en piezas_tecnicas
 
 SKILL = Path(__file__).resolve().parents[1]
 CSS = SKILL / "assets" / "plantilla.css"
 TIPOS = {
     "tecnico": "a4", "funcional": "a4", "negocio": "a4",
-    "tutorial": "a4", "informe": "a4", "marca": "apaisado",
+    "tutorial": "a4", "informe": "a4", "pruebas": "a4", "ficha": "a4",
+    "marca": "apaisado", "comparacion": "apaisado",
 }
-TAMANOS = {"a4": (595.0, 842.0), "apaisado": (960.0, 540.0)}
+TAMANOS = {"a4": (595.0, 842.0), "a4-horizontal": (842.0, 595.0), "apaisado": (960.0, 540.0)}
+VARIANTES = {("tecnico", "integracion")}
+SOLO_TECNICAS = {"endpoint", "credenciales", "webhook", "comandos", "interfaces"}
 PILLS = {"ok", "info", "espera", "no", "neutro"}
-AVISOS = {"nota", "regla", "importante", "riesgo"}
+AVISOS = {"nota", "regla", "importante", "riesgo", "cambio", "listo"}
 NOMBRE_CANONICO = re.compile(
     r"[0-9]{4}-[0-9]{2}-[0-9]{2}_(?:general|(?:RM|BUG|TEC|INC)-[0-9]{4}|(?:DF|ADR|RFC)-[0-9]{3})"
     r"_[a-z0-9]+(?:-[a-z0-9]+)*_v[0-9]{2,}\.pdf"
 )
 HEX = re.compile(r"#[0-9a-fA-F]{6}\Z")
+PIEZA = re.compile(r"<div\s+data-pieza=\"([^\"]*)\"\s*>\s*</div\s*>", re.IGNORECASE)
 SECCION = re.compile(r"<section\b([^>]*)>", re.IGNORECASE)
 ATRIBUTO = re.compile(r"([\w-]+)\s*=\s*\"([^\"]*)\"")
 CHROME_ENV = "FARO_CHROME"
@@ -111,8 +118,13 @@ class Documento:
             raise Problema(f"no se puede leer el contenido {self.ruta_contenido}: {error}") from error
         # Los comentarios son notas de quien redacta: no se revisan ni se imprimen.
         self.contenido = re.sub(r"<!--.*?-->", "", crudo, flags=re.DOTALL)
+        self.ruta_piezas = self.carpeta / (texto(self.dato, "piezas") or "piezas.json")
+        self.piezas = leer_json(self.ruta_piezas) if self.ruta_piezas.is_file() else {}
         self.tipo = texto(self.dato, "tipo")
         self.formato = TIPOS.get(self.tipo, "a4")
+        self.ficha = self.tipo == "ficha"
+        self.horizontal = self.formato == "a4" and self.dato.get("orientacion") == "horizontal"
+        self.tamano = "a4-horizontal" if self.horizontal else self.formato
         self.capitulos: list[dict] = []
         self.errores: list[str] = []
         self.avisos: list[str] = []
@@ -132,13 +144,25 @@ class Documento:
         dato, marca = self.dato, self.marca
         if self.tipo not in TIPOS:
             self.errores.append(f"tipo inválido: usar uno de {', '.join(TIPOS)}")
-        for clave in ("titulo", "bajada", "version", "fecha", "proposito", "audiencia"):
+        if "orientacion" in dato and (dato["orientacion"] not in ("vertical", "horizontal") or self.formato != "a4" or self.ficha):
+            self.errores.append("documento.json: «orientacion» es vertical u horizontal, y sólo vale en los documentos A4 con portada")
+        serie = dato.get("serie")
+        if serie is not None:
+            if self.tipo != "tutorial":
+                self.errores.append("documento.json: «serie» sólo vale en un tutorial")
+            elif (not isinstance(serie, dict) or not texto(serie, "nombre") or not isinstance(serie.get("numero"), int) or isinstance(serie.get("numero"), bool)
+                  or set(serie) - {"nombre", "numero", "total", "anterior", "siguiente"}
+                  or ("total" in serie and (not isinstance(serie["total"], int) or serie["total"] < serie["numero"]))):
+                self.errores.append("documento.json: «serie» lleva nombre y numero; total, anterior y siguiente son opcionales")
+        for clave in ("titulo", "bajada", "version", "fecha", "audiencia") + (() if self.ficha else ("proposito",)):
             if not texto(dato, clave):
                 self.errores.append(f"documento.json: falta «{clave}»")
         if texto(dato, "fecha") and not es_fecha(texto(dato, "fecha")):
             self.errores.append("documento.json: «fecha» debe ser AAAA-MM-DD")
         historial = dato.get("historial")
-        if not isinstance(historial, list) or not historial:
+        if self.ficha and historial is None:
+            pass
+        elif not isinstance(historial, list) or not historial:
             self.errores.append("documento.json: «historial» necesita al menos una versión")
         else:
             for fila in historial:
@@ -182,6 +206,45 @@ class Documento:
                         self.errores.append("marca.json: no existe un archivo de «fuente.archivos»")
                 self.avisos.append("fuente propia: usar archivos de un solo peso; una fuente variable rompe la búsqueda de texto")
         self._revisar_contenido()
+        self._revisar_piezas()
+
+    def _revisar_piezas(self) -> None:
+        confidencial = "confidencial" in texto(self.dato, "confidencialidad").casefold()
+        errores, avisos = piezas_tecnicas.revisar(self.piezas, confidencial, self.carpeta)
+        self.errores += errores
+        self.avisos += avisos
+        usadas = PIEZA.findall(self.contenido)
+        for identificador in usadas:
+            if identificador not in self.piezas:
+                self.errores.append(f"contenido: la pieza «{identificador}» no está en {self.ruta_piezas.name}")
+        for identificador in sorted(set(usadas)):
+            if usadas.count(identificador) > 1:
+                self.errores.append(f"contenido: la pieza «{identificador}» se usa más de una vez")
+        for identificador in self.piezas:
+            if identificador not in usadas:
+                self.avisos.append(f"pieza «{identificador}» declarada y sin usar en el contenido")
+        if re.search(r"data-pieza", PIEZA.sub("", self.contenido)):
+            self.errores.append('contenido: una pieza se ubica con <div data-pieza="id"></div>, vacío y sin otros atributos')
+        for hallazgo in piezas_tecnicas.posibles_secretos(self.contenido):
+            self.errores.append(f"contenido: parece contener {hallazgo} real; usar un valor de ejemplo")
+        tipos = {pieza.get("tipo") for pieza in self.piezas.values() if isinstance(pieza, dict)}
+        if self.tipo == "negocio" and tipos & SOLO_TECNICAS:
+            self.errores.append("un documento de negocio no lleva endpoints ni credenciales, avisos salientes ni comandos")
+        if self.tipo == "negocio" and any(isinstance(p, dict) and (p.get("codigo") or p.get("detalle")) for pieza in self.piezas.values() if isinstance(pieza, dict)
+                                          for p in [*piezas_tecnicas._lista(pieza, "estados"), *piezas_tecnicas._lista(pieza, "nodos")]):
+            self.errores.append("un documento de negocio no lleva nombres técnicos en sus diagramas («codigo», «detalle»)")
+        if len([1 for p in self.piezas.values() if isinstance(p, dict) and p.get("tipo") in ("endpoint", "webhook")]) >= 3 and "interfaces" not in tipos:
+            self.avisos.append("el documento declara tres o más operaciones y ningún resumen de interfaces (pieza «interfaces»)")
+        if self.tipo == "pruebas" and "casos-de-prueba" not in tipos:
+            self.avisos.append("un plan de pruebas lleva sus casos declarados (pieza «casos-de-prueba»)")
+        if self.tipo == "comparacion" and "opciones" not in tipos:
+            self.avisos.append("una comparación lleva sus opciones declaradas (pieza «opciones»)")
+        if self.tipo == "funcional" and "funcionalidades" not in tipos and "matriz" not in tipos:
+            self.avisos.append("un documento funcional declara sus funcionalidades o su matriz de permisos (piezas «funcionalidades», «matriz»)")
+        if "endpoint" in tipos and "datos-sensibles" not in tipos:
+            self.avisos.append("el documento declara una API y ninguna pieza de datos sensibles")
+        if "endpoint" in tipos and not any(p.get("tipo") == "tabla" and p.get("clase") == "ambientes" for p in self.piezas.values() if isinstance(p, dict)):
+            self.avisos.append("el documento declara una API y ninguna tabla de ambientes")
 
     def _revisar_contenido(self) -> None:
         html = self.contenido
@@ -227,9 +290,12 @@ class Documento:
                 break
         if self.tipo == "negocio" and re.search(r"<(?:pre|code)\b", html, re.IGNORECASE):
             self.errores.append("contenido: un documento de negocio no lleva código")
+        if self.ficha and len(re.sub(r"<[^>]+>", " ", html)) > 5200:
+            self.avisos.append("contenido: una ficha entra en una o dos páginas; si es más larga, usar otro tipo")
         if self.tipo == "tutorial" and "pasos-lista" not in html:
             self.avisos.append("contenido: un tutorial lleva pasos numerados (ol.pasos-lista)")
-        if self.tipo == "informe" and "cifras" not in html:
+        con_resumen = any(isinstance(pieza, dict) and pieza.get("tipo") == "resumen-pruebas" for pieza in self.piezas.values())
+        if self.tipo == "informe" and "cifras" not in html and not con_resumen:
             self.avisos.append("contenido: un informe abre con sus números (div.cifras)")
 
     # ------------------------------------------------------------ armado
@@ -271,7 +337,7 @@ class Documento:
         caja = f"font-family:{self.familia}; font-size:8pt; color:#6B7280;"
         if self.formato == "a4":
             return (
-                "@page{ size:A4; margin:0 0 17mm 0;\n"
+                f"@page{{ size:A4{' landscape' if self.horizontal else ''}; margin:0 0 {15 if self.horizontal else 17}mm 0;\n"
                 f' @bottom-left{{ content:"{pie}"; {caja} margin-left:18mm; }}\n'
                 f' @bottom-right{{ content:counter(page) " / " counter(pages); {caja} margin-right:18mm; }} }}\n'
                 "@page portada{ margin:0; @bottom-left{ content:none; } @bottom-right{ content:none; } }\n"
@@ -296,7 +362,9 @@ class Documento:
             clases = " ".join(["capitulo", *atributos.get("class", "").split(), *(["lamina-pagina"] if apaisado else [])])
             bajada = atributos.get("data-bajada", "").strip()
             bajada_html = f'<p class="bajada">{escape(bajada)}</p>' if bajada else ""
-            if apaisado:
+            if self.ficha:
+                cabeza = f'<h1 class="ficha-titulo">{escape(titulo)}</h1>{bajada_html}'
+            elif apaisado:
                 etiqueta = atributos.get("data-etiqueta", "").strip()
                 etiqueta_html = f'<span class="pill-cap">{escape(etiqueta)}</span>' if etiqueta else ""
                 cabeza = (
@@ -307,7 +375,16 @@ class Documento:
                 cabeza = f'<h1><span class="n">{numero:02d}.</span> {escape(titulo)}</h1>{bajada_html}'
             return f'<section id="{identificador}" class="{clases}">{cabeza}'
 
-        return SECCION.sub(abrir, self.contenido)
+        figuras = iter(range(1, 1000))
+
+        def ubicar(coincidencia: re.Match) -> str:
+            identificador = coincidencia.group(1)
+            pieza = self.piezas[identificador]
+            piezas_tecnicas.CONTEXTO.update({"piezas": self.piezas, "carpeta": self.carpeta})
+            numero = next(figuras) if pieza["tipo"] in piezas_tecnicas.CON_FIGURA else 0
+            return piezas_tecnicas.dibujar(identificador, pieza, numero)
+
+        return PIEZA.sub(ubicar, SECCION.sub(abrir, self.contenido))
 
     def _indice(self, paginas: dict[str, int]) -> str:
         filas = "".join(
@@ -326,14 +403,20 @@ class Documento:
                 f"<tr><td>{escape(texto(fila, 'fuente'))}</td><td>{escape(texto(fila, 'alcance'))}</td></tr>" for fila in dato["fuentes"]
             )
             partes.append(f'<h2>Fuentes</h2><table class="plana"><thead><tr><th>Fuente</th><th>Versión o alcance</th></tr></thead><tbody>{filas}</tbody></table>')
-        filas = "".join(
-            f"<tr><td>{escape(texto(fila, 'version'))}</td><td>{fecha_larga(texto(fila, 'fecha'))}</td><td>{escape(texto(fila, 'cambios'))}</td></tr>"
-            for fila in dato["historial"]
-        )
-        partes.append(
-            '<h2>Historial de versiones</h2><table class="plana"><thead><tr><th style="width:16%">Versión</th>'
-            f'<th style="width:26%">Fecha</th><th>Cambios</th></tr></thead><tbody>{filas}</tbody></table>'
-        )
+        serie = dato.get("serie") or {}
+        if texto(serie, "siguiente") or texto(serie, "anterior"):
+            lineas = [f"<b>{nombre}:</b> {escape(texto(serie, clave))}" for clave, nombre in (("anterior", "Anterior"), ("siguiente", "Sigue")) if texto(serie, clave)]
+            partes.insert(0, f'<div class="aviso nota"><span class="etiqueta">{escape(texto(serie, "nombre"))}</span><div>{"<br>".join(lineas)}</div></div>')
+        cierre = ""
+        if dato.get("historial"):
+            filas = "".join(
+                f"<tr><td>{escape(texto(fila, 'version'))}</td><td>{fecha_larga(texto(fila, 'fecha'))}</td><td>{escape(texto(fila, 'cambios'))}</td></tr>"
+                for fila in dato["historial"]
+            )
+            cierre = (
+                '<h2>Historial de versiones</h2><table class="plana"><thead><tr><th style="width:16%">Versión</th>'
+                f'<th style="width:26%">Fecha</th><th>Cambios</th></tr></thead><tbody>{filas}</tbody></table>'
+            )
         rubro = f" · {escape(texto(marca, 'rubro'))}" if texto(marca, "rubro") else ""
         firma = marca.get("firma") or {}
         autor = ""
@@ -342,8 +425,8 @@ class Documento:
             url = f'<span class="url">{escape(texto(firma, "url"))}</span>' if texto(firma, "url") else ""
             autor = f'<div class="autor">{logo}<span>{escape(texto(firma, "texto") or "Desarrollado por")} <b>{escape(texto(firma, "nombre"))}</b>{url}</span></div>'
         partes.append(
-            f'<div class="firma"><div class="t1">{escape(texto(marca, "nombre"))}{rubro}</div>'
-            f'<div>{escape(texto(dato, "titulo"))}. Versión {escape(texto(dato, "version"))}.</div>{autor}</div>'
+            f'<div class="cierre">{cierre}<div class="firma"><div class="t1">{escape(texto(marca, "nombre"))}{rubro}</div>'
+            f'<div>{escape(texto(dato, "titulo"))}. Versión {escape(texto(dato, "version"))}.</div>{autor}</div></div>'
         )
         return "".join(partes)
 
@@ -358,7 +441,11 @@ class Documento:
         rubro = escape(texto(marca, "rubro"))
         version, fecha = escape(texto(dato, "version")), fecha_larga(texto(dato, "fecha"))
         confidencial = escape(texto(dato, "confidencialidad") or "Uso interno")
-        con_indice = dato.get("indice", len(self.capitulos) >= 3) is not False and len(self.capitulos) >= 2
+        con_indice = dato.get("indice", len(self.capitulos) >= 3) is not False and len(self.capitulos) >= 2 and not self.ficha
+        serie = dato.get("serie") or {}
+        if serie:
+            de = f" de {serie['total']}" if serie.get("total") else ""
+            rubro = escape(f"{texto(serie, 'nombre')} · Tutorial {serie['numero']}{de}")
         self.con_indice = bool(con_indice)
         indice = self._indice(paginas) if con_indice else ""
         antetitulo = " · ".join(parte for parte in (nombre, rubro) if parte)
@@ -373,18 +460,30 @@ class Documento:
             segundo_html = f"<div><b>{escape(texto(segundo, 'etiqueta'))}</b>{escape(texto(segundo, 'valor'))}</div>" if texto(segundo, "etiqueta") else "<div></div>"
             pill = escape(texto(dato, "pill") or f"{texto(marca, 'nombre')} · v{texto(dato, 'version')}")
             indice_html = f'<nav class="indice"><h2>Contenido</h2>{indice}</nav>' if con_indice else ""
+            def hoja(inicio: str) -> str:
+                return (
+                    f'<table class="hoja"><thead><tr><td><div class="cabecera"><div class="marca">{self._logo()}</div>'
+                    f'<div class="doc"><span class="t">{escape(self.titulo_corto)}</span><span class="pill-doc">{pill}</span></div></div></td></tr></thead>\n'
+                    f'<tbody><tr><td><div class="cuerpo">{inicio}\n{cuerpo}\n<div class="final">{self._final()}</div></div></td></tr></tbody></table>\n'
+                    "</body></html>\n"
+                )
+
+            if self.ficha:
+                return (
+                    f'{cabeza}<body class="a4 ficha tipo-ficha">\n' + hoja(
+                        f'<div class="ficha-cab"><p class="antetitulo">{antetitulo}</p><p class="titulo">{escape(texto(dato, "titulo"))}</p>'
+                        f'<p class="subtitulo">{escape(texto(dato, "bajada"))}</p><p class="datos"><span>Versión {version} · {fecha}</span>'
+                        f'<span>Audiencia: {escape(texto(dato, "audiencia"))}</span><span>{confidencial}</span></p></div>')
+                )
             return (
-                f'{cabeza}<body class="a4 tipo-{self.tipo}">\n'
+                f'{cabeza}<body class="a4{" horizontal" if self.horizontal else ""} tipo-{self.tipo}">\n'
                 f'<div class="portada"><div class="franja"></div><div class="logo">{self._logo()}</div><div class="bloque">'
                 f'<p class="antetitulo">{antetitulo}</p><p class="titulo">{escape(texto(dato, "titulo"))}</p>'
                 f'<p class="subtitulo">{escape(texto(dato, "bajada"))}</p>'
                 f'<div class="datos"><div><b>Versión del documento</b>{version} · {fecha}</div>{segundo_html}</div>'
                 f'<div class="aviso regla"><span class="etiqueta">Propósito</span><div>{escape(texto(dato, "proposito"))}</div></div></div>'
                 f'<div class="pie"><span>Audiencia: {escape(texto(dato, "audiencia"))}</span><span>{confidencial}</span></div></div>\n'
-                f'<table class="hoja"><thead><tr><td><div class="cabecera"><div class="marca">{self._logo()}</div>'
-                f'<div class="doc"><span class="t">{escape(self.titulo_corto)}</span><span class="pill-doc">{pill}</span></div></div></td></tr></thead>\n'
-                f'<tbody><tr><td><div class="cuerpo">{indice_html}\n{cuerpo}\n<div class="final">{self._final()}</div></div></td></tr></tbody></table>\n'
-                "</body></html>\n"
+                + hoja(indice_html)
             )
         contacto = escape(texto(marca, "contacto"))
         return (
@@ -553,11 +652,17 @@ def orden_verificar(argumentos: argparse.Namespace) -> int:
         (bien if condicion else fallas).append(correcto if condicion else falla)
 
     controlar(not documento.errores, "contenido y datos conformes a la plantilla", "el contenido ya no pasa la revisión: " + "; ".join(documento.errores))
-    ancho, alto = TAMANOS[documento.formato]
+    ancho, alto = TAMANOS[documento.tamano]
     caja = paginas[0].mediabox
     controlar(abs(float(caja.width) - ancho) < 3 and abs(float(caja.height) - alto) < 3,
-              f"tamaño de página {documento.formato}", f"tamaño de página distinto de {documento.formato}: {float(caja.width):.0f} × {float(caja.height):.0f}")
+              f"tamaño de página {documento.tamano}", f"tamaño de página distinto de {documento.tamano}: {float(caja.width):.0f} × {float(caja.height):.0f}")
     textos = [pagina.extract_text() or "" for pagina in paginas]
+    letras = sum(len(sin_espacios(pagina)) for pagina in textos)
+    palabras = sum(len(pagina.split()) for pagina in textos)
+    controlar(letras == 0 or letras / max(palabras, 1) < 12, "el texto conserva los espacios entre palabras",
+              "el texto sale con las palabras pegadas: no se puede buscar ni copiar bien; revisar la fuente y regenerar")
+    if documento.ficha:
+        controlar(len(paginas) <= 2, "la ficha entra en dos páginas o menos", f"la ficha ocupa {len(paginas)} páginas: usar otro tipo de documento")
     if documento.formato == "apaisado":
         esperadas = len(documento.capitulos) + 4
         controlar(len(paginas) == esperadas, "cada lámina entra en su página",
@@ -585,7 +690,8 @@ def orden_verificar(argumentos: argparse.Namespace) -> int:
     propiedades = lector.metadata or {}
     controlar(bool(propiedades.get("/Title")) and bool(propiedades.get("/Author")), "título y autor en las propiedades", "faltan título o autor en las propiedades del archivo")
     final = sin_espacios(" ".join(textos[-2:]))
-    controlar(sin_espacios("Historial de versiones") in final, "historial de versiones al cierre", "el historial de versiones no está al cierre")
+    if documento.dato.get("historial"):
+        controlar(sin_espacios("Historial de versiones") in final, "historial de versiones al cierre", "el historial de versiones no está al cierre")
     firma = documento.marca.get("firma") or {}
     if firma:
         controlar(sin_espacios(texto(firma, "nombre")) in final, "firma al cierre", "la firma no está al cierre")
@@ -615,9 +721,17 @@ def orden_iniciar(argumentos: argparse.Namespace) -> int:
     documento = json.loads((base / "documento.json").read_text(encoding="utf-8"))
     documento["tipo"] = argumentos.tipo
     documento["fecha"] = documento["historial"][0]["fecha"] = date.today().isoformat()
+    variante = argumentos.variante or argumentos.tipo
+    if argumentos.variante and (argumentos.tipo, argumentos.variante) not in VARIANTES:
+        raise Problema("variante inválida: usar " + ", ".join(f"--tipo {tipo} --variante {nombre}" for tipo, nombre in VARIANTES))
+    if argumentos.tipo == "pruebas":
+        documento["orientacion"] = "horizontal"
+    if argumentos.tipo == "ficha":
+        del documento["historial"], documento["proposito"], documento["dato"]
     copias = {
         destino / "documento.json": json.dumps(documento, ensure_ascii=False, indent=2) + "\n",
-        destino / "contenido.html": (base / ("contenido-marca.html" if TIPOS[argumentos.tipo] == "apaisado" else "contenido-a4.html")).read_text(encoding="utf-8"),
+        destino / "contenido.html": (base / f"contenido-{variante}.html").read_text(encoding="utf-8"),
+        destino / "piezas.json": (base / f"piezas-{variante}.json").read_text(encoding="utf-8"),
         destino.parent / "marca.json": (base / "marca.json").read_text(encoding="utf-8"),
     }
     for ruta, contenido in copias.items():
@@ -634,6 +748,7 @@ def main() -> int:
     ordenes = analizador.add_subparsers(dest="orden", required=True)
     iniciar = ordenes.add_parser("iniciar", help="Crea documento.json, contenido.html y marca.json sin pisar los existentes.")
     iniciar.add_argument("--tipo", required=True)
+    iniciar.add_argument("--variante", help="Otro esqueleto del mismo tipo: integracion, para --tipo tecnico.")
     iniciar.add_argument("--destino", required=True, type=Path)
     iniciar.set_defaults(funcion=orden_iniciar)
     for nombre, funcion, ayuda in (

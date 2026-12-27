@@ -1,0 +1,287 @@
+{
+  "ambientes": {
+    "tipo": "tabla",
+    "clase": "ambientes",
+    "filas": [
+      {
+        "ambiente": "Pruebas",
+        "url": "https://api-pruebas.example.com",
+        "uso": "Homologación."
+      },
+      {
+        "ambiente": "Producción",
+        "url": "https://api.example.com",
+        "uso": "Operación real."
+      }
+    ]
+  },
+  "preparacion": {
+    "tipo": "lista-control",
+    "titulo": "Antes de integrar",
+    "items": [
+      {
+        "control": "Pedir el usuario de pruebas al responsable de la integración."
+      },
+      {
+        "control": "Probar el ingreso en el ambiente de pruebas."
+      },
+      {
+        "control": "Completar la homologación antes de pedir el acceso a producción."
+      }
+    ]
+  },
+  "resumen": {
+    "tipo": "interfaces",
+    "titulo": "Resumen de interfaces"
+  },
+  "crear-pedido": {
+    "tipo": "endpoint",
+    "titulo": "Crear un pedido",
+    "metodo": "POST",
+    "ruta": "/api/v1/pedidos",
+    "uso": "Registra un pedido. Repetir la misma referencia no lo duplica.",
+    "autenticacion": "Bearer",
+    "campos": [
+      {
+        "campo": "Authorization",
+        "en": "encabezado",
+        "tipo": "texto",
+        "requerido": true,
+        "regla": "`Bearer <token>`."
+      },
+      {
+        "campo": "referencia",
+        "en": "cuerpo",
+        "tipo": "texto",
+        "requerido": true,
+        "regla": "Única por cliente, hasta 60 caracteres."
+      },
+      {
+        "campo": "nota",
+        "en": "cuerpo",
+        "tipo": "texto",
+        "requerido": false,
+        "regla": "Hasta 255 caracteres."
+      }
+    ],
+    "solicitud": "POST {baseUrl}/api/v1/pedidos\nAuthorization: Bearer <token>\nContent-Type: application/json\n\n{ \"referencia\": \"PED-000123\" }",
+    "respuesta": {
+      "http": "201",
+      "cuerpo": "{ \"id\": \"123\", \"estado\": \"recibido\" }"
+    },
+    "respuestas": [
+      {
+        "http": "201",
+        "significado": "Pedido creado.",
+        "accion": "Guardar el `id`."
+      },
+      {
+        "http": "401",
+        "codigo": "no_autenticado",
+        "significado": "Token ausente, vencido o revocado.",
+        "accion": "Volver a iniciar sesión."
+      },
+      {
+        "http": "422",
+        "codigo": "datos_invalidos",
+        "significado": "Un campo no cumple su regla.",
+        "accion": "Corregir y reenviar."
+      }
+    ]
+  },
+  "aviso-estado": {
+    "tipo": "webhook",
+    "titulo": "Aviso de cambio de estado",
+    "evento": "pedido.estado",
+    "cuando": "Cada vez que un pedido cambia de estado.",
+    "destino": "La dirección que el cliente informa al habilitar la integración.",
+    "metodo": "POST",
+    "autenticacion": "Token en encabezado",
+    "campos": [
+      {
+        "campo": "id",
+        "tipo": "texto",
+        "regla": "Identificador del pedido."
+      },
+      {
+        "campo": "estado",
+        "tipo": "texto",
+        "regla": "Uno de los valores de la tabla de estados."
+      }
+    ],
+    "cuerpo": "{ \"id\": \"123\", \"estado\": \"delivered\" }",
+    "respuesta_esperada": "`200` dentro de los 10 segundos.",
+    "reintentos": "Se reintenta tres veces, con una hora de espera entre cada intento."
+  },
+  "secuencia-alta": {
+    "tipo": "secuencia",
+    "titulo": "Alta de un pedido",
+    "descripcion": "El cliente envía el pedido, la API lo valida y lo guarda, y se avisa a la persona",
+    "participantes": [
+      {
+        "id": "cliente",
+        "nombre": "Sistema del cliente"
+      },
+      {
+        "id": "api",
+        "nombre": "API"
+      },
+      {
+        "id": "datos",
+        "nombre": "Base de datos"
+      },
+      {
+        "id": "persona",
+        "nombre": "Persona"
+      }
+    ],
+    "pasos": [
+      {
+        "de": "cliente",
+        "a": "api",
+        "texto": "envía el pedido"
+      },
+      {
+        "de": "api",
+        "a": "api",
+        "texto": "valida los campos"
+      },
+      {
+        "de": "api",
+        "a": "datos",
+        "texto": "guarda el pedido"
+      },
+      {
+        "de": "api",
+        "a": "cliente",
+        "texto": "responde 201",
+        "tipo": "respuesta"
+      },
+      {
+        "de": "api",
+        "a": "persona",
+        "texto": "avisa que hay un pedido",
+        "tipo": "destacado"
+      }
+    ]
+  },
+  "estados-pedido": {
+    "tipo": "estados",
+    "titulo": "Estados de un pedido",
+    "descripcion": "Recibido pasa a entregado o cancelado",
+    "estados": [
+      {
+        "id": "recibido",
+        "nombre": "Recibido",
+        "codigo": "received",
+        "significado": "Se registró y espera ser atendido.",
+        "tipo": "inicio"
+      },
+      {
+        "id": "entregado",
+        "nombre": "Entregado",
+        "codigo": "delivered",
+        "significado": "Se entregó. No cambia más.",
+        "tipo": "foco"
+      },
+      {
+        "id": "cancelado",
+        "nombre": "Cancelado",
+        "codigo": "cancelled",
+        "significado": "Se anuló. No cambia más.",
+        "tipo": "final"
+      }
+    ],
+    "transiciones": [
+      {
+        "de": "recibido",
+        "a": "entregado",
+        "cuando": "entrega"
+      },
+      {
+        "de": "recibido",
+        "a": "cancelado",
+        "cuando": "El cliente o la operación lo anulan antes de la entrega."
+      }
+    ]
+  },
+  "errores": {
+    "tipo": "tabla",
+    "clase": "errores",
+    "filas": [
+      {
+        "http": "401",
+        "codigo": "no_autenticado",
+        "motivo": "Token ausente, vencido o revocado.",
+        "accion": "Volver a iniciar sesión."
+      },
+      {
+        "http": "422",
+        "codigo": "datos_invalidos",
+        "motivo": "Un campo no cumple su regla.",
+        "accion": "Corregir y reenviar."
+      }
+    ]
+  },
+  "datos-sensibles": {
+    "tipo": "datos-sensibles",
+    "titulo": "Datos sensibles",
+    "datos": [
+      {
+        "dato": "Token de acceso",
+        "clase": "secreto",
+        "donde": "Gestor de secretos del cliente",
+        "tratamiento": "No va en URLs, registros ni capturas. Se renueva al vencer."
+      },
+      {
+        "dato": "Nombre y teléfono del destinatario",
+        "clase": "personal",
+        "donde": "Tabla `pedidos`",
+        "tratamiento": "Sólo lo ve quien atiende el pedido."
+      }
+    ]
+  },
+  "homologacion": {
+    "tipo": "casos-de-prueba",
+    "titulo": "Pruebas de homologación",
+    "registro": true,
+    "casos": [
+      {
+        "id": "HOM-01",
+        "accion": "Crear un pedido con datos válidos.",
+        "esperado": "Responde `201` con el identificador."
+      },
+      {
+        "id": "HOM-02",
+        "accion": "Crear un pedido sin token.",
+        "esperado": "Responde `401`."
+      }
+    ]
+  },
+  "aceptacion": {
+    "tipo": "aceptacion",
+    "titulo": "Aceptación de la homologación",
+    "texto": "Las partes dejan constancia de que las pruebas de homologación se ejecutaron con el resultado esperado y habilitan el paso a producción.",
+    "firmantes": [
+      {
+        "rol": "Quien integra",
+        "organizacion": "Cliente"
+      },
+      {
+        "rol": "Quien provee el servicio",
+        "organizacion": "Proveedor"
+      }
+    ]
+  },
+  "soporte": {
+    "tipo": "tabla",
+    "clase": "contactos",
+    "filas": [
+      {
+        "para_que": "Consultas de integración",
+        "quien": "Responsable técnico",
+        "canal": "Canal acordado"
+      }
+    ]
+  }
+}

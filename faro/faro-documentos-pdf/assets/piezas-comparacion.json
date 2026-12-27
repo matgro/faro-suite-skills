@@ -1,0 +1,38 @@
+{
+  "opciones": {
+    "tipo": "opciones",
+    "opciones": [
+      {
+        "nombre": "Opción A",
+        "resumen": "En una frase, qué propone.",
+        "a_favor": [
+          "Lo que hace mejor que las otras."
+        ],
+        "en_contra": [
+          "Lo que resigna."
+        ]
+      },
+      {
+        "nombre": "Opción B",
+        "resumen": "En una frase, qué propone.",
+        "a_favor": [
+          "Lo que hace mejor que las otras."
+        ],
+        "en_contra": [
+          "Lo que resigna."
+        ],
+        "recomendada": true
+      },
+      {
+        "nombre": "Opción C",
+        "resumen": "En una frase, qué propone.",
+        "a_favor": [
+          "Lo que hace mejor que las otras."
+        ],
+        "en_contra": [
+          "Lo que resigna."
+        ]
+      }
+    ]
+  }
+}
