@@ -34,7 +34,7 @@ h3{ font-size:11pt; font-weight:700; margin:4.5mm 0 1.8mm; break-after:avoid; pa
 section.capitulo{ margin:0 0 9mm; }
 section.capitulo + section.capitulo{ padding-top:2mm; }
 section.nueva-pagina{ break-before:page; page-break-before:always; }
-.bajada{ color:var(--gris); margin:0 0 4.5mm; }
+.bajada{ color:var(--gris); margin:0 0 4.5mm; break-after:avoid; page-break-after:avoid; }
 .fino{ font-size:8.5pt; color:var(--gris); }
 
 /* ---------- Tabla ---------- */
@@ -111,6 +111,33 @@ figure.movil img{ max-height:120mm; }
 figure.ancha img, figure.ancha svg{ width:100%; height:auto; }
 figcaption{ font-size:8.5pt; color:var(--gris); margin-top:1.6mm; }
 .diagrama{ border:.25mm solid var(--linea); border-radius:1.6mm; padding:4mm; background:#fff; }
+
+/* ---------- Piezas técnicas declaradas ---------- */
+.pieza{ margin:0 0 4.5mm; }
+.pieza > :last-child{ margin-bottom:0; }
+.rotulo{ font-size:8.5pt; font-weight:700; letter-spacing:.05em; text-transform:uppercase; color:var(--gris); margin:3mm 0 1.4mm;
+         break-after:avoid; page-break-after:avoid; }
+.extremo{ border:.25mm solid var(--linea); border-left:1mm solid var(--marca); background:var(--suave); padding:2.6mm 3.6mm; margin:0 0 3mm;
+          break-inside:avoid; break-after:avoid; }
+.extremo-cab{ display:flex; align-items:center; gap:2.6mm; margin:0 0 1.6mm; }
+.extremo-cab code{ font-size:10pt; font-weight:700; background:none; padding:0; overflow-wrap:anywhere; }
+.extremo-cab .metodo{ font-family:var(--mono); letter-spacing:.03em; border-radius:1mm; padding:.5mm 2.2mm; }
+.extremo-cab .acceso{ margin-left:auto; font-size:8.5pt; color:var(--gris); white-space:nowrap; }
+.extremo p{ margin:0; font-size:9.5pt; }
+.leyenda{ display:flex; flex-wrap:wrap; justify-content:center; gap:1.4mm 5mm; margin:2.4mm 0 0; font-size:8pt; color:var(--gris); }
+.leyenda span{ display:inline-flex; align-items:center; gap:1.6mm; white-space:nowrap; }
+figure.diagrama .leyenda svg{ display:block; flex:none; margin:0; width:30px; height:10px; max-height:none; }
+figure.diagrama > svg{ max-height:190mm; }
+figure.diagrama figcaption{ text-align:left; margin-top:2.6mm; padding-top:2mm; border-top:.25mm solid var(--linea); }
+figure.diagrama figcaption b{ color:var(--tinta); }
+.capas{ display:grid; gap:2mm; text-align:left; }
+.capa{ display:grid; grid-template-columns:34mm 1fr; border:.25mm solid var(--linea); border-radius:1.2mm; overflow:hidden; }
+.capa-nombre{ background:var(--oscuro); color:#fff; padding:2.6mm 3mm; font-size:9pt; display:flex; flex-direction:column; justify-content:center; }
+.capa-nombre span{ font-size:8pt; opacity:.8; margin-top:.6mm; }
+.capa-partes{ display:grid; grid-auto-flow:column; grid-auto-columns:1fr; gap:2mm; padding:2mm; background:var(--suave); }
+.capa .parte{ background:#fff; border:.25mm solid var(--linea); border-radius:1mm; padding:1.8mm 2.4mm; font-size:9pt; }
+.capa .parte b{ display:block; }
+.capa .parte span{ display:block; font-size:8pt; color:var(--gris); margin-top:.4mm; overflow-wrap:anywhere; }
 
 /* ---------- Portada A4 ---------- */
 .portada{ page:portada; position:relative; height:296mm; overflow:hidden; break-after:page; page-break-after:always; }
@@ -201,3 +228,81 @@ body.apaisado .cuerpo{ padding:0; }
 .especimen{ border:.25mm solid var(--linea); border-radius:1.6mm; padding:5mm 6mm; margin:0 0 5mm; break-inside:avoid; }
 .especimen .aa{ font-size:44pt; line-height:1; font-weight:800; }
 .especimen .muestra-texto{ font-size:16pt; margin:2mm 0; }
+
+/* =====================================================================
+   Piezas de documento, A4 horizontal y ficha
+   ===================================================================== */
+.aviso.cambio{ background:#EAF1FB; border-color:#C4D7F2; }
+.aviso.cambio .etiqueta{ background:#1F4E8C; }
+.aviso.listo{ background:#E9F6EC; border-color:#BFE0C7; }
+.aviso.listo .etiqueta{ background:#1E6B34; }
+.casilla{ display:inline-block; width:3.4mm; height:3.4mm; border:.3mm solid var(--tinta); border-radius:.5mm; background:#fff; vertical-align:-.5mm; }
+.opcion{ display:block; white-space:nowrap; font-size:8pt; line-height:1.55; }
+.opcion .casilla{ width:2.8mm; height:2.8mm; margin-right:1.4mm; }
+table.control td:first-child{ font-weight:400; white-space:nowrap; }
+table.matriz th.col, table.matriz td.col{ text-align:center; padding-left:1mm; padding-right:1mm; }
+table.matriz th.col{ font-size:8pt; }
+.caso{ border:.25mm solid var(--linea); border-left:1mm solid var(--marca); margin:0 0 4.5mm; break-inside:avoid; }
+.caso-cab{ display:flex; align-items:baseline; gap:3mm; background:var(--suave); padding:2.2mm 3.4mm; font-size:10pt; }
+.caso table{ border:0; margin:0; }
+.caso th{ background:none; color:var(--gris); width:22mm; font-size:8.5pt; border-top:.25mm solid var(--linea); }
+.caso td:first-child{ font-weight:400; }
+.caso tbody tr:nth-child(even) td{ background:none; }
+.caso ol, .caso ul{ margin:0; }
+.aceptacion{ border:.25mm solid var(--linea); padding:4mm; margin:0 0 4.5mm; break-inside:avoid; }
+.firmantes{ display:grid; grid-auto-flow:column; grid-auto-columns:1fr; gap:5mm; margin-top:3mm; }
+.firmante{ font-size:9pt; }
+.firmante > b, .firmante > span{ display:block; }
+.firmante > span{ color:var(--gris); min-height:4mm; }
+.firmante .renglon{ border-bottom:.25mm solid var(--tinta); height:9mm; display:flex; align-items:flex-end; }
+.firmante .renglon span{ font-size:8pt; color:var(--gris); background:#fff; padding:0 1mm .6mm 0; }
+.opciones{ display:grid; grid-auto-flow:column; grid-auto-columns:1fr; gap:3mm; margin:0 0 4.5mm; }
+.opcion-tarjeta{ border:.25mm solid var(--linea); border-radius:1.6mm; padding:3.2mm 3.6mm; font-size:9pt; break-inside:avoid; }
+.opcion-tarjeta.elegida{ border-color:var(--marca); border-top-width:1mm; }
+.opcion-tarjeta h3{ margin:0 0 1.6mm; font-size:10.5pt; }
+.opcion-tarjeta .caja{ height:30mm; display:flex; align-items:center; justify-content:center; background:var(--suave); border-radius:1mm; margin:0 0 2.4mm; padding:3mm; }
+.opcion-tarjeta .caja img{ max-height:100%; max-width:100%; }
+.opcion-tarjeta ul{ margin:0 0 1mm; padding-left:4.4mm; }
+.opcion-tarjeta .rotulo{ margin:2mm 0 .8mm; }
+.muestra .uso{ color:var(--tinta); padding-bottom:1mm; }
+.proporcion{ display:flex; height:9mm; border-radius:1.2mm; overflow:hidden; margin:0 0 4mm; font-size:8pt; font-weight:700; break-inside:avoid; }
+.proporcion span{ display:flex; align-items:center; padding:0 2.4mm; white-space:nowrap; overflow:hidden; min-width:0; }
+.combinaciones{ display:grid; grid-template-columns:repeat(3, 1fr); gap:3mm; margin:0 0 5mm; }
+.combinacion{ font-size:9pt; break-inside:avoid; }
+.combinacion .aa{ height:24mm; border-radius:1.6mm; border:.25mm solid var(--linea); display:flex; align-items:center; justify-content:center;
+                  font-size:26pt; font-weight:800; margin:0 0 1.8mm; }
+.combinacion > b, .combinacion > span{ display:block; }
+.combinacion > span{ color:var(--gris); }
+.comandos, .cierre{ break-inside:avoid; page-break-inside:avoid; }
+.antes{ display:grid; grid-template-columns:1fr 1fr; gap:6mm; border:.25mm solid var(--marca-linea); background:var(--marca-suave); border-radius:1.6mm;
+        padding:3.6mm 4.4mm; margin:0 0 4.5mm; break-inside:avoid; }
+.antes .rotulo{ margin:0 0 1.4mm; color:var(--marca); }
+.antes > div > :last-child{ margin-bottom:0; }
+figure.anotada .lienzo{ position:relative; display:inline-block; max-width:100%; line-height:0; }
+figure.anotada .lienzo img{ max-height:130mm; }
+figure.anotada.movil .lienzo img{ max-height:110mm; }
+.marca-n{ position:absolute; transform:translate(-50%, -50%); width:6mm; height:6mm; border-radius:50%; background:var(--marca); color:var(--sobre-marca);
+          border:.5mm solid #fff; box-shadow:0 0 0 .25mm var(--marca); font-size:8.5pt; font-weight:700; line-height:1; display:flex; align-items:center; justify-content:center; }
+ol.marcas{ text-align:left; font-size:9pt; margin:2mm 0 0; padding-left:6mm; }
+
+/* A4 horizontal: tablas anchas de pruebas y matrices */
+body.horizontal .portada{ height:209mm; }
+body.horizontal .portada .logo{ margin-top:20mm; height:20mm; }
+body.horizontal .portada .logo img{ max-height:20mm; }
+body.horizontal .portada .bloque{ margin-top:12mm; }
+body.horizontal .portada .titulo{ font-size:30pt; margin-bottom:3mm; }
+body.horizontal .portada .subtitulo{ margin-bottom:6mm; }
+body.horizontal .portada .pie{ bottom:17mm; }
+body.horizontal .cabecera{ margin-top:9mm; margin-bottom:5mm; }
+body.horizontal figure.diagrama > svg{ max-height:118mm; width:auto; }
+
+/* Ficha: una hoja suelta, sin portada ni índice */
+.ficha-cab{ margin:0 0 6mm; }
+.ficha-cab .antetitulo{ color:var(--marca); font-weight:700; font-size:8.5pt; letter-spacing:.07em; text-transform:uppercase; margin:0 0 2mm; }
+.ficha-cab .titulo{ font-size:22pt; line-height:1.1; font-weight:800; letter-spacing:-.012em; margin:0 0 2mm; }
+.ficha-cab .subtitulo{ font-size:11pt; color:var(--gris); margin:0 0 3mm; }
+.ficha-cab .datos{ display:flex; flex-wrap:wrap; gap:1mm 6mm; font-size:8.5pt; color:var(--gris); padding:2mm 0; margin:0;
+                   border-top:.25mm solid var(--linea); border-bottom:.25mm solid var(--linea); }
+body.ficha h1.ficha-titulo{ font-size:13.5pt; margin:0 0 2.4mm; }
+body.ficha section.capitulo{ margin:0 0 5mm; }
+body.ficha .firma{ margin-top:6mm; padding-top:4mm; }

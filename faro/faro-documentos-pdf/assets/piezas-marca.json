@@ -1,0 +1,79 @@
+{
+  "paleta": {
+    "tipo": "colores",
+    "colores": [
+      {
+        "nombre": "Principal",
+        "hex": "#C8371F",
+        "uso": "La acción: botones y un dato clave.",
+        "cmyk": "0 · 73 · 85 · 22",
+        "proporcion": 10
+      },
+      {
+        "nombre": "Tinta",
+        "hex": "#111111",
+        "uso": "Textos y fondos oscuros.",
+        "cmyk": "0 · 0 · 0 · 93",
+        "proporcion": 30
+      },
+      {
+        "nombre": "Fondo",
+        "hex": "#F6F7F8",
+        "uso": "El fondo. Ocupa la mayor parte.",
+        "cmyk": "1 · 0 · 0 · 3",
+        "proporcion": 60
+      }
+    ],
+    "nota": "Los valores CMYK se confirman con una prueba de color de la imprenta."
+  },
+  "combinaciones": {
+    "tipo": "combinaciones",
+    "combinaciones": [
+      {
+        "nombre": "Tinta sobre fondo",
+        "texto": "#111111",
+        "fondo": "#F6F7F8",
+        "uso": "Todos los textos."
+      },
+      {
+        "nombre": "Blanco sobre principal",
+        "texto": "#FFFFFF",
+        "fondo": "#C8371F",
+        "uso": "Botones y carteles."
+      },
+      {
+        "nombre": "Principal sobre fondo",
+        "texto": "#C8371F",
+        "fondo": "#F6F7F8",
+        "uso": "Títulos y datos cortos."
+      }
+    ]
+  },
+  "tamanos": {
+    "tipo": "tabla",
+    "clase": "tamanos",
+    "titulo": "Tamaños mínimos",
+    "filas": [
+      {
+        "version": "Logo horizontal",
+        "pantalla": "160 px de ancho",
+        "impreso": "42 mm de ancho"
+      },
+      {
+        "version": "Símbolo",
+        "pantalla": "24 px",
+        "impreso": "7 mm"
+      }
+    ]
+  },
+  "voz": {
+    "tipo": "voz",
+    "pares": [
+      {
+        "decimos": "Tu pedido ya está en camino.",
+        "no_decimos": "Se ha procedido al despacho de la mercadería.",
+        "porque": "Hablamos de vos y sin vueltas."
+      }
+    ]
+  }
+}

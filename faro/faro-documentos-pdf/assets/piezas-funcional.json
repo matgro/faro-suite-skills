@@ -1,0 +1,187 @@
+{
+  "avance": {
+    "tipo": "avance",
+    "titulo": "Estados",
+    "estados": [
+      {
+        "estado": "Hecha",
+        "pill": "ok",
+        "significado": "Integrada y validada."
+      },
+      {
+        "estado": "Aprobada",
+        "pill": "info",
+        "significado": "Alcance aprobado, sin empezar."
+      },
+      {
+        "estado": "En definición",
+        "pill": "espera",
+        "significado": "Pedida, con puntos abiertos."
+      }
+    ],
+    "nota": "«Filas» cuenta renglones: una funcionalidad que figura en dos capítulos suma dos veces."
+  },
+  "permisos": {
+    "tipo": "matriz",
+    "titulo": "Qué puede hacer cada participante",
+    "primera": "Módulo",
+    "columnas": [
+      "Administración",
+      "Operación",
+      "Consulta"
+    ],
+    "niveles": [
+      {
+        "valor": "Gestiona",
+        "pill": "ok",
+        "significado": "Crea, cambia y da de baja."
+      },
+      {
+        "valor": "Usa",
+        "pill": "info",
+        "significado": "Opera sin cambiar la configuración."
+      },
+      {
+        "valor": "Consulta",
+        "pill": "neutro",
+        "significado": "Sólo ve."
+      }
+    ],
+    "filas": [
+      {
+        "nombre": "Pedidos",
+        "valores": [
+          "Gestiona",
+          "Usa",
+          "Consulta"
+        ]
+      },
+      {
+        "nombre": "Usuarios",
+        "valores": [
+          "Gestiona",
+          "",
+          ""
+        ]
+      }
+    ]
+  },
+  "proceso": {
+    "tipo": "flujo",
+    "titulo": "Alta de un pedido",
+    "descripcion": "La persona carga el pedido, el sistema lo valida y lo deja recibido",
+    "nodos": [
+      {
+        "id": "a",
+        "texto": "Carga el pedido",
+        "tipo": "inicio"
+      },
+      {
+        "id": "b",
+        "texto": "¿Datos completos?",
+        "tipo": "decision"
+      },
+      {
+        "id": "c",
+        "texto": "Pedido recibido",
+        "tipo": "foco"
+      },
+      {
+        "id": "d",
+        "texto": "Pide corregir",
+        "tipo": "final"
+      }
+    ],
+    "conexiones": [
+      {
+        "de": "a",
+        "a": "b"
+      },
+      {
+        "de": "b",
+        "a": "c",
+        "texto": "sí"
+      },
+      {
+        "de": "b",
+        "a": "d",
+        "texto": "no"
+      }
+    ]
+  },
+  "pedidos": {
+    "tipo": "funcionalidades",
+    "filas": [
+      {
+        "funcionalidad": "Alta de pedido",
+        "que_hace": "Registra un pedido con su referencia.",
+        "estado": "Hecha",
+        "origen": "RM-0001"
+      },
+      {
+        "funcionalidad": "Consulta de pedidos",
+        "que_hace": "Lista los pedidos con filtros.",
+        "estado": "En definición",
+        "origen": "RM-0002"
+      }
+    ]
+  },
+  "estados-pedido": {
+    "tipo": "estados",
+    "titulo": "Estados de un pedido",
+    "descripcion": "Recibido pasa a entregado o cancelado",
+    "estados": [
+      {
+        "id": "r",
+        "nombre": "Recibido",
+        "significado": "Se registró y espera ser atendido.",
+        "tipo": "inicio"
+      },
+      {
+        "id": "e",
+        "nombre": "Entregado",
+        "significado": "Se entregó. No cambia más.",
+        "tipo": "foco"
+      },
+      {
+        "id": "c",
+        "nombre": "Cancelado",
+        "significado": "Se anuló. No cambia más.",
+        "tipo": "final"
+      }
+    ],
+    "transiciones": [
+      {
+        "de": "r",
+        "a": "e",
+        "cuando": "entrega"
+      },
+      {
+        "de": "r",
+        "a": "c",
+        "cuando": "anulación"
+      }
+    ]
+  },
+  "pendientes": {
+    "tipo": "tabla",
+    "clase": "pendientes",
+    "filas": [
+      {
+        "tema": "Consulta de pedidos",
+        "falta": "Definir los filtros.",
+        "origen": "NO DEFINIDO"
+      }
+    ]
+  },
+  "glosario": {
+    "tipo": "tabla",
+    "clase": "glosario",
+    "filas": [
+      {
+        "palabra": "Pedido",
+        "significado": "Lo que el cliente solicita y el sistema registra."
+      }
+    ]
+  }
+}

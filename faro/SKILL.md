@@ -1,7 +1,7 @@
 ---
 name: faro
-description: Use when the user invokes FARO or works in a FARO workspace - initialize, resume, diagnose, requirements, bugs, incidents, analysis, development, QA, validation, delivery, closure or retro. [FARO v2.7.1]
-version: 2.7.1
+description: Use when the user invokes FARO or works in a FARO workspace - initialize, resume, diagnose, requirements, bugs, incidents, analysis, development, QA, validation, delivery, closure or retro. [FARO v2.8.0]
+version: 2.8.0
 author: Hermes Agent
 license: MIT
 metadata:
@@ -123,7 +123,7 @@ Durante inicialización se formula una sola consulta agrupada para identidad/tip
 | `available`; cambio elegible según [Trayecto abreviado](references/abbreviated-track.md) y autorización explícita de la cadena | `faro-req-analisis-tecnico` y siguientes en orden | Fases encadenadas hasta validación o detención con checkpoint; entrega y cierre siguen separados. |
 | Pedido explícito de retro o de revisar cómo funcionó FARO en la sesión | `faro-retro` | Propuestas de mejora de la suite en un archivo fuera del workspace; sin cambios en proyecto ni suite. |
 | Commit, PR, release, despliegue o rollback explícito | `faro-entrega` | Acción externa explícitamente autorizada y evidencia durable; nunca cierra por sí sola el work item. |
-| Generar o modificar un PDF del proyecto en `available`: manual, guía, tutorial, informe, documento técnico, funcional o de negocio, manual de marca | `faro-documentos-pdf`; si es el PDF de un DF, primero `faro-documentacion-funcional`, que fija el contenido y le pasa el armado | PDF con la estructura y la marca del workspace, verificado, con nombre canónico en `context/entregables/` y fila en `context/archivos.md`; no se envía ni se publica. |
+| Generar o modificar un PDF del proyecto en `available`: manual, guía, tutorial, informe, plan de pruebas, comparación de opciones, ficha de una hoja, documento técnico, funcional o de negocio, manual de marca | `faro-documentos-pdf`; si es el PDF de un DF, primero `faro-documentacion-funcional`, que fija el contenido y le pasa el armado | PDF con la estructura y la marca del workspace, verificado, con nombre canónico en `context/entregables/` y fila en `context/archivos.md`; no se envía ni se publica. |
 | Guardar, registrar u ordenar PDF recibidos o existentes, y generar, modificar, guardar, registrar u ordenar documentos de oficina, imágenes, audios, videos o material recibido en `available` | Aplicar [Archivos del proyecto](references/project-files.md) | Archivo con nombre canónico, salvo en `fuentes/`, que conserva el recibido, y fila en `context/archivos.md`; al modificar, versión siguiente y la anterior en `versiones-anteriores/`; ordenar, renombrar o borrar existentes sólo con autorización, sin RM ni workflow artificial. |
 | Consulta sin cambio de artefacto en `available` | Responder desde el contrato | Sin creación artificial de flujo. |
 | Consulta, definición o corrección de vocabulario sin cambio funcional en `available` | Aplicar política transversal de glosario | Consultar o mantener `context/glossary.md` según evidencia y permiso de escritura; sin RM, workflow ni seguimiento remoto artificial. |

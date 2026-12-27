@@ -1,0 +1,103 @@
+{
+  "recorrido": {
+    "tipo": "flujo",
+    "titulo": "Cómo funciona",
+    "descripcion": "Pasa algo, el sistema decide y la persona recibe el aviso",
+    "nodos": [
+      {
+        "id": "a",
+        "texto": "Pasa algo",
+        "tipo": "inicio"
+      },
+      {
+        "id": "b",
+        "texto": "El sistema decide"
+      },
+      {
+        "id": "c",
+        "texto": "La persona recibe el aviso",
+        "tipo": "foco"
+      }
+    ],
+    "conexiones": [
+      {
+        "de": "a",
+        "a": "b"
+      },
+      {
+        "de": "b",
+        "a": "c"
+      }
+    ]
+  },
+  "quien": {
+    "tipo": "matriz",
+    "titulo": "Qué puede hacer cada persona",
+    "primera": "Tarea",
+    "columnas": [
+      "Dueño",
+      "Equipo"
+    ],
+    "niveles": [
+      {
+        "valor": "Sí",
+        "pill": "ok",
+        "significado": "Puede hacerlo."
+      },
+      {
+        "valor": "No",
+        "pill": "neutro",
+        "significado": "No puede hacerlo."
+      }
+    ],
+    "filas": [
+      {
+        "nombre": "Cambiar la configuración",
+        "valores": [
+          "Sí",
+          "No"
+        ]
+      },
+      {
+        "nombre": "Ver los resultados",
+        "valores": [
+          "Sí",
+          "Sí"
+        ]
+      }
+    ]
+  },
+  "preguntas": {
+    "tipo": "tabla",
+    "clase": "preguntas",
+    "filas": [
+      {
+        "pregunta": "¿Se puede cambiar después?",
+        "respuesta": "Sí. El cambio vale desde ese momento."
+      }
+    ]
+  },
+  "mejoras": {
+    "tipo": "tabla",
+    "clase": "mejoras",
+    "titulo": "Ya pedido",
+    "filas": [
+      {
+        "tema": "Avisos en el celular",
+        "suma": "Llegan al teléfono.",
+        "falta": "Aprobar la segunda etapa.",
+        "origen": "RM-0001"
+      }
+    ]
+  },
+  "palabras": {
+    "tipo": "tabla",
+    "clase": "glosario",
+    "filas": [
+      {
+        "palabra": "Aviso",
+        "significado": "El mensaje que el sistema manda a una persona."
+      }
+    ]
+  }
+}

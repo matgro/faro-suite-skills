@@ -1,0 +1,42 @@
+<!-- Documento técnico de arquitectura y operación: capítulos homologados. Quitar los que no apliquen, sin cambiar el orden.
+     Las piezas técnicas se declaran en piezas.json y se ubican con <div data-pieza="id"></div>.
+     Ver references/piezas-tecnicas.md y references/piezas-de-documento.md.
+     Para una guía de integración destinada a un tercero: iniciar --tipo tecnico --variante integracion. -->
+<section data-titulo="Panorama" data-bajada="Qué es, para qué sirve y qué cubre este documento.">
+  <p>Escribir primero la conclusión: qué hace el sistema o la integración y en qué estado está.</p>
+  <div data-pieza="ambientes"></div>
+</section>
+
+<section data-titulo="Arquitectura" data-bajada="Las partes y cómo se reparten las responsabilidades.">
+  <div data-pieza="arquitectura"></div>
+  <div data-pieza="catalogo"></div>
+</section>
+
+<section data-titulo="Interfaces" data-bajada="Cada operación con su contrato: acceso, campos, ejemplos y respuestas.">
+  <div data-pieza="crear-pedido"></div>
+</section>
+
+<section data-titulo="Flujos y secuencias" data-bajada="Qué pasa, en qué orden y entre quiénes.">
+  <div data-pieza="secuencia-alta"></div>
+</section>
+
+<section data-titulo="Estados" data-bajada="Por qué estados pasa cada cosa y qué la hace cambiar.">
+  <div data-pieza="estados-pedido"></div>
+</section>
+
+<section data-titulo="Datos y seguridad" data-bajada="Qué se guarda, qué es sensible y cómo se trata.">
+  <div data-pieza="datos-sensibles"></div>
+  <div data-pieza="permisos"></div>
+</section>
+
+<section data-titulo="Configuración y operación" data-bajada="Qué hay que configurar y cómo se diagnostica.">
+  <div data-pieza="configuracion"></div>
+  <div data-pieza="despliegue"></div>
+  <div data-pieza="control-despliegue"></div>
+  <div data-pieza="diagnostico"></div>
+</section>
+
+<section data-titulo="Pendientes y riesgos" data-bajada="Lo que falta definir o construir, y lo que puede fallar.">
+  <div data-pieza="riesgos"></div>
+  <div data-pieza="pendientes"></div>
+</section>
